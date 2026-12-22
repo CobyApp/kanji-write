@@ -92,7 +92,7 @@ public struct RubyText: View {
                     // A zero-opacity placeholder keeps every base glyph on the same
                     // baseline whether or not it has a reading above it.
                     Text(token.reading ?? " ")
-                        .font(.kawaii(size * 0.62, weight: .bold)).foregroundStyle(Palette.pink)
+                        .font(.kawaii(size * 0.62, weight: .bold)).foregroundStyle(Palette.pinkDeep)
                         .opacity(token.reading == nil ? 0 : 1)
                     Text(token.base)
                         .font(.kawaiiJP(size, weight: .bold)).foregroundStyle(color)
@@ -122,7 +122,7 @@ public struct RubyWord: View {
         VStack(alignment: .leading, spacing: 2) {
             if !reading.isEmpty, reading != surface {
                 Text(reading)
-                    .font(.kawaii(size * 0.62, weight: .bold)).foregroundStyle(Palette.pink)
+                    .font(.kawaii(size * 0.62, weight: .bold)).foregroundStyle(Palette.pinkDeep)
             }
             Text(surface)
                 .font(.kawaiiJP(size, weight: .bold)).foregroundStyle(Palette.ink)

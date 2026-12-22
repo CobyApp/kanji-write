@@ -259,7 +259,7 @@ public struct KankenExamView: View {
                     if let name = section.localizedName(appLanguage) {
                         Text(name)
                             .font(.kawaii(13, weight: .bold, language: appLanguage))
-                            .foregroundStyle(tint.accent)
+                            .foregroundStyle(Palette.readableText(tint.accent))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Text(section.instruction(appLanguage))

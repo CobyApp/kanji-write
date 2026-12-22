@@ -76,7 +76,7 @@ struct FlashcardView: View {
     @ViewBuilder private func frontContent(_ item: FlashcardItem) -> some View {
         VStack(spacing: 10) {
             if let reading = item.frontReading, !reading.isEmpty {
-                Text(reading).font(.kawaii(16, weight: .semibold)).foregroundStyle(Palette.pink)
+                Text(reading).font(.kawaii(16, weight: .semibold)).foregroundStyle(Palette.pinkDeep)
                     .lineLimit(1).minimumScaleFactor(0.5)
             }
             Text(item.front)

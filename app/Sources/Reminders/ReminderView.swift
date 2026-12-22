@@ -108,7 +108,7 @@ public struct ReminderView: View {
             SectionHeader(L.resetProgress[appLanguage], accent: Palette.pink)
             Button(role: .destructive) { showResetConfirm = true } label: {
                 Text(L.resetProgress[appLanguage])
-                    .font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.pink)
+                    .font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.pinkDeep)
                     .frame(maxWidth: .infinity).padding(.vertical, 12)
                     .background(Palette.pinkSoft).clipShape(Capsule())
             }

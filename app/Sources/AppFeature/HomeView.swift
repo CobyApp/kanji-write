@@ -162,20 +162,6 @@ struct HomeView: View {
                 .padding(.bottom, 56)
             }
             .scrollIndicators(.hidden)
-            // Settings opens from a round button aligned to the top-right of the
-            // capped content (not the screen edge). Same CircleButton style as
-            // every close ✕; in-content so it responds on Mac Catalyst.
-            VStack {
-                HStack {
-                    Spacer()
-                    CircleButton("gearshape") { store.send(.setShowSettings(true)) }
-                        .accessibilityLabel(L.settings[appLanguage])
-                }
-                .padding(.horizontal, sizeClass == .compact ? 22 : 34)
-                .readableWidth(sizeClass)
-                Spacer()
-            }
-            .padding(.top, 22)
             // The plan editor is a full-screen in-app overlay (same style as
             // settings). In-content buttons respond reliably on Mac Catalyst.
             if showPlan { planOverlay.zIndex(1) }
@@ -237,31 +223,40 @@ struct HomeView: View {
     // MARK: Greeting + ring
 
     private var greeting: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(L.greeting[appLanguage])
-                .font(.kawaii(24, weight: .bold, language: appLanguage))
-                .foregroundStyle(Palette.ink)
-            // Which exam you are on used to be visible only inside Settings.
-            // Tapping the chip opens the plan, where exam and level both live.
-            Button { withAnimation(.easeOut(duration: 0.18)) { showPlan = true } } label: {
-                HStack(spacing: 6) {
-                    Text(examType == .kanken ? "漢検" : "JLPT")
-                        .font(.kawaiiJP(13, weight: .bold)).japaneseGlyphs()
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Palette.accent).clipShape(Capsule())
-                    Text("\(targetLevel) · \(learnedInLevel)/\(levelTotal)")
-                        .font(.kawaii(14)).monospacedDigit().foregroundStyle(Palette.inkSoft)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.inkSoft)
+        // The settings gear lives in the header row and scrolls away with it,
+        // rather than floating pinned over the content — a pinned button
+        // overlapped card corners as the launchers scrolled beneath it. Still a
+        // plain in-content button (not a toolbar item) so it stays reliable on
+        // Mac Catalyst.
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L.greeting[appLanguage])
+                    .font(.kawaii(24, weight: .bold, language: appLanguage))
+                    .foregroundStyle(Palette.ink)
+                // Which exam you are on used to be visible only inside Settings.
+                // Tapping the chip opens the plan, where exam and level both live.
+                Button { withAnimation(.easeOut(duration: 0.18)) { showPlan = true } } label: {
+                    HStack(spacing: 6) {
+                        Text(examType == .kanken ? "漢検" : "JLPT")
+                            .font(.kawaiiJP(13, weight: .bold)).japaneseGlyphs()
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(Palette.accent).clipShape(Capsule())
+                        Text("\(targetLevel) · \(learnedInLevel)/\(levelTotal)")
+                            .font(.kawaii(14)).monospacedDigit().foregroundStyle(Palette.inkSoft)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.inkSoft)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(L.studyPlan[appLanguage]): \(examType == .kanken ? "漢検" : "JLPT") \(targetLevel)")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(L.studyPlan[appLanguage]): \(examType == .kanken ? "漢検" : "JLPT") \(targetLevel)")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            CircleButton("gearshape") { store.send(.setShowSettings(true)) }
+                .accessibilityLabel(L.settings[appLanguage])
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func ring(_ size: CGFloat) -> some View {

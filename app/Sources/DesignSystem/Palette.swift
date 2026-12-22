@@ -33,11 +33,36 @@ public enum Palette {
     public static let inkSoft = Color(hex: 0x86707C)
 
     // Text-safe versions of the pastel accents, for right/wrong labels and
-    // counts written *in* the color (the pastels are ~2:1 on white).
+    // counts written *in* the color (the pastels are ~2:1 on white). Each one
+    // keeps its accent's hue but is darkened to clear the 4.5:1 WCAG AA line on
+    // the white card surface, so accent-colored *text* stays legible.
     public static let mintDeep = Color(hex: 0x23865F)
     public static let pinkDeep = Color(hex: 0xC93A73)
     public static let coralDeep = Color(hex: 0xB65A2A)
     public static let lavenderDeep = Color(hex: 0x7458C9)
+    public static let butterDeep = Color(hex: 0x8A6D00)
+    public static let skyDeep = Color(hex: 0x1A6DB5)
+    public static let tealDeep = Color(hex: 0x0E7D93)
+    public static let grapeDeep = Color(hex: 0xA43C82)
+
+    /// The text-safe (≥4.5:1 on white) tone for one of the pale accents, for use
+    /// when an accent color is the *foreground* of readable text rather than a
+    /// fill. Pale fills and large glanceable numbers keep their soft accent; a
+    /// label or reading set in the accent should route through this so it stays
+    /// legible. Unknown colors fall back to the standard ink.
+    public static func readableText(_ accent: Color) -> Color {
+        switch accent {
+        case Self.pink: return pinkDeep
+        case Self.mint: return mintDeep
+        case Self.lavender: return lavenderDeep
+        case Self.butter: return butterDeep
+        case Self.sky: return skyDeep
+        case Self.coral: return coralDeep
+        case Self.teal: return tealDeep
+        case Self.grape: return grapeDeep
+        default: return ink
+        }
+    }
 
     // Primary brand accent (candy pink)
     public static let accent = Color(hex: 0xFF80B5)
