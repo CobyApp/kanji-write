@@ -248,31 +248,32 @@ struct HomeView: View {
         return Button { startStudyTapped() } label: {
             HStack(spacing: 16) {
                 Image(systemName: "pencil.and.outline")
-                    .font(.system(size: 26, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 56, height: 56)
-                    .background(.white.opacity(0.18))
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .font(.system(size: 24, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(Palette.accent)
+                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L.startStudy[appLanguage])
-                        .font(.kawaii(22, weight: .bold, language: appLanguage)).foregroundStyle(.white)
+                        .font(.kawaii(20, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
                     Text(count > 0 ? L.newKanjiSub[appLanguage] : L.doneToday[appLanguage])
-                        .font(.kawaii(14, language: appLanguage)).foregroundStyle(.white.opacity(0.9))
+                        .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
                 }
                 Spacer(minLength: 8)
                 if count > 0 {
                     Text("\(count)")
-                        .font(.kawaii(30, weight: .bold)).monospacedDigit().foregroundStyle(.white)
+                        .font(.kawaii(28, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
                         .contentTransition(.numericText()).animation(.snappy, value: count)
                 } else {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
+                        .font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.accent)
                 }
             }
-            .padding(.horizontal, 20).padding(.vertical, 22)
+            .padding(.horizontal, 18).padding(.vertical, 18)
             .frame(maxWidth: .infinity)
-            .background(Palette.accent)
+            .background(Palette.pinkSoft)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .shadow(color: Palette.accent.opacity(0.28), radius: 14, y: 6)
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Palette.accent.opacity(0.18), lineWidth: 1))
         }
         .buttonStyle(.bouncy)
     }
