@@ -38,25 +38,6 @@ struct HomeView: View {
         return skipped + learnedAfter
     }
     private var levelTotal: Int { max(levelOrder.count, 1) }
-    private var progress: Double { Double(learnedInLevel) / Double(levelTotal) }
-
-    /// Every kanji in the current level (from the plan's start) has been learned.
-    private var levelComplete: Bool { !levelOrder.isEmpty && remaining == 0 }
-    /// The next 급수/level after the current one, if any (nil at the last level).
-    private var nextLevel: String? {
-        let levels = examType.levels
-        guard let i = levels.firstIndex(where: { $0.rawValue == targetLevel }),
-              i + 1 < levels.count else { return nil }
-        return levels[i + 1].rawValue
-    }
-    /// Advance the plan to the next level and start it from the beginning.
-    private func advanceLevel() {
-        guard let next = nextLevel else { return }
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-            targetLevel = next
-            studyStartIndex = 0
-        }
-    }
     private var session: StudySession {
         todaysSession(records: store.review.records.elements, order: levelOrder,
                       today: store.review.today, newPerDay: newPerDay, startIndex: studyStartIndex)
@@ -108,7 +89,6 @@ struct HomeView: View {
         let steps = max(1, (doneToday + newPerDay - 1) / newPerDay)
         return steps * newPerDay
     }
-    private var goalFraction: Double { goalTarget > 0 ? min(Double(doneToday) / Double(goalTarget), 1) : 0 }
 
     /// 학습하기 tapped. If today's goal is already met, gate entry behind a
     /// confirmation (pull tomorrow's study forward / take the pending quiz);
@@ -239,10 +219,11 @@ struct HomeView: View {
                     HStack(spacing: 6) {
                         Text(examType == .kanken ? "漢検" : "JLPT")
                             .font(.kawaiiJP(13, weight: .bold)).japaneseGlyphs()
+                            .fixedSize()
                             .foregroundStyle(.white)
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .background(Palette.accent).clipShape(Capsule())
-                        Text("\(targetLevel) · \(learnedInLevel)/\(levelTotal)")
+                        Text(targetLevel)
                             .font(.kawaii(14)).monospacedDigit().foregroundStyle(Palette.inkSoft)
                         Image(systemName: "chevron.down")
                             .font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.inkSoft)
@@ -259,14 +240,41 @@ struct HomeView: View {
         }
     }
 
-    private func ring(_ size: CGFloat) -> some View {
-        ProgressRing(progress: progress, size: size, lineWidth: size > 160 ? 18 : 15) {
-            VStack(spacing: 2) {
-                Text("\(Int(progress * 100))%")
-                    .font(.kawaii(size > 160 ? 38 : 30, weight: .bold)).foregroundStyle(Palette.ink)
-                Text(targetLevel).font(.kawaii(14, weight: .bold)).foregroundStyle(Palette.inkSoft)
+    /// The Home hero — the one big "start studying today" call to action, in place
+    /// of the old progress ring. A warm filled card so opening the app leads
+    /// straight to studying. The badge is today's remaining new-kanji quota.
+    private var studyHero: some View {
+        let count = session.newIDs.count
+        return Button { startStudyTapped() } label: {
+            HStack(spacing: 16) {
+                Image(systemName: "pencil.and.outline")
+                    .font(.system(size: 26, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 56, height: 56)
+                    .background(.white.opacity(0.18))
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L.startStudy[appLanguage])
+                        .font(.kawaii(22, weight: .bold, language: appLanguage)).foregroundStyle(.white)
+                    Text(count > 0 ? L.newKanjiSub[appLanguage] : L.doneToday[appLanguage])
+                        .font(.kawaii(14, language: appLanguage)).foregroundStyle(.white.opacity(0.9))
+                }
+                Spacer(minLength: 8)
+                if count > 0 {
+                    Text("\(count)")
+                        .font(.kawaii(30, weight: .bold)).monospacedDigit().foregroundStyle(.white)
+                        .contentTransition(.numericText()).animation(.snappy, value: count)
+                } else {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
+                }
             }
+            .padding(.horizontal, 20).padding(.vertical, 22)
+            .frame(maxWidth: .infinity)
+            .background(Palette.accent)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .shadow(color: Palette.accent.opacity(0.28), radius: 14, y: 6)
         }
+        .buttonStyle(.bouncy)
     }
 
     // MARK: Adaptive layouts
@@ -276,15 +284,13 @@ struct HomeView: View {
     @ViewBuilder private var compactLayout: some View {
         VStack(spacing: 20) {
             greeting.popIn(delay: 0.02)
-            ring(168).popIn(delay: 0.08)
-            HStack(spacing: 12) { streakChip; goalChip }.popIn(delay: 0.12)
-            planButton.popIn(delay: 0.16)
-            if levelComplete { levelCompleteCard.popIn(delay: 0.18) }
+            studyHero.popIn(delay: 0.08)
+            planButton.popIn(delay: 0.12)
             // iPhone is a single narrow column — every launcher is a full-width
             // row, grouped by purpose so eight tiles don't read as one flat list.
             VStack(spacing: 22) {
                 launcherSection(L.sectionStudy[appLanguage], Palette.pink) {
-                    studyLauncher; reviewLauncher
+                    reviewLauncher
                     if store.wrongDue > 0 { wrongNoteLauncher }
                 }
                 launcherSection(L.sectionTests[appLanguage], Palette.butter) {
@@ -300,7 +306,6 @@ struct HomeView: View {
                     radicalButton
                 }
                 launcherSection(L.sectionCollection[appLanguage], Palette.teal) {
-                    statsButton
                     wordbookButton
                 }
             }
@@ -313,10 +318,8 @@ struct HomeView: View {
     @ViewBuilder private var padPortraitLayout: some View {
         VStack(spacing: 24) {
             greeting.popIn(delay: 0.02)
-            ring(200).popIn(delay: 0.08)
-            HStack(spacing: 12) { streakChip; goalChip }.popIn(delay: 0.12)
-            planButton.popIn(delay: 0.16)
-            if levelComplete { levelCompleteCard.popIn(delay: 0.18) }
+            studyHero.popIn(delay: 0.08)
+            planButton.popIn(delay: 0.12)
             launchersGrid.popIn(delay: 0.22)
         }
     }
@@ -327,10 +330,8 @@ struct HomeView: View {
         HStack(alignment: .top, spacing: 32) {
             VStack(spacing: 22) {
                 greeting.popIn(delay: 0.02)
-                ring(220).popIn(delay: 0.08)
-                HStack(spacing: 12) { streakChip; goalChip }.popIn(delay: 0.12)
+                studyHero.popIn(delay: 0.08)
                 planButton.popIn(delay: 0.16)
-                if levelComplete { levelCompleteCard.popIn(delay: 0.18) }
             }
             .frame(width: 380)
             launchersGrid.popIn(delay: 0.22)
@@ -340,44 +341,11 @@ struct HomeView: View {
 
     // MARK: Streak + today's goal chips
 
-    private var streakChip: some View {
-        VStack(spacing: 4) {
-            Text("\(streak)").font(.kawaii(26, weight: .bold)).foregroundStyle(Palette.ink)
-                .contentTransition(.numericText()).animation(.snappy, value: streak)
-            Text(L.streak[appLanguage]).font(.kawaii(12)).foregroundStyle(Palette.inkSoft)
-        }
-        .frame(maxWidth: .infinity, minHeight: 92)
-        .background(Palette.card).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
-    }
-
-    private var goalChip: some View {
-        VStack(spacing: 6) {
-            Text("\(doneToday)/\(goalTarget)")
-                .font(.kawaii(20, weight: .bold)).monospacedDigit().foregroundStyle(Palette.ink)
-                .contentTransition(.numericText()).animation(.snappy, value: doneToday)
-            Capsule().fill(Palette.surface).frame(height: 6)
-                .overlay(alignment: .leading) {
-                    GeometryReader { geo in
-                        Capsule()
-                            .fill(Palette.accent)
-                            .frame(width: geo.size.width * goalFraction)
-                    }
-                }
-                .frame(height: 6).padding(.horizontal, 10)
-                .animation(.spring(response: 0.6, dampingFraction: 0.8), value: goalFraction)
-            Text(L.todayGoal[appLanguage]).font(.kawaii(12)).foregroundStyle(Palette.inkSoft)
-        }
-        .frame(maxWidth: .infinity, minHeight: 92)
-        .background(Palette.card).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
-    }
-
     /// The four launchers as a 2-column grid (iPad).
     private var launchersGrid: some View {
         VStack(spacing: 22) {
             launcherSection(L.sectionStudy[appLanguage], Palette.pink, grid: true) {
-                studyLauncher; reviewLauncher
+                reviewLauncher
                 if store.wrongDue > 0 { wrongNoteLauncher }
             }
             launcherSection(L.sectionTests[appLanguage], Palette.butter, grid: true) {
@@ -393,7 +361,6 @@ struct HomeView: View {
                 radicalButton
             }
             launcherSection(L.sectionCollection[appLanguage], Palette.teal, grid: true) {
-                statsButton
                 wordbookButton
             }
         }
@@ -433,7 +400,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L.studyPlan[appLanguage])
                         .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
-                    Text("\(targetLevel) · \(L.perDayRate(newPerDay, appLanguage)) · ~\(daysToFinish(remaining: remaining, perDay: newPerDay))\(L.daysUnit[appLanguage])")
+                    Text("\(targetLevel) · \(L.perDayRate(newPerDay, appLanguage))")
                         .font(.kawaii(13)).foregroundStyle(Palette.inkSoft)
                 }
                 Spacer()
@@ -552,15 +519,6 @@ struct HomeView: View {
 
     // MARK: Study-mode launchers
 
-    /// The 학습 시작 launcher (also used inside the iPad grid). The badge is today's
-    /// remaining new-kanji quota (hidden once the daily goal is met).
-    private var studyLauncher: some View {
-        launcher(icon: "pencil.and.outline", title: L.startStudy[appLanguage],
-                 subtitle: L.newKanjiSub[appLanguage],
-                 count: session.newIDs.isEmpty ? nil : session.newIDs.count,
-                 soft: Palette.pinkSoft, accent: Palette.pink) { startStudyTapped() }
-    }
-
     /// 오늘의 복습 — the spaced-repetition quiz over what was studied plus the
     /// questions whose review is due. It was built but had no way in.
     private var reviewLauncher: some View {
@@ -624,37 +582,6 @@ struct HomeView: View {
                  soft: Palette.mintSoft, accent: Palette.mint) { store.send(.openWordDictionary) }
     }
 
-    /// Celebration banner shown when every kanji in the current level is learned:
-    /// advance to the next 급수, or a "all done" note at the last level.
-    private var levelCompleteCard: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 38)).foregroundStyle(Palette.accent)
-            Text(L.levelCompleteTitle[appLanguage].replacingOccurrences(of: "{level}", with: targetLevel))
-                .font(.kawaii(19, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
-            if let next = nextLevel {
-                Button { advanceLevel() } label: {
-                    HStack(spacing: 6) {
-                        Text(L.goToNextLevel[appLanguage].replacingOccurrences(of: "{level}", with: next))
-                        Image(systemName: "arrow.right").font(.system(size: 13, weight: .bold))
-                    }
-                    .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(.white)
-                    .padding(.horizontal, 24).padding(.vertical, 12)
-                    .background(Palette.accent).clipShape(Capsule())
-                }
-                .buttonStyle(.bouncy)
-            } else {
-                Text(L.allLevelsComplete[appLanguage])
-                    .font(.kawaii(14, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-            }
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 24).padding(.horizontal, 16)
-        .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .stroke(Palette.line, lineWidth: 1))
-    }
-
     /// 실전 모의고사 — the level's official 漢検 paper, in real format. 漢検 전용
     /// (official papers exist only per 級); launches straight into the sitting.
     private var realExamButton: some View {
@@ -684,15 +611,6 @@ struct HomeView: View {
         }
     }
 
-    /// 학습 기록 — daily activity, per-level progress, exam readiness.
-    private var statsButton: some View {
-        launcher(icon: "chart.bar.xaxis", title: L.studyStats[appLanguage],
-                 subtitle: L.studyStatsSub[appLanguage], count: nil,
-                 soft: Palette.skySoft, accent: Palette.sky) {
-            store.send(.openStats(level: targetExamLevel))
-        }
-    }
-
     /// The 단어장 (saved collection) — opens the bulk-manage overlay for the
     /// bookmarked kanji + saved words. Count badge = total saved items.
     private var wordbookButton: some View {
@@ -715,15 +633,16 @@ struct HomeView: View {
         icon: String, title: String, subtitle: String, count: Int?,
         soft: Color, accent: Color, dimmed: Bool = false, action: @escaping () -> Void
     ) -> AnyView {
-        // Minimal: a flat white row with a hairline, a neutral icon well, and the
-        // accent reserved for the actionable count. The per-launcher pastel
-        // colours (soft/accent) are ignored so Home reads as one calm list.
+        // A white card with a soft-tinted icon well: the per-launcher pastel gives
+        // each entry a friendly, scannable identity while the card stays clean and
+        // the accent is reserved for the actionable count.
         AnyView(Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: icon)
-                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Palette.readableText(accent))
                     .frame(width: 44, height: 44)
-                    .background(Palette.surface)
+                    .background(soft)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.kawaii(17, weight: .bold, language: appLanguage))
@@ -743,10 +662,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity)
-            .background(Palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Palette.line, lineWidth: 1))
+            .softCard()
             .opacity(dimmed ? 0.5 : 1)
         }
         .buttonStyle(.bouncy))
@@ -938,8 +854,6 @@ private extension View {
     func cardBackground() -> some View {
         padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .softCard()
     }
 }

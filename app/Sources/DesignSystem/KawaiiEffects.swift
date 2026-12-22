@@ -61,13 +61,22 @@ public struct ProgressRing<Center: View>: View {
         AngularGradient(colors: colors, center: .center)
     }
 
+    private var sweep: AngularGradient {
+        // A soft candy sweep for the progress arc — pink into warm pastels — so
+        // the hero ring feels rewarding rather than a flat bar.
+        AngularGradient(
+            colors: [Palette.accent, Palette.grape, Palette.lavender, Palette.sky,
+                     Palette.mint, Palette.accent],
+            center: .center, startAngle: .degrees(-90), endAngle: .degrees(270))
+    }
+
     public var body: some View {
         ZStack {
             Circle()
                 .stroke(Palette.line, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
             Circle()
                 .trim(from: 0, to: animated ? progress : 0)
-                .stroke(Palette.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(sweep, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             center
         }

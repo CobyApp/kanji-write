@@ -21,9 +21,6 @@ public struct WordDetailView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header.popIn(delay: 0.02)
                     if !store.kanji.isEmpty { kanjiSection.popIn(delay: 0.10) }
-                    // Writing practice is available on every device (finger tracing
-                    // works on iPhone too), not just iPad.
-                    tracingSection.popIn(delay: 0.16)
                     if !store.sentences.isEmpty { sentencesSection.popIn(delay: 0.22) }
                 }
                 .padding(16)
@@ -107,25 +104,6 @@ public struct WordDetailView: View {
                              language: appLanguage) { store.send(.kanjiTapped(kanji)) }
             }
         }
-    }
-
-    /// One tracing cell per character of the word (kanji show their stroke guide;
-    /// kana show the faint glyph template).
-    private var traceChars: [WordTracingGrid.Char] {
-        Array(store.word.surface.enumerated()).map { index, character in
-            let glyph = String(character)
-            let paths = store.kanji.first { $0.literal == glyph }
-                .flatMap { store.strokesByID[$0.id] } ?? []
-            return WordTracingGrid.Char(id: index, glyph: glyph, paths: paths)
-        }
-    }
-
-    private var tracingSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(L.practiceWriting[appLanguage], accent: Palette.pink)
-            WordTracingGrid(characters: traceChars, showGuide: true)
-        }
-        .roundedCard()
     }
 
     private var sentencesSection: some View {

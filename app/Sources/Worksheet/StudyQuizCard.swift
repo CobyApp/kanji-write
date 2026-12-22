@@ -23,10 +23,7 @@ struct StudyQuizCard: View {
         }
         .padding(22)
         .frame(maxWidth: .infinity)
-        .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .stroke(Palette.line, lineWidth: 1))
+        .softCard(cornerRadius: 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 

@@ -53,9 +53,9 @@ public struct WorksheetView: View {
     /// Holds keyboard focus on the deck so ←/→ arrow keys drive prev/next.
     @FocusState private var deckFocused: Bool
 
-    /// The write card (trace over the stroke guide) is part of the deck on every
-    /// device — finger tracing works on iPhone too.
-    private var showWrite: Bool { true }
+    /// The hands-on tracing card is off: stroke writing is a de-emphasized feature,
+    /// so the study deck stays focused on meaning / readings / words / examples.
+    private var showWrite: Bool { false }
 
     /// The kinds of study card, in deck order. `quiz(i)` is the i-th recall quiz
     /// for the current kanji.
@@ -70,7 +70,9 @@ public struct WorksheetView: View {
     /// The deck for the current kanji: meaning → stroke → (iPad) write → 음독/훈독/
     /// 그외 word cards (each only if it has words) → (if any) verbs → example.
     private var steps: [Step] {
-        var s: [Step] = [.meaning, .stroke]
+        // Stroke order is a de-emphasized feature — it stays as reference on the
+        // kanji detail, but the study deck leads with meaning, words and examples.
+        var s: [Step] = [.meaning]
         if showWrite { s.append(.write) }
         if let k = store.current {
             let g = wordGroups(k)
@@ -369,10 +371,7 @@ public struct WorksheetView: View {
         }
         .padding(22)
         .frame(maxWidth: .infinity)
-        .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .stroke(Palette.line, lineWidth: 1))
+        .softCard(cornerRadius: 20)
     }
 
     // MARK: Card 1 — meaning + readings (뜻·읽기)

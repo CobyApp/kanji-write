@@ -1,18 +1,22 @@
 import SwiftUI
 
-/// Minimal, mostly-monochrome palette shared across every screen: a neutral
-/// off-white page, white cards separated by a hairline, near-black ink, and a
-/// single pink accent used sparingly for primary actions and key highlights.
-/// The pastel accents below are kept only for *functional* color — chart
-/// series, right/wrong feedback, exam-section coding — not decoration.
+/// Clean-but-warm palette shared across every screen: a soft warm paper page,
+/// white cards lifted by a hairline + a whisper of shadow, near-black ink, a
+/// confident pink accent for primary actions, and a curated set of soft pastels
+/// used as gentle touches (icon wells, glyph tiles, chips, section dots, list
+/// variety) so the app feels inviting to study in without reading as cluttered.
 public enum Palette {
     // Page + card surfaces
-    public static let background = Color(hex: 0xF4F4F6)
+    /// A soft, barely-warm paper tone — friendlier than a cold grey while still
+    /// letting white cards read as raised.
+    public static let background = Color(hex: 0xF7F4F6)
     public static let card = Color.white
     /// Hairline border that separates cards/controls from the page.
-    public static let line = Color(hex: 0xE7E7EC)
-    /// Neutral fill for tiles, chips and icon wells (in place of pastel fills).
-    public static let surface = Color(hex: 0xF1F1F4)
+    public static let line = Color(hex: 0xECE8EC)
+    /// Neutral fill for plain tiles/wells where a pastel would be too much.
+    public static let surface = Color(hex: 0xF3F1F4)
+    /// A very soft shadow tint for the gentle lift under cards.
+    public static let shadow = Color(hex: 0x2A2036)
 
     // Pastel accent pairs (strong accent + its soft fill)
     public static let pink = Color(hex: 0xFF9EC4)
@@ -73,13 +77,19 @@ public enum Palette {
     // Primary brand accent — a single confident pink, used sparingly.
     public static let accent = Color(hex: 0xFF3D7F)
 
-    /// Soft-fill + accent pairs cycled across cards for the playful, multi-color
-    /// kitsch look.
-    // Minimal: rows no longer rotate through pastels. Every index maps to the
-    // same neutral pair (a subtle surface fill, an inkSoft marker), so lists and
-    // grids read as one quiet system instead of a rainbow.
+    /// Soft-fill + accent pairs cycled across kanji tiles and list rows so a long
+    /// list has gentle variety (each glyph in its own soft pastel well) instead of
+    /// a flat grey column — the touch of colour that makes browsing feel lively.
+    /// The accents here feed the readable glyph/number, not the fill.
     public static let rotation: [(soft: Color, accent: Color)] = [
-        (surface, inkSoft),
+        (pinkSoft, pinkDeep),
+        (skySoft, skyDeep),
+        (mintSoft, mintDeep),
+        (lavenderSoft, lavenderDeep),
+        (butterSoft, butterDeep),
+        (coralSoft, coralDeep),
+        (tealSoft, tealDeep),
+        (grapeSoft, grapeDeep),
     ]
 
     /// Stable tint for a given index so the same row always gets the same color.

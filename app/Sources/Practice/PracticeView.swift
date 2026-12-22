@@ -101,9 +101,7 @@ public struct PracticeView: View {
                 .font(.kawaii(13, weight: .bold)).foregroundStyle(Palette.inkSoft)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .softCard()
     }
 
     private var promptLabel: String {
@@ -219,9 +217,7 @@ public struct PracticeView: View {
                 .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
         }
         .padding(16).frame(maxWidth: .infinity)
-        .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .softCard()
         if store.favoriteCount == 0 {
             settingCard(L.favorites[appLanguage]) {
                 Text(L.writeFavoriteEmpty[appLanguage])

@@ -66,10 +66,7 @@ struct FlashcardView: View {
     private func cardFace<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         content()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Palette.line, lineWidth: 1))
+            .softCard(cornerRadius: 20)
     }
 
     @ViewBuilder private func frontContent(_ item: FlashcardItem) -> some View {
