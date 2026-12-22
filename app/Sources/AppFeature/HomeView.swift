@@ -286,18 +286,16 @@ struct HomeView: View {
                 launcherSection(L.sectionStudy[appLanguage], Palette.pink) {
                     studyLauncher; reviewLauncher
                     if store.wrongDue > 0 { wrongNoteLauncher }
-                    kankenButton
                 }
                 launcherSection(L.sectionTests[appLanguage], Palette.butter) {
+                    kankenButton
                     if examType == .kanken { realExamButton }
                     miniMockButton
                     practiceButton
-                    favoritesButton
                 }
                 launcherSection(L.sectionDictionaries[appLanguage], Palette.sky) {
                     dictionaryButton
                     wordDictionaryButton
-                    expressionDictionaryButton
                     if examType == .kanken { yojiDictionaryButton }
                     radicalButton
                 }
@@ -381,18 +379,16 @@ struct HomeView: View {
             launcherSection(L.sectionStudy[appLanguage], Palette.pink, grid: true) {
                 studyLauncher; reviewLauncher
                 if store.wrongDue > 0 { wrongNoteLauncher }
-                kankenButton
             }
             launcherSection(L.sectionTests[appLanguage], Palette.butter, grid: true) {
+                kankenButton
                 if examType == .kanken { realExamButton }
                 miniMockButton
                 practiceButton
-                favoritesButton
             }
             launcherSection(L.sectionDictionaries[appLanguage], Palette.sky, grid: true) {
                 dictionaryButton
                 wordDictionaryButton
-                expressionDictionaryButton
                 if examType == .kanken { yojiDictionaryButton }
                 radicalButton
             }
@@ -605,7 +601,7 @@ struct HomeView: View {
     /// 사자성어 사전 — 四字熟語 browse. 漢검 전용 (JLPT엔 사자성어 유형이 없음).
     private var yojiDictionaryButton: some View {
         launcher(icon: "quote.bubble", title: L.yojiDictionary[appLanguage],
-                 subtitle: L.kankenYojiDesc[appLanguage], count: nil,
+                 subtitle: L.yojiDictionarySub[appLanguage], count: nil,
                  soft: Palette.grapeSoft, accent: Palette.grape) {
             store.send(.openYojiDictionary)
         }
@@ -686,25 +682,6 @@ struct HomeView: View {
                  soft: Palette.butterSoft, accent: Palette.butter) {
             store.send(.startPractice(mode: .kanji))
         }
-    }
-
-    /// 즐겨찾기 — the writing test over the items starred while checking answers,
-    /// in whichever mode was last used. Its own tile rather than a setting inside
-    /// the test, because "test me on what I keep getting wrong" is the reason you
-    /// open the app, not a variation you configure once you are already there.
-    private var favoritesButton: some View {
-        launcher(icon: "star.fill", title: L.favorites[appLanguage],
-                 subtitle: L.writeFavoriteSub[appLanguage], count: nil,
-                 soft: Palette.pinkSoft, accent: Palette.pink) {
-            store.send(.startPractice(mode: .kanji, favorites: true))
-        }
-    }
-
-    /// 표현사전 — 慣用句・phrases split out of the word dictionary.
-    private var expressionDictionaryButton: some View {
-        launcher(icon: "quote.opening", title: L.expressionDictionary[appLanguage],
-                 subtitle: L.expressionSub[appLanguage], count: nil,
-                 soft: Palette.tealSoft, accent: Palette.teal) { store.send(.openExpressionDictionary) }
     }
 
     /// 학습 기록 — daily activity, per-level progress, exam readiness.

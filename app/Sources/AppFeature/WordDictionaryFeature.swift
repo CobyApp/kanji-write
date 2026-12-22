@@ -42,6 +42,7 @@ public struct WordDictionaryFeature {
         case onAppear
         case levelSelected(String)
         case searchChanged(String)
+        case modeChanged(Bool)         // false = 단어, true = 표현 — filters the same data
         case levelLoaded([WordEntry])
         case searchLoaded(query: String, [WordEntry])
         case wordSelected(WordEntry)   // delegate → parent pushes the word detail
@@ -63,6 +64,12 @@ public struct WordDictionaryFeature {
             case let .levelSelected(level):
                 state.level = level
                 return loadLevel(state: &state)
+
+            case let .modeChanged(expressions):
+                // Both modes list from the same loaded data (filtered by surface),
+                // so switching is instant — no reload.
+                state.expressions = expressions
+                return .none
 
             case let .levelLoaded(words):
                 state.isLoading = false

@@ -314,6 +314,10 @@ private struct WordDictionaryView: View {
         [GridItem(.adaptive(minimum: sizeClass == .compact ? 120 : 150), spacing: 12)]
     }
 
+    private var modeBinding: Binding<Bool> {
+        Binding(get: { store.expressions }, set: { store.send(.modeChanged($0)) })
+    }
+
     var body: some View {
         ZStack {
             Palette.background.ignoresSafeArea()
@@ -329,8 +333,17 @@ private struct WordDictionaryView: View {
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top) {
             VStack(spacing: 10) {
-                NavHeader(title: (store.expressions ? L.expressionDictionary : L.wordDictionary)[appLanguage],
+                NavHeader(title: L.wordDictionary[appLanguage],
                           onBack: { dismiss() }) { GridToggleButton() }
+                // 단어 / 표현 split into one dictionary — the two draw from the same
+                // data, so this just filters (was two separate Home tiles).
+                Picker("", selection: modeBinding) {
+                    Text(L.words[appLanguage]).tag(false)
+                    Text(L.expressionsTab[appLanguage]).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .readableWidth(sizeClass)
                 SearchField(text: searchBinding,
                             placeholder: (store.expressions ? L.expressionSearchPrompt : L.wordSearchPrompt)[appLanguage])
                     .padding(.horizontal, 16)
@@ -418,7 +431,7 @@ private struct WordDictionaryView: View {
             VStack(spacing: 4) {
                 if !word.reading.isEmpty {
                     Text(word.reading)
-                        .font(.kawaii(10, weight: .semibold)).foregroundStyle(Palette.pink)
+                        .font(.kawaii(10, weight: .semibold)).foregroundStyle(Palette.inkSoft)
                         .lineLimit(1).minimumScaleFactor(0.5)
                 }
                 Text(word.surface)

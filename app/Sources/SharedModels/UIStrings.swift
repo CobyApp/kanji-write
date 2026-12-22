@@ -69,6 +69,8 @@ public enum L {
     public static let study = L10nText(ko: "학습", ja: "学習", zh: "学习", en: "Study")
     public static let review = L10nText(ko: "복습", ja: "復習", zh: "复习", en: "Review")
     public static let words = L10nText(ko: "단어", ja: "単語", zh: "单词", en: "Words")
+    // Short tab label for the 표현(expression) side of the merged word dictionary.
+    public static let expressionsTab = L10nText(ko: "표현", ja: "表現", zh: "表达", en: "Phrases")
     public static let wordbook = L10nText(ko: "단어장", ja: "単語帳", zh: "单词本", en: "Wordbook")
     public static let settings = L10nText(ko: "설정", ja: "設定", zh: "设置", en: "Settings")
     public static let kanji = L10nText(ko: "한자", ja: "漢字", zh: "汉字", en: "Kanji")
@@ -310,6 +312,10 @@ public enum L {
         ko: "음독·훈독 고르기", ja: "音読み・訓読み", zh: "音读·训读", en: "On'yomi / kun'yomi")
     public static let yojiDictionary = L10nText(
         ko: "사자성어 사전", ja: "四字熟語辞典", zh: "四字成语词典", en: "Idiom dictionary")
+    // The 四字熟語 browse tile's subtitle — a dictionary, not the fill-in quiz.
+    public static let yojiDictionarySub = L10nText(
+        ko: "사자성어 읽기·뜻 찾아보기", ja: "四字熟語の読み・意味を調べる",
+        zh: "查四字成语读音、意思", en: "Idiom readings & meanings")
     public static let yojiSearchPrompt = L10nText(
         ko: "사자성어·읽기·뜻으로 검색", ja: "四字熟語・読み・意味で検索",
         zh: "按成语、读音、意思搜索", en: "Search idioms, readings, meanings")
