@@ -33,7 +33,7 @@ public struct KankenExamFeature {
         public var isMockExam = false
         /// A drill over the learner's weakest sections, mixed together.
         public var isWeakMix = false
-        /// A real-format 漢検 paper: every 大問 at its official size and
+        /// A real-format paper (漢検, or the JLPT 文字・語彙 part): every 大問 at its official size and
         /// points, the official sitting time and pass mark. Set only while one
         /// is being sat (it is also a mock paper, so `isMockExam` is true).
         public var paper: KankenPaper?
@@ -98,7 +98,7 @@ public struct KankenExamFeature {
                 guard let index = current?.partIndex, paper.parts.indices.contains(index)
                 else { return L.realExam[language] }
                 let part = paper.parts[index]
-                return "\(KankenPaper.numeral(index))　\(part.title)"
+                return "\(paper.numeral(index))　\(part.title)"
             }
             if isMockExam { return L.mockExam[language] }
             if isWeakMix { return L.weakMix[language] }
@@ -375,7 +375,7 @@ public struct KankenExamFeature {
                 state.isLoading = true
                 state.started = false
                 state.sectionTitles = Dictionary(
-                    paper.parts.map { ("p\($0.index)", "\(KankenPaper.numeral($0.index))　\($0.title)") },
+                    paper.parts.map { ("p\($0.index)", "\(paper.numeral($0.index))　\($0.title)") },
                     uniquingKeysWith: { first, _ in first })
                 let level = state.level
                 let language = state.language

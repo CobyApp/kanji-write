@@ -5,10 +5,10 @@ import SharedModels
 import SwiftUI
 import WidgetKit
 
-/// The single Home dashboard — every feature on one scrolling screen: progress
-/// ring, study plan (level + date range → daily goal), the three study-mode
-/// launchers (learn / review / practice), a dictionary entry, and a bookmarks
-/// preview. Details push; sessions cover; settings is a sheet (toolbar gear).
+/// The three home tabs — 학습 (today's study, plan, review, 단어장), 시험 (exam
+/// practice for the active exam) and 사전 (the dictionaries). Each is one short
+/// screen, so nothing hides at the bottom of a long list. Details push over the
+/// tab bar; sessions cover it; settings and the plan open as overlays.
 struct HomeView: View {
     @Bindable var store: StoreOf<RootFeature>
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
@@ -18,6 +18,8 @@ struct HomeView: View {
     // Study-plan start position: how many kanji to skip at the front of the level.
     @AppStorage("studyStartIndex") private var studyStartIndex = 0
     @Environment(\.horizontalSizeClass) private var sizeClass
+    private enum HomeTab: Hashable { case study, exam, dictionary }
+    @State private var tab: HomeTab = .study
     @State private var showPlan = false
     @State private var wordbookTab = 0          // 0: 한자, 1: 단어
     @State private var flashcards: [FlashcardItem] = []   // non-empty → card session shown
@@ -120,28 +122,18 @@ struct HomeView: View {
 
     var body: some View {
         ZStack {
-            AuroraBackground()
-            FloatingBlobs()
-            ScrollView {
-                Group {
-                    if sizeClass == .compact {
-                        compactLayout.readableWidth(sizeClass)
-                    } else {
-                        // A wide iPad / Mac window gets two panes; anything
-                        // narrower keeps the single centred column.
-                        ViewThatFits(in: .horizontal) {
-                            padLandscapeLayout
-                                .frame(minWidth: 1000, maxWidth: 1280)
-                                .frame(maxWidth: .infinity)
-                            padPortraitLayout.readableWidth(sizeClass)
-                        }
-                    }
-                }
-                .padding(.horizontal, sizeClass == .compact ? 22 : 34)
-                .padding(.top, 22)
-                .padding(.bottom, 56)
+            TabView(selection: $tab) {
+                studyTab
+                    .tabItem { Label(L.sectionStudy[appLanguage], systemImage: "pencil.and.outline") }
+                    .tag(HomeTab.study)
+                examTab
+                    .tabItem { Label(L.tabExam[appLanguage], systemImage: "checklist") }
+                    .tag(HomeTab.exam)
+                dictionaryTab
+                    .tabItem { Label(L.sectionDictionaries[appLanguage], systemImage: "character.book.closed") }
+                    .tag(HomeTab.dictionary)
             }
-            .scrollIndicators(.hidden)
+            .tint(Palette.accent)
             // The plan editor is a full-screen in-app overlay (same style as
             // settings). In-content buttons respond reliably on Mac Catalyst.
             if showPlan { planOverlay.zIndex(1) }
@@ -200,17 +192,16 @@ struct HomeView: View {
         .transition(.scale(scale: 0.97).combined(with: .opacity))
     }
 
-    // MARK: Greeting + ring
+    // MARK: Header
 
-    private var greeting: some View {
+    /// Every tab's header: its title, the exam + level chip, and settings.
+    private func header(_ title: String) -> some View {
         // The settings gear lives in the header row and scrolls away with it,
-        // rather than floating pinned over the content — a pinned button
-        // overlapped card corners as the launchers scrolled beneath it. Still a
-        // plain in-content button (not a toolbar item) so it stays reliable on
-        // Mac Catalyst.
+        // rather than floating pinned over the content. Still a plain in-content
+        // button (not a toolbar item) so it stays reliable on Mac Catalyst.
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(L.greeting[appLanguage])
+                Text(title)
                     .font(.kawaii(24, weight: .bold, language: appLanguage))
                     .foregroundStyle(Palette.ink)
                 // Which exam you are on used to be visible only inside Settings.
@@ -240,17 +231,16 @@ struct HomeView: View {
         }
     }
 
-    /// The Home hero — the one big "start studying today" call to action, in place
-    /// of the old progress ring. A warm filled card so opening the app leads
-    /// straight to studying. The badge is today's remaining new-kanji quota.
+    /// The Home hero — the one big "start studying today" call to action. A plain
+    /// white card; today's remaining new-kanji count is its only color.
     private var studyHero: some View {
         let count = session.newIDs.count
         return Button { startStudyTapped() } label: {
             HStack(spacing: 16) {
                 Image(systemName: "pencil.and.outline")
-                    .font(.system(size: 24, weight: .bold)).foregroundStyle(.white)
+                    .font(.system(size: 24, weight: .semibold)).foregroundStyle(Palette.ink)
                     .frame(width: 52, height: 52)
-                    .background(Palette.accent)
+                    .background(Palette.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L.startStudy[appLanguage])
@@ -261,133 +251,88 @@ struct HomeView: View {
                 Spacer(minLength: 8)
                 if count > 0 {
                     Text("\(count)")
-                        .font(.kawaii(28, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
+                        .font(.kawaii(32, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
                         .contentTransition(.numericText()).animation(.snappy, value: count)
                 } else {
                     Image(systemName: "checkmark")
                         .font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.accent)
                 }
             }
-            .padding(.horizontal, 18).padding(.vertical, 18)
+            .padding(.horizontal, 18).padding(.vertical, 20)
             .frame(maxWidth: .infinity)
-            .background(Palette.pinkSoft)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Palette.accent.opacity(0.18), lineWidth: 1))
+            .softCard(cornerRadius: 20)
         }
         .buttonStyle(.bouncy)
     }
 
-    // MARK: Adaptive layouts
+    // MARK: Tabs
 
-    /// iPhone: a single column mirroring the iPad flow — ring centered on top,
-    /// the streak/goal chips in a row beneath it, then plan and launchers.
-    @ViewBuilder private var compactLayout: some View {
-        VStack(spacing: 20) {
-            greeting.popIn(delay: 0.02)
-            studyHero.popIn(delay: 0.08)
-            planButton.popIn(delay: 0.12)
-            // iPhone is a single narrow column — every launcher is a full-width
-            // row, grouped by purpose so eight tiles don't read as one flat list.
-            VStack(spacing: 22) {
-                launcherSection(L.sectionStudy[appLanguage], Palette.pink) {
-                    reviewLauncher
-                    if store.wrongDue > 0 { wrongNoteLauncher }
-                }
-                launcherSection(L.sectionTests[appLanguage], Palette.butter) {
-                    kankenButton
-                    if examType == .kanken { realExamButton }
-                    miniMockButton
-                    practiceButton
-                }
-                launcherSection(L.sectionDictionaries[appLanguage], Palette.sky) {
-                    dictionaryButton
-                    wordDictionaryButton
-                    if examType == .kanken { yojiDictionaryButton }
-                    radicalButton
-                }
-                launcherSection(L.sectionCollection[appLanguage], Palette.teal) {
-                    wordbookButton
-                }
-            }
-            .popIn(delay: 0.22)
-        }
-    }
-
-    /// iPad portrait: a centered column — ring + stats on top, plan below full
-    /// width, launchers in a 2-up grid. (Taller than it is wide, so no side panes.)
-    @ViewBuilder private var padPortraitLayout: some View {
-        VStack(spacing: 24) {
-            greeting.popIn(delay: 0.02)
-            studyHero.popIn(delay: 0.08)
-            planButton.popIn(delay: 0.12)
-            launchersGrid.popIn(delay: 0.22)
-        }
-    }
-
-    /// iPad landscape / wide Mac window: progress on the left, every launcher
-    /// on the right — the single column left most of a landscape screen empty.
-    @ViewBuilder private var padLandscapeLayout: some View {
-        HStack(alignment: .top, spacing: 32) {
-            VStack(spacing: 22) {
-                greeting.popIn(delay: 0.02)
-                studyHero.popIn(delay: 0.08)
-                planButton.popIn(delay: 0.16)
-            }
-            .frame(width: 380)
-            launchersGrid.popIn(delay: 0.22)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    // MARK: Streak + today's goal chips
-
-    /// The four launchers as a 2-column grid (iPad).
-    private var launchersGrid: some View {
-        VStack(spacing: 22) {
-            launcherSection(L.sectionStudy[appLanguage], Palette.pink, grid: true) {
+    private var studyTab: AnyView {
+        tabPage(L.greeting[appLanguage]) {
+            studyHero
+            planButton
+            launchers {
                 reviewLauncher
                 if store.wrongDue > 0 { wrongNoteLauncher }
-            }
-            launcherSection(L.sectionTests[appLanguage], Palette.butter, grid: true) {
-                kankenButton
-                if examType == .kanken { realExamButton }
-                miniMockButton
-                practiceButton
-            }
-            launcherSection(L.sectionDictionaries[appLanguage], Palette.sky, grid: true) {
-                dictionaryButton
-                wordDictionaryButton
-                if examType == .kanken { yojiDictionaryButton }
-                radicalButton
-            }
-            launcherSection(L.sectionCollection[appLanguage], Palette.teal, grid: true) {
                 wordbookButton
             }
         }
     }
 
-    /// A titled group of launchers — one header plus its tiles, stacked on iPhone
-    /// and two-up on iPad. Grouping by purpose (학습 / 사전 / 보관함) keeps the eight
-    /// entries scannable instead of one long undifferentiated list.
-    // Returns AnyView for the same reason as `launcher`: it keeps launchersGrid a
-    // flat stack of four erased sections rather than one deeply nested generic
-    // type that overflows the device stack during metadata instantiation.
-    private func launcherSection<C: View>(
-        _ title: String, _ accent: Color, grid: Bool = false,
-        @ViewBuilder content: () -> C
-    ) -> AnyView {
-        AnyView(VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title, accent: accent)
-            if grid {
-                LazyVGrid(
-                    columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
-                    spacing: 12
-                ) { content() }
-            } else {
-                VStack(spacing: 12) { content() }
+    private var examTab: AnyView {
+        tabPage(L.tabExam[appLanguage]) {
+            launchers {
+                kankenButton
+                realExamButton
+                miniMockButton
+                practiceButton
             }
+        }
+    }
+
+    private var dictionaryTab: AnyView {
+        tabPage(L.sectionDictionaries[appLanguage]) {
+            launchers {
+                dictionaryButton
+                wordDictionaryButton
+                if examType == .kanken { yojiDictionaryButton }
+                radicalButton
+            }
+        }
+    }
+
+    /// One tab: the shared backdrop and header over a single readable column.
+    // Returns AnyView for the same reason as `launcher`: three tabs of nested
+    // generics in one body would overflow the device stack during metadata
+    // instantiation.
+    private func tabPage<C: View>(_ title: String, @ViewBuilder content: () -> C) -> AnyView {
+        AnyView(ZStack {
+            AuroraBackground()
+            FloatingBlobs()
+            ScrollView {
+                VStack(spacing: 14) {
+                    header(title).padding(.bottom, 6)
+                    content()
+                }
+                .readableWidth(sizeClass)
+                .padding(.horizontal, sizeClass == .compact ? 22 : 34)
+                .padding(.top, 22)
+                .padding(.bottom, 32)
+            }
+            .scrollIndicators(.hidden)
         })
+    }
+
+    /// A tab's launchers: full-width rows on iPhone, two-up on iPad.
+    private func launchers<C: View>(@ViewBuilder content: () -> C) -> AnyView {
+        if sizeClass == .compact {
+            AnyView(VStack(spacing: 12) { content() })
+        } else {
+            AnyView(LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                spacing: 12
+            ) { content() })
+        }
     }
 
     // MARK: Plan
@@ -583,11 +528,11 @@ struct HomeView: View {
                  soft: Palette.mintSoft, accent: Palette.mint) { store.send(.openWordDictionary) }
     }
 
-    /// 실전 모의고사 — the level's official 漢検 paper, in real format. 漢検 전용
-    /// (official papers exist only per 級); launches straight into the sitting.
+    /// 실전 모의고사 — the level's paper in real format (漢検 級, or the JLPT
+    /// 文字・語彙 part), opened on its briefing.
     private var realExamButton: some View {
         launcher(icon: "pencil.and.list.clipboard", title: L.realExam[appLanguage],
-                 subtitle: L.realExamSub[appLanguage], count: nil,
+                 subtitle: L.realExamSub(examType, appLanguage), count: nil,
                  soft: Palette.coralSoft, accent: Palette.coral) {
             store.send(.startKankenRealExam(level: targetExamLevel, language: appLanguage))
         }
@@ -625,8 +570,8 @@ struct HomeView: View {
     }
 
     // Returns AnyView so the launcher tiles don't deepen the enclosing grid's
-    // concrete view type. Without the erasure, the iPad layout (launchersGrid →
-    // launcherSection → LazyVGrid → these tiles) nests generics deeply enough
+    // concrete view type. Without the erasure, the iPad layout (tabPage →
+    // launchers → LazyVGrid → these tiles) nests generics deeply enough
     // that the Swift runtime overflows the stack instantiating the type metadata
     // on device (it survives the simulator's larger stack). See the 2026-10-17
     // iPad launch-crash fix.

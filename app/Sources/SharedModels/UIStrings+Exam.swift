@@ -73,7 +73,14 @@ extension L {
     // Real-format paper (실전 모의고사)
     public static let realExam = L10nText(
         ko: "실전 모의고사", ja: "本番形式の模擬試験", zh: "实战模拟考试", en: "Full practice exam")
-    public static let realExamSub = L10nText(
+    public static func realExamSub(_ exam: ExamType, _ language: AppLanguage) -> String {
+        exam == .kanken ? kankenRealExamSub[language] : jlptRealExamSub[language]
+    }
+    private static let jlptRealExamSub = L10nText(
+        ko: "문자·어휘 파트를 실제 시험의 문제 구성과 문항 수로", ja: "文字・語彙を本番の大問構成と問題数で",
+        zh: "按正式考试的大题结构和题数练习文字・词汇部分",
+        en: "The vocabulary part, with the real test's sections and question counts")
+    private static let kankenRealExamSub = L10nText(
         ko: "실제 시험지와 같은 문제 구성·배점·시간. 채점은 끝나고 한 번에",
         ja: "本番と同じ大問構成・配点・時間。採点は最後にまとめて",
         zh: "与正式试卷相同的大题结构、配分和时间，最后统一评分",
@@ -86,6 +93,32 @@ extension L {
     public static let realExamPassed = L10nText(
         ko: "합격 점수를 넘었어요!", ja: "合格点に達しました！", zh: "达到合格分数！",
         en: "You reached the pass mark!")
+    // JLPT publishes no pass mark for 文字・語彙 alone, so its papers show a target.
+    public static let jlptTargetReached = L10nText(
+        ko: "목표 점수를 넘었어요!", ja: "目安の点数に達しました！", zh: "达到参考分数！",
+        en: "You reached the suggested target!")
+    /// N1 / N2 share their sitting with 文法・読解, so only there is the time a guide too.
+    public static func jlptPaperNote(timeIsGuide: Bool, _ language: AppLanguage) -> String {
+        jlptPointsNote[language] + (timeIsGuide ? jlptTimeNote[language] : "")
+    }
+    private static let jlptPointsNote = L10nText(
+        ko: "1문제 1점으로 채점해요. JLPT는 문자·어휘만의 합격 점수를 공개하지 않아 목표선(60%)은 참고용이에요.",
+        ja: "1問1点で採点します。JLPTは文字・語彙だけの合格点を公表していないため、目安（60%）は参考です。",
+        zh: "每题1分。JLPT未公布文字・词汇部分的单独合格分，因此参考线（60%）仅供参考。",
+        en: "One point per question. JLPT publishes no pass mark for vocabulary alone, so the 60% target is only a guide.")
+    private static let jlptTimeNote = L10nText(
+        ko: " 실제 시험은 문법·독해와 시간을 함께 쓰므로 시간도 권장 페이스예요.",
+        ja: "本番は文法・読解と同じ試験時間なので、時間もペースの目安です。",
+        zh: "正式考试与语法・阅读共用时间，因此这里的时间也是建议用时。",
+        en: " The real test shares its time with grammar and reading, so the time is a suggested pace.")
+    public static func belowTargetPoints(_ n: Int, _ language: AppLanguage) -> String {
+        switch language {
+        case .ko: "목표 점수까지 \(n)점 남았어요"
+        case .ja: "目安の点数まであと\(n)点"
+        case .zh: "距参考分数还差\(n)分"
+        case .en: "\(n) points short of the suggested target"
+        }
+    }
     public static let paperTotal = L10nText(ko: "만점", ja: "満点", zh: "满分", en: "Total")
     public static let passMark = L10nText(ko: "합격 점수", ja: "合格点", zh: "合格分数", en: "Pass mark")
 

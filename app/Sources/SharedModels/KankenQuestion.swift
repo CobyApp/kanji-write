@@ -252,28 +252,22 @@ extension ExamType {
         case "jukujikun-ateji": return live(id, title, .reading, "jukujikun")
         case "koji-kotowaza": return live(id, title, .writing, "kotowaza")
         case "passage": return live(id, title, .reading, "passage")
+        // JLPT 文字・語彙
+        case "orthography": return live(id, title, .writing, "orthography")
+        case "context": return live(id, title, .context, "context")
+        case "gokeisei": return live(id, title, .writing, "gokeisei")
+        case "iikae": return live(id, title, .taigirui, "iikae")
+        case "youhou": return live(id, title, .taigirui, "youhou")
         default: return nil
         }
     }
 
     /// JLPT N5〜N1 文字・語彙 sections (問題1〜, per the official 大問のねらい).
     private static func jlptSections(_ level: ExamLevel) -> [ExamSection] {
-        let reading = live("reading", "漢字読み", .reading, "reading")
-        let hyoki = live("orthography", "表記", .writing, "orthography")
-        let bunmyaku = live("context", "文脈規定", .context, "context")
-        switch level {
-        case .n5:
-            return [reading, hyoki, bunmyaku, live("iikae", "言い換え類義", .taigirui, "iikae")]
-        case .n4, .n3:
-            return [reading, hyoki, bunmyaku, live("iikae", "言い換え類義", .taigirui, "iikae"), live("youhou", "用法", .taigirui, "youhou")]
-        case .n2:
-            return [reading, hyoki, live("gokeisei", "語形成", .writing, "gokeisei"), bunmyaku,
-                    live("iikae", "言い換え類義", .taigirui, "iikae"), live("youhou", "用法", .taigirui, "youhou")]
-        case .n1:
-            return [reading, bunmyaku, live("iikae", "言い換え類義", .taigirui, "iikae"), live("youhou", "用法", .taigirui, "youhou")]
-        default:
-            return [reading, hyoki, bunmyaku]
+        guard let paper = KankenPaper.official(for: level) else {
+            return [reading, live("orthography", "表記", .writing, "orthography")]
         }
+        return paper.parts.compactMap { section(id: $0.sectionID, title: $0.title) }
     }
 }
 

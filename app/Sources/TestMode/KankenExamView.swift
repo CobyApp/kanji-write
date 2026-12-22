@@ -84,7 +84,7 @@ public struct KankenExamView: View {
                 VStack(spacing: 6) {
                     Text("\(L.realExam[appLanguage]) · \(paper.level)")
                         .font(.kawaii(22, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
-                    Text(L.realExamSub[appLanguage])
+                    Text(L.realExamSub(paper.exam, appLanguage))
                         .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 }
@@ -94,16 +94,21 @@ public struct KankenExamView: View {
                     infoPill(icon: "rosette",
                              text: "\(L.paperTotal[appLanguage]) \(paper.total)\(L.points[appLanguage])")
                     infoPill(icon: "flag.checkered",
-                             text: "\(L.passMark[appLanguage]) \(paper.pass)\(L.points[appLanguage])")
+                             text: "\(passLabel(paper.exam)) \(paper.pass)\(L.points[appLanguage])")
                     infoPill(icon: "clock", text: "\(paper.minutes)\(L.minutesUnit[appLanguage])")
                     infoPill(icon: "list.number", text: L.questionCount(paper.questionCount, appLanguage))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if !paper.exam.hasOfficialPassLine {
+                    Text(L.jlptPaperNote(timeIsGuide: paper.exam.officialMinutes(for: store.level) == nil, appLanguage))
+                        .font(.kawaii(12, language: appLanguage)).foregroundStyle(Palette.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 VStack(spacing: 4) {
                     ForEach(paper.parts) { part in
                         HStack(spacing: 8) {
-                            Text(KankenPaper.numeral(part.index))
+                            Text(paper.numeral(part.index))
                                 .font(.kawaiiJP(12, weight: .bold)).foregroundStyle(Palette.inkSoft)
                                 .frame(width: 26, alignment: .leading)
                             Text(part.title)
@@ -155,6 +160,11 @@ public struct KankenExamView: View {
             .readableWidth(sizeClass)
         }
         .scrollIndicators(.hidden)
+    }
+
+    /// JLPT has no pass mark for this part alone, so its line is only a target.
+    private func passLabel(_ exam: ExamType) -> String {
+        exam.hasOfficialPassLine ? L.passMark[appLanguage] : L.examGuideLine[appLanguage]
     }
 
     private func infoPill(icon: String, text: String) -> some View {
@@ -699,6 +709,11 @@ public struct KankenExamView: View {
     /// its pass mark, per 大問, and every miss to look back over.
     private var realResult: some View {
         let ratio = store.maxPoints > 0 ? Double(store.earnedPoints) / Double(store.maxPoints) : 0
+        let exam = store.paper?.exam ?? .kanken
+        let short = store.passPoints - store.earnedPoints
+        let passedText = exam.hasOfficialPassLine ? L.realExamPassed[appLanguage] : L.jlptTargetReached[appLanguage]
+        let shortText = exam.hasOfficialPassLine ? L.belowPassPoints(short, appLanguage)
+                                                 : L.belowTargetPoints(short, appLanguage)
         return VStack(spacing: 14) {
             Text(L.realExamDone[appLanguage])
                 .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.inkSoft)
@@ -720,14 +735,13 @@ public struct KankenExamView: View {
             .frame(width: 150, height: 150)
             .accessibilityElement(children: .combine)
 
-            Text(store.passed ? L.realExamPassed[appLanguage]
-                              : L.belowPassPoints(store.passPoints - store.earnedPoints, appLanguage))
+            Text(store.passed ? passedText : shortText)
                 .font(.kawaii(17, weight: .bold, language: appLanguage))
                 .foregroundStyle(store.passed ? Palette.mintDeep : Palette.coralDeep)
                 .multilineTextAlignment(.center)
 
             VStack(spacing: 6) {
-                statRow(L.passMark[appLanguage],
+                statRow(passLabel(exam),
                         "\(store.passPoints) / \(store.maxPoints)\(L.points[appLanguage])")
                 statRow(L.examFirstTry[appLanguage], "\(store.firstTryCorrect) / \(store.total)")
                 statRow(L.examElapsed[appLanguage], L.clock(store.elapsedSeconds))

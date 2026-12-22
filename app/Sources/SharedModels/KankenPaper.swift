@@ -6,6 +6,11 @@
 /// A 大問 is answered with the app's closest section (`sectionID`, one of the
 /// ids in `ExamType.kankenSections`); a paper may use the same section more
 /// than once, as 10級 does for its three reading 大問.
+///
+/// JLPT levels get the 文字・語彙 part of their paper, with the 大問 and question
+/// counts of the official guidebook (新しい「日本語能力試験」ガイドブック). JLPT
+/// publishes neither points per question nor a pass mark for that part, so each
+/// question is worth 1 and `pass` is the 60% guide of `ExamType.passRatio`.
 public struct KankenPaper: Equatable, Sendable {
     public struct Part: Equatable, Sendable, Identifiable {
         public var id: Int { index }
@@ -18,6 +23,7 @@ public struct KankenPaper: Equatable, Sendable {
         public var maxPoints: Int { count * points }
     }
 
+    public let exam: ExamType
     public let level: String
     public let total: Int
     public let pass: Int
@@ -28,6 +34,7 @@ public struct KankenPaper: Equatable, Sendable {
 
     init(_ level: String, total: Int, pass: Int, minutes: Int,
          _ parts: [(String, String, Int, Int)]) {
+        self.exam = .kanken
         self.level = level
         self.total = total
         self.pass = pass
@@ -37,10 +44,24 @@ public struct KankenPaper: Equatable, Sendable {
         }
     }
 
+    /// A JLPT 文字・語彙 paper: `(title, sectionID, count)`, one point each.
+    private init(jlpt level: ExamLevel, minutes: Int, _ parts: [(String, String, Int)]) {
+        let total = parts.reduce(0) { $0 + $1.2 }
+        self.exam = .jlpt
+        self.level = level.rawValue
+        self.total = total
+        self.pass = Int((Double(total) * ExamType.jlpt.passRatio(for: level)).rounded(.up))
+        self.minutes = minutes
+        self.parts = parts.enumerated().map { i, p in
+            Part(index: i, title: p.0, sectionID: p.1, count: p.2, points: 1)
+        }
+    }
+
     public static func official(for level: ExamLevel) -> KankenPaper? { papers[level.rawValue] }
 
-    /// The 大問 marker printed on the paper: 一, 二, … 十一.
-    public static func numeral(_ index: Int) -> String {
+    /// The 大問 marker printed on the paper: 一, 二, … 十一 on 漢検, 1, 2, … on JLPT.
+    public func numeral(_ index: Int) -> String {
+        guard exam == .kanken else { return "\(index + 1)" }
         let kanji = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"]
         return index < kanji.count ? kanji[index] : "\(index + 1)"
     }
@@ -168,6 +189,31 @@ public struct KankenPaper: Equatable, Sendable {
                 ("文章題（読み）", "passage", 10, 1),
             ]),
         ]
-        return Dictionary(uniqueKeysWithValues: list.map { ($0.level, $0) })
+        return Dictionary(uniqueKeysWithValues: (list + jlptPapers).map { ($0.level, $0) })
     }()
+
+    /// N5–N3 minutes are the official 文字・語彙 sitting. N2 / N1 share one sitting
+    /// with 文法・読解, so theirs is a suggested pace (under a minute a question).
+    private static let jlptPapers: [KankenPaper] = [
+        KankenPaper(jlpt: .n5, minutes: 20, [
+            ("漢字読み", "reading", 12), ("表記", "orthography", 8),
+            ("文脈規定", "context", 10), ("言い換え類義", "iikae", 5),
+        ]),
+        KankenPaper(jlpt: .n4, minutes: 25, [
+            ("漢字読み", "reading", 9), ("表記", "orthography", 6),
+            ("文脈規定", "context", 10), ("言い換え類義", "iikae", 5), ("用法", "youhou", 5),
+        ]),
+        KankenPaper(jlpt: .n3, minutes: 30, [
+            ("漢字読み", "reading", 8), ("表記", "orthography", 6),
+            ("文脈規定", "context", 11), ("言い換え類義", "iikae", 5), ("用法", "youhou", 5),
+        ]),
+        KankenPaper(jlpt: .n2, minutes: 25, [
+            ("漢字読み", "reading", 5), ("表記", "orthography", 5), ("語形成", "gokeisei", 5),
+            ("文脈規定", "context", 7), ("言い換え類義", "iikae", 5), ("用法", "youhou", 5),
+        ]),
+        KankenPaper(jlpt: .n1, minutes: 20, [
+            ("漢字読み", "reading", 6), ("文脈規定", "context", 7),
+            ("言い換え類義", "iikae", 6), ("用法", "youhou", 6),
+        ]),
+    ]
 }

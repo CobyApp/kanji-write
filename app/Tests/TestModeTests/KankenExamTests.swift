@@ -251,6 +251,26 @@ final class KankenPaperTests: XCTestCase {
         }
     }
 
+    func testJLPTPapersFollowTheGuidebookAndTheHub() throws {
+        let counts: [ExamLevel: [Int]] = [
+            .n1: [6, 7, 6, 6], .n2: [5, 5, 5, 7, 5, 5], .n3: [8, 6, 11, 5, 5],
+            .n4: [9, 6, 10, 5, 5], .n5: [12, 8, 10, 5],
+        ]
+        for level in ExamType.jlpt.levels {
+            let paper = try XCTUnwrap(KankenPaper.official(for: level), level.rawValue)
+            XCTAssertEqual(paper.exam, .jlpt)
+            XCTAssertEqual(paper.parts.map(\.count), counts[level], level.rawValue)
+            XCTAssertEqual(paper.total, paper.questionCount)
+            XCTAssertGreaterThanOrEqual(Double(paper.pass) / Double(paper.total), 0.6)
+            if let minutes = ExamType.jlpt.officialMinutes(for: level) {
+                XCTAssertEqual(paper.minutes, minutes, level.rawValue)
+            }
+            XCTAssertEqual(ExamType.jlpt.sections(for: level).map(\.id), paper.parts.map(\.sectionID))
+            XCTAssertEqual(paper.numeral(0), "1")
+        }
+        XCTAssertEqual(KankenPaper.official(for: .k2)?.numeral(0), "一")
+    }
+
     func testAssembleFillsEachPartOnceAndTopsUpShortOnes() {
         let paper = try! XCTUnwrap(KankenPaper.official(for: .k10))
         func pool(_ prefix: String, _ n: Int, _ section: String) -> [KankenQuestion] {

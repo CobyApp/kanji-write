@@ -51,11 +51,10 @@ public enum L {
     public static let noWordsFound = L10nText(
         ko: "단어를 찾을 수 없어요", ja: "単語が見つかりません", zh: "找不到单词", en: "No words found")
     public static let startStudy = L10nText(ko: "학습 시작", ja: "学習を始める", zh: "开始学习", en: "Start studying")
-    // Home groups its launchers so the daily-use ones come first.
+    // Home's tab titles.
     public static let sectionStudy = L10nText(ko: "학습", ja: "学習", zh: "学习", en: "Study")
-    public static let sectionTests = L10nText(ko: "테스트", ja: "テスト", zh: "测验", en: "Tests")
+    public static let tabExam = L10nText(ko: "시험", ja: "試験", zh: "考试", en: "Exam")
     public static let sectionDictionaries = L10nText(ko: "사전", ja: "辞書", zh: "词典", en: "Dictionaries")
-    public static let sectionCollection = L10nText(ko: "보관함", ja: "コレクション", zh: "我的", en: "Collection")
     // Level completion → advance to the next 급수. "{level}" is replaced at display.
     public static let levelCompleteTitle = L10nText(
         ko: "{level} 완료!", ja: "{level} 完了！", zh: "{level} 完成！", en: "{level} complete!")
@@ -283,8 +282,8 @@ public enum L {
     public static let mockExam = L10nText(
         ko: "미니 모의고사", ja: "ミニ模試", zh: "迷你模拟考试", en: "Quick mock exam")
     public static let mockExamSub = L10nText(
-        ko: "모든 유형을 원하는 문항 수만큼 짧게", ja: "全出題形式を好きな問題数で手短に",
-        zh: "所有题型，按需选择题数", en: "Every section, as many questions as you like")
+        ko: "모든 유형을 5문제씩 짧게", ja: "全出題形式を5問ずつ手短に",
+        zh: "每种题型各5题，快速练习", en: "Every section, 5 questions each")
     public static let mockExamSize = L10nText(
         ko: "유형당 문항 수", ja: "大問ごとの問題数", zh: "每题型题数",
         en: "Questions per section")

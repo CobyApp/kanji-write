@@ -11,10 +11,10 @@ import TestMode
 import Worksheet
 import WritingCanvas
 
-/// The app shell — one Home dashboard holding every feature. Details (kanji /
+/// The app shell — Home (three tabs: study, exam, dictionaries) at the root. Details (kanji /
 /// word / dictionary / writing) push onto a single navigation stack; study,
 /// review, and practice open as full-screen sessions; settings is a sheet.
-/// No tab bar or sidebar.
+/// Pushed screens and sessions cover the tab bar.
 public struct RootView: View {
     @Bindable public var store: StoreOf<RootFeature>
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
