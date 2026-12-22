@@ -247,8 +247,9 @@ public struct KanjiDetailView: View {
                                 .font(.kawaiiJP(30, weight: .bold)).japaneseGlyphs()
                                 .foregroundStyle(Palette.ink)
                                 .frame(width: 56, height: 56)
-                                .background(Palette.coralSoft)
-                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .background(Palette.surface)
+                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
                         }
                         .buttonStyle(.bouncy)
                         .accessibilityLabel(ref.literal)
@@ -270,8 +271,9 @@ public struct KanjiDetailView: View {
                             .font(.kawaiiJP(16, weight: .semibold)).japaneseGlyphs()
                             .foregroundStyle(Palette.ink)
                             .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(tint.opacity(0.16))
+                            .background(Palette.surface)
                             .clipShape(Capsule())
+                            .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
                     }
                     .buttonStyle(.bouncy)
                 }

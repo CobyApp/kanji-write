@@ -24,7 +24,7 @@ private struct TraceCell: View {
                     p.move(to: CGPoint(x: 0, y: geo.size.height / 2))
                     p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height / 2))
                 }
-                .stroke(Palette.pinkSoft, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                .stroke(Palette.line, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
             }
             // The single faint character to trace over. Hidden when the guide is
             // off (free writing / a blank practice cell). Sized to ~72% of the
@@ -47,7 +47,7 @@ private struct TraceCell: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .stroke(Palette.pink.opacity(0.3), lineWidth: 1.5))
+            .stroke(Palette.line, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .onChange(of: clearToken) { _, _ in drawing = PKDrawing() }
     }

@@ -290,9 +290,10 @@ public struct WorksheetView: View {
                         Text(L.alreadyKnow[appLanguage])
                         Image(systemName: "forward.fill").font(.system(size: 10, weight: .bold))
                     }
-                    .font(.kawaii(12, weight: .bold)).foregroundStyle(Palette.lavenderDeep)
+                    .font(.kawaii(12, weight: .bold)).foregroundStyle(Palette.inkSoft)
                     .padding(.horizontal, 12).padding(.vertical, 7)
-                    .background(Palette.lavenderSoft).clipShape(Capsule())
+                    .background(Palette.surface).clipShape(Capsule())
+                    .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -301,7 +302,7 @@ public struct WorksheetView: View {
             HStack(spacing: 6) {
                 ForEach(0..<steps.count, id: \.self) { i in
                     Capsule()
-                        .fill(i <= min(card, lastCard) ? Palette.pink : Palette.pinkSoft)
+                        .fill(i <= min(card, lastCard) ? Palette.accent : Palette.line)
                         .frame(height: 5)
                 }
             }
@@ -357,9 +358,9 @@ public struct WorksheetView: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 10) {
                 Image(systemName: icon)
-                    .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                    .font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 32, height: 32)
-                    .background(accent).clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 Text(title).font(.kawaii(17, weight: .bold, language: appLanguage))
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
@@ -369,13 +370,9 @@ public struct WorksheetView: View {
         .padding(22)
         .frame(maxWidth: .infinity)
         .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .stroke(accent.opacity(0.28), lineWidth: 1.5))
-        // A wide symmetric ambient halo (radiates on every side) plus a faint
-        // grounding shadow — soft all around, not a hard band below.
-        .shadow(color: accent.opacity(0.10), radius: 30, x: 0, y: 0)
-        .shadow(color: accent.opacity(0.09), radius: 16, x: 0, y: 7)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(Palette.line, lineWidth: 1))
     }
 
     // MARK: Card 1 — meaning + readings (뜻·읽기)
@@ -454,16 +451,17 @@ public struct WorksheetView: View {
                     }
                     .frame(width: side, height: side)
                     .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(Palette.butter.opacity(0.35), lineWidth: 1.5))
+                        .stroke(Palette.line, lineWidth: 1))
                     Button { writeDrawing = PKDrawing() } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "arrow.counterclockwise")
                                 .font(.system(size: 13, weight: .bold))
                             Text(L.clear[appLanguage]).font(.kawaii(14, weight: .bold))
                         }
-                        .foregroundStyle(Palette.butter)
+                        .foregroundStyle(Palette.ink)
                         .padding(.horizontal, 16).padding(.vertical, 8)
-                        .background(Palette.butterSoft).clipShape(Capsule())
+                        .background(Palette.surface).clipShape(Capsule())
+                        .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
                     }
                     .buttonStyle(.bouncy)
                 } else {
@@ -482,9 +480,10 @@ public struct WorksheetView: View {
     private func readingRow(_ label: String, _ readings: [String], _ accent: Color) -> some View {
         HStack(spacing: 8) {
             Text(label)
-                .font(.kawaii(12, weight: .bold)).foregroundStyle(.white)
+                .font(.kawaii(12, weight: .bold)).foregroundStyle(Palette.inkSoft)
                 .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(accent).clipShape(Capsule())
+                .background(Palette.surface).clipShape(Capsule())
+                .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
             Text(readings.joined(separator: "、"))
                 .font(.kawaiiJP(16, weight: .semibold)).foregroundStyle(Palette.ink)
         }
@@ -519,8 +518,9 @@ public struct WorksheetView: View {
                     .font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.inkSoft)
             }
             .padding(14)
-            .background(accent.opacity(0.14))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.bouncy)
@@ -564,8 +564,9 @@ public struct WorksheetView: View {
                             SpeakButton(sentence.textJa)
                         }
                         .padding(14)
-                        .background(Palette.skySoft.opacity(0.5))
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Palette.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
                     }
                 }
             }
@@ -581,16 +582,16 @@ public struct WorksheetView: View {
     private var navButtons: some View {
         let finishing = card >= lastCard && store.isLast
         let nextLabel = finishing ? L.done[appLanguage] : L.next[appLanguage]
-        let nextColors = finishing ? [Palette.mint, Palette.sky] : [Palette.butter, Palette.pink]
+        let nextColors = [Palette.accent, Palette.accent]
         return HStack(spacing: 12) {
             Button(action: goBack) {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left").font(.system(size: 13, weight: .bold))
                     Text(L.prev[appLanguage]).font(.kawaii(16, weight: .bold))
                 }
-                .foregroundStyle(card == 0 ? Palette.inkSoft : Palette.pink)
+                .foregroundStyle(card == 0 ? Palette.inkSoft.opacity(0.5) : Palette.ink)
                 .frame(width: 110).padding(.vertical, 14)
-                .background(Palette.pinkSoft.opacity(card == 0 ? 0.4 : 1))
+                .background(Palette.surface)
                 .clipShape(Capsule())
             }
             .buttonStyle(.bouncy)
@@ -600,9 +601,8 @@ public struct WorksheetView: View {
                 Text(nextLabel)
                     .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(LinearGradient(colors: nextColors, startPoint: .leading, endPoint: .trailing))
+                    .background(nextColors[0])
                     .clipShape(Capsule())
-                    .shadow(color: nextColors[0].opacity(0.4), radius: 10, y: 5)
             }
             .buttonStyle(.bouncy)
         }
@@ -613,7 +613,7 @@ public struct WorksheetView: View {
     private var finishedCard: some View {
         VStack(spacing: 12) {
             Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 48)).foregroundStyle(Palette.mint)
+                .font(.system(size: 48)).foregroundStyle(Palette.accent)
             Text(L.doneToday[appLanguage])
                 .font(.kawaii(18, weight: .bold)).foregroundStyle(Palette.ink)
             // Studying ahead finishes tomorrow's batch — "see you tomorrow"
@@ -637,7 +637,7 @@ public struct WorksheetView: View {
     private var emptyCard: some View {
         VStack(spacing: 12) {
             Image(systemName: "leaf.fill")
-                .font(.system(size: 44)).foregroundStyle(Palette.pink)
+                .font(.system(size: 44)).foregroundStyle(Palette.inkSoft)
                 .accessibilityHidden(true)
             Text(L.noLessons[appLanguage])
                 .font(.kawaii(18, weight: .bold)).foregroundStyle(Palette.ink)
@@ -651,7 +651,7 @@ public struct WorksheetView: View {
 
     private var loadingCard: some View {
         VStack(spacing: 14) {
-            ProgressView().tint(Palette.pink)
+            ProgressView().tint(Palette.accent)
             Text(L.toLearn[appLanguage])
                 .font(.kawaii(15)).foregroundStyle(Palette.inkSoft)
         }

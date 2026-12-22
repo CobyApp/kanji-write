@@ -104,7 +104,7 @@ public struct KankenExamView: View {
                     ForEach(paper.parts) { part in
                         HStack(spacing: 8) {
                             Text(KankenPaper.numeral(part.index))
-                                .font(.kawaiiJP(12, weight: .bold)).foregroundStyle(Palette.coralDeep)
+                                .font(.kawaiiJP(12, weight: .bold)).foregroundStyle(Palette.inkSoft)
                                 .frame(width: 26, alignment: .leading)
                             Text(part.title)
                                 .font(.kawaiiJP(13, weight: .bold)).japaneseGlyphs().foregroundStyle(Palette.ink)
@@ -145,8 +145,7 @@ public struct KankenExamView: View {
                     Text(L.realExamStart[appLanguage])
                         .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(LinearGradient(colors: [Palette.coral, Palette.pink],
-                                                   startPoint: .leading, endPoint: .trailing))
+                        .background(Palette.accent)
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.bouncy)
@@ -166,7 +165,8 @@ public struct KankenExamView: View {
         }
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(Palette.lavenderSoft)
+        .background(Palette.surface)
+        .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
         .clipShape(Capsule())
     }
 
@@ -243,11 +243,11 @@ public struct KankenExamView: View {
         Button { store.send(.selectSection(section)) } label: {
             HStack(spacing: 14) {
                 Text(section.numeral)
-                    .font(.kawaiiJP(20, weight: .bold)).foregroundStyle(.white)
+                    .font(.kawaiiJP(20, weight: .bold)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .frame(width: 44, height: 44)
-                    .background(tint.accent)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Palette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     // Title + localized name stack vertically and wrap. Keeping
                     // them side by side in one line pushed long titles (準1級's
@@ -259,7 +259,7 @@ public struct KankenExamView: View {
                     if let name = section.localizedName(appLanguage) {
                         Text(name)
                             .font(.kawaii(13, weight: .bold, language: appLanguage))
-                            .foregroundStyle(Palette.readableText(tint.accent))
+                            .foregroundStyle(Palette.inkSoft)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Text(section.instruction(appLanguage))
@@ -301,10 +301,10 @@ public struct KankenExamView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 14) {
                 Image(systemName: "scope")
-                    .font(.system(size: 19, weight: .bold)).foregroundStyle(.white)
+                    .font(.system(size: 19, weight: .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 44, height: 44)
-                    .background(Palette.coral)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Palette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L.weakMix[appLanguage])
                         .font(.kawaii(17, weight: .bold)).foregroundStyle(Palette.ink)
@@ -325,7 +325,7 @@ public struct KankenExamView: View {
                     Text(L.weakMixStart[appLanguage])
                         .font(.kawaii(15, weight: .bold, language: appLanguage)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .background(Palette.coralDeep).clipShape(Capsule())
+                        .background(Palette.accent).clipShape(Capsule())
                 }
                 .buttonStyle(.bouncy)
             }
@@ -338,10 +338,10 @@ public struct KankenExamView: View {
         Button { store.send(.selectWrongNote) } label: {
             HStack(spacing: 14) {
                 Image(systemName: "exclamationmark.bubble.fill")
-                    .font(.system(size: 19, weight: .bold)).foregroundStyle(.white)
+                    .font(.system(size: 19, weight: .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 44, height: 44)
-                    .background(Palette.pink)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Palette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L.wrongNote[appLanguage])
                         .font(.kawaii(17, weight: .bold)).foregroundStyle(Palette.ink)
@@ -357,7 +357,7 @@ public struct KankenExamView: View {
                     Text("\(store.wrongCount)")
                         .font(.kawaii(14, weight: .bold)).monospacedDigit().foregroundStyle(.white)
                         .padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(Palette.pink).clipShape(Capsule())
+                        .background(Palette.accent).clipShape(Capsule())
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.inkSoft)
                 }
@@ -431,9 +431,9 @@ public struct KankenExamView: View {
                 if store.isRealExam, let points = store.current?.points {
                     Text("\(points)\(L.points[appLanguage])")
                         .font(.kawaii(11, weight: .bold, language: appLanguage))
-                        .foregroundStyle(Palette.coralDeep)
+                        .foregroundStyle(Palette.inkSoft)
                         .padding(.horizontal, 7).padding(.vertical, 2)
-                        .background(Palette.coral.opacity(0.15)).clipShape(Capsule())
+                        .background(Palette.surface).clipShape(Capsule())
                 }
                 Spacer(minLength: 8)
                 if let limit = store.timeLimit, let started = store.startedAt {
@@ -903,9 +903,11 @@ private struct FlowChips: View {
             ForEach(items, id: \.self) { item in
                 Text(item)
                     .font(.kawaiiJP(13, weight: .bold)).japaneseGlyphs()
-                    .foregroundStyle(Palette.coralDeep)
+                    .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Palette.coralSoft).clipShape(Capsule())
+                    .background(Palette.surface)
+                    .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
+                    .clipShape(Capsule())
             }
         }
     }

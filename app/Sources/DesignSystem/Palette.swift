@@ -1,12 +1,18 @@
 import SwiftUI
 
-/// Kawaii pastel palette shared across every screen. Soft cream-pink page,
-/// candy accents that rotate per card, and a warm charcoal ink (never pure
-/// black) so the whole app reads soft and sweet.
+/// Minimal, mostly-monochrome palette shared across every screen: a neutral
+/// off-white page, white cards separated by a hairline, near-black ink, and a
+/// single pink accent used sparingly for primary actions and key highlights.
+/// The pastel accents below are kept only for *functional* color — chart
+/// series, right/wrong feedback, exam-section coding — not decoration.
 public enum Palette {
     // Page + card surfaces
-    public static let background = Color(hex: 0xFFF6FA)
+    public static let background = Color(hex: 0xF4F4F6)
     public static let card = Color.white
+    /// Hairline border that separates cards/controls from the page.
+    public static let line = Color(hex: 0xE7E7EC)
+    /// Neutral fill for tiles, chips and icon wells (in place of pastel fills).
+    public static let surface = Color(hex: 0xF1F1F4)
 
     // Pastel accent pairs (strong accent + its soft fill)
     public static let pink = Color(hex: 0xFF9EC4)
@@ -27,10 +33,10 @@ public enum Palette {
     public static let grapeSoft = Color(hex: 0xF9DFEF)
 
     // Text
-    public static let ink = Color(hex: 0x6B5563)
-    /// Secondary text. Darkened from #A8929E (2.9:1 on white) to clear the
-    /// 4.5:1 WCAG AA line for body text.
-    public static let inkSoft = Color(hex: 0x86707C)
+    public static let ink = Color(hex: 0x1F2024)
+    /// Secondary text — a neutral mid grey that clears 4.5:1 on white and on the
+    /// page background.
+    public static let inkSoft = Color(hex: 0x717178)
 
     // Text-safe versions of the pastel accents, for right/wrong labels and
     // counts written *in* the color (the pastels are ~2:1 on white). Each one
@@ -64,17 +70,16 @@ public enum Palette {
         }
     }
 
-    // Primary brand accent (candy pink)
-    public static let accent = Color(hex: 0xFF80B5)
+    // Primary brand accent — a single confident pink, used sparingly.
+    public static let accent = Color(hex: 0xFF3D7F)
 
     /// Soft-fill + accent pairs cycled across cards for the playful, multi-color
     /// kitsch look.
+    // Minimal: rows no longer rotate through pastels. Every index maps to the
+    // same neutral pair (a subtle surface fill, an inkSoft marker), so lists and
+    // grids read as one quiet system instead of a rainbow.
     public static let rotation: [(soft: Color, accent: Color)] = [
-        (pinkSoft, pink),
-        (mintSoft, mint),
-        (lavenderSoft, lavender),
-        (butterSoft, butter),
-        (skySoft, sky),
+        (surface, inkSoft),
     ]
 
     /// Stable tint for a given index so the same row always gets the same color.

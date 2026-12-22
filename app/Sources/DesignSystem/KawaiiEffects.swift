@@ -14,16 +14,16 @@ public struct BouncyButtonStyle: ButtonStyle {
     }
 
     /// A small wrapper so the style can hold hover state (ButtonStyle itself
-    /// can't) — hover gently scales up + brightens; press springs inward.
+    /// can't). Minimal: a restrained press dim + slight shrink, no bouncy
+    /// overshoot or hover brightening.
     private struct BouncyLabel: View {
         let configuration: Configuration
         @State private var hovering = false
         var body: some View {
             configuration.label
-                .scaleEffect(configuration.isPressed ? 0.94 : (hovering ? 1.03 : 1))
-                .brightness(configuration.isPressed ? -0.03 : (hovering ? 0.02 : 0))
-                .animation(.spring(response: 0.3, dampingFraction: 0.5), value: configuration.isPressed)
-                .animation(.spring(response: 0.3, dampingFraction: 0.7), value: hovering)
+                .opacity(configuration.isPressed ? 0.6 : 1)
+                .scaleEffect(configuration.isPressed ? 0.98 : 1)
+                .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
                 .onHover { hovering = $0 }
         }
     }
@@ -64,17 +64,10 @@ public struct ProgressRing<Center: View>: View {
     public var body: some View {
         ZStack {
             Circle()
-                .stroke(Palette.pinkSoft, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            // Soft static glow behind the arc.
+                .stroke(Palette.line, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
             Circle()
                 .trim(from: 0, to: animated ? progress : 0)
-                .stroke(gradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .blur(radius: 9)
-                .opacity(0.55)
-            Circle()
-                .trim(from: 0, to: animated ? progress : 0)
-                .stroke(gradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(Palette.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             center
         }
@@ -94,39 +87,10 @@ public struct ProgressRing<Center: View>: View {
 /// ignoring.
 public struct FloatingBlobs: View {
     public init() {}
-
-    private struct Blob: Identifiable {
-        let id = UUID()
-        let color: Color
-        let diameter: CGFloat
-        let x: CGFloat
-        let y: CGFloat
-    }
-
-    private let blobs: [Blob] = [
-        Blob(color: Palette.pinkSoft, diameter: 240, x: 0.12, y: 0.10),
-        Blob(color: Palette.mintSoft, diameter: 190, x: 0.88, y: 0.22),
-        Blob(color: Palette.lavenderSoft, diameter: 220, x: 0.80, y: 0.82),
-        Blob(color: Palette.butterSoft, diameter: 160, x: 0.18, y: 0.88),
-        Blob(color: Palette.skySoft, diameter: 130, x: 0.5, y: 0.5),
-    ]
-
-    public var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                ForEach(blobs) { blob in
-                    Circle()
-                        .fill(blob.color)
-                        .frame(width: blob.diameter, height: blob.diameter)
-                        .blur(radius: 42)
-                        .opacity(0.55)
-                        .position(x: geo.size.width * blob.x, y: geo.size.height * blob.y)
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .ignoresSafeArea()
-    }
+    // Decoration removed in the minimal redesign — the page is a clean neutral
+    // surface with no drifting pastel blobs. Kept as a no-op so call sites that
+    // still layer it need no change.
+    public var body: some View { EmptyView() }
 }
 
 /// Springy pop-in on appear (scale + fade), optionally staggered by `delay`.
@@ -183,19 +147,13 @@ private struct Breathe: ViewModifier {
     @State private var on = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func body(content: Content) -> some View {
+        // Minimal redesign: no perpetual breathing pulse.
         content
-            .scaleEffect(on ? amount : 1)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) {
-                    on = true
-                }
-            }
     }
 }
 
 extension View {
-    /// A slow continuous scale pulse (default ~4%). Decoration only.
+    /// No-op in the minimal redesign (was a slow continuous scale pulse).
     public func breathe(_ amount: CGFloat = 1.04) -> some View { modifier(Breathe(amount: amount)) }
 }
 
@@ -207,23 +165,13 @@ extension View {
 public struct AuroraBackground: View {
     public init() {}
 
-    private let colors: [Color] = [
-        Palette.pinkSoft, Palette.background, Palette.skySoft,
-        Palette.lavenderSoft, Palette.background, Palette.mintSoft,
-        Palette.butterSoft, Palette.pinkSoft, Palette.skySoft,
-    ]
-
+    // Minimal redesign: the candy mesh gradient is replaced by a flat neutral
+    // page. Kept as a view (rather than deleting all call sites) so every screen
+    // that layered the aurora now simply gets the clean background.
     public var body: some View {
-        MeshGradient(
-            width: 3, height: 3,
-            points: [
-                .init(0, 0), .init(0.52, 0), .init(1, 0),
-                .init(0, 0.46), .init(0.56, 0.52), .init(1, 0.44),
-                .init(0, 1), .init(0.48, 1), .init(1, 1),
-            ],
-            colors: colors)
-        .ignoresSafeArea()
-        .allowsHitTesting(false)  // purely decorative — never intercept taps
+        Palette.background
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
     }
 }
 
@@ -235,40 +183,9 @@ public struct ConfettiView: View {
 
     public init(count: Int = 40) { self.count = count }
 
-    private let colors: [Color] = [
-        Palette.pink, Palette.mint, Palette.lavender, Palette.butter, Palette.sky,
-    ]
-
-    /// Deterministic pseudo-random in 0...1 from a seed.
-    private func rnd(_ seed: Double) -> Double {
-        let v = sin(seed * 12.9898) * 43_758.5453
-        return v - v.rounded(.down)
-    }
-
-    public var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                ForEach(0..<count, id: \.self) { i in
-                    let d = Double(i)
-                    let startX = geo.size.width * rnd(d)
-                    let drift = CGFloat(rnd(d + 3) - 0.5) * 80
-                    let sizePx = CGFloat(6 + rnd(d + 5) * 8)
-                    let delay = rnd(d + 7) * 0.5
-                    let duration = 1.5 + rnd(d + 9) * 1.0
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(colors[i % colors.count])
-                        .frame(width: sizePx, height: sizePx * 1.4)
-                        .position(x: startX + (fall ? drift : 0),
-                                  y: fall ? geo.size.height + 40 : -40)
-                        .rotationEffect(.degrees(fall ? 360 * (rnd(d + 11) * 2 - 1) : 0))
-                        .opacity(fall ? 0 : 1)
-                        .animation(.easeIn(duration: duration).delay(delay), value: fall)
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .onAppear { fall = true }
-    }
+    // Minimal redesign: no confetti. Kept as a no-op view so completion screens
+    // that overlay it need no change.
+    public var body: some View { EmptyView() }
 }
 
 /// A looping celebratory bounce + wiggle for a badge/emoji on completion screens.
@@ -276,14 +193,8 @@ private struct Celebrate: ViewModifier {
     @State private var animate = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func body(content: Content) -> some View {
+        // Minimal redesign: no celebratory bounce/wiggle.
         content
-            .scaleEffect(reduceMotion ? 1 : (animate ? 1.12 : 0.92))
-            .rotationEffect(.degrees(reduceMotion ? 0 : (animate ? 7 : -7)))
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.spring(response: 0.55, dampingFraction: 0.45)
-                    .repeatForever(autoreverses: true)) { animate = true }
-            }
     }
 }
 
@@ -305,22 +216,9 @@ public struct Sparkles: View {
         self.radius = radius
     }
 
+    // Minimal redesign: no sparkle flourish. No-op so completion badges that
+    // place it behind themselves need no change.
     public var body: some View {
-        ZStack {
-            ForEach(0..<count, id: \.self) { i in
-                Image(systemName: "sparkle")
-                    .font(.system(size: i.isMultiple(of: 2) ? 16 : 11))
-                    .foregroundStyle(i.isMultiple(of: 2) ? Palette.butter : Palette.pink)
-                    .offset(y: -radius)
-                    .rotationEffect(.degrees(Double(i) / Double(count) * 360))
-                    .scaleEffect(on ? 1 : 0.2)
-                    .opacity(on ? 0.9 : 0.3)
-            }
-        }
-        .onAppear {
-            if reduceMotion { on = true; return }
-            withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { on = true }
-        }
-        .accessibilityHidden(true)
+        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
     }
 }

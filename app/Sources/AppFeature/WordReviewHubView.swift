@@ -53,8 +53,8 @@ public struct WordReviewHubView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(L.todayWords[appLanguage], accent: Palette.mint)
             HStack(spacing: 12) {
-                stat(L.review[appLanguage], wordStore.dueIDs.count, Palette.lavender)
-                stat(L.wordbook[appLanguage], wordStore.savedIDs.count, Palette.mint)
+                stat(L.review[appLanguage], wordStore.dueIDs.count, Palette.accent)
+                stat(L.wordbook[appLanguage], wordStore.savedIDs.count, Palette.ink)
             }
         }
         .roundedCard()

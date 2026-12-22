@@ -110,7 +110,8 @@ public struct ReminderView: View {
                 Text(L.resetProgress[appLanguage])
                     .font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.pinkDeep)
                     .frame(maxWidth: .infinity).padding(.vertical, 12)
-                    .background(Palette.pinkSoft).clipShape(Capsule())
+                    .background(Palette.surface).clipShape(Capsule())
+                    .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
             }
             .buttonStyle(.plain)
         }

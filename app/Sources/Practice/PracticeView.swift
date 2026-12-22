@@ -88,21 +88,22 @@ public struct PracticeView: View {
     private var levelTotalCard: some View {
         HStack(spacing: 14) {
             Image(systemName: store.mode == .kanji ? "character.book.closed.fill" : "text.book.closed.fill")
-                .font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.sky)
+                .font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.ink)
                 .frame(width: 44, height: 44)
-                .background(Palette.skySoft).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             Text(totalLabel)
                 .font(.kawaii(15, weight: .bold, language: appLanguage))
                 .foregroundStyle(Palette.ink)
             Spacer()
             Text("\(store.levelCount)")
-                .font(.kawaii(26, weight: .bold)).monospacedDigit().foregroundStyle(Palette.sky)
+                .font(.kawaii(26, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
             Text(countUnit)
-                .font(.kawaii(13, weight: .bold)).foregroundStyle(Palette.sky)
+                .font(.kawaii(13, weight: .bold)).foregroundStyle(Palette.inkSoft)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(Palette.skySoft.opacity(0.45))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
     private var promptLabel: String {
@@ -200,9 +201,9 @@ public struct PracticeView: View {
     private var favoriteScopeCards: some View {
         HStack(spacing: 14) {
             Image(systemName: "star.fill")
-                .font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.butter)
+                .font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.ink)
                 .frame(width: 44, height: 44)
-                .background(Palette.butterSoft)
+                .background(Palette.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(L.writeFavoriteTotal[appLanguage])
@@ -213,13 +214,14 @@ public struct PracticeView: View {
             }
             Spacer()
             Text("\(store.favoriteCount)")
-                .font(.kawaii(26, weight: .bold)).monospacedDigit().foregroundStyle(Palette.butter)
+                .font(.kawaii(26, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
             Text(countUnit)
                 .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
         }
         .padding(16).frame(maxWidth: .infinity)
-        .background(Palette.butterSoft.opacity(0.45))
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
         if store.favoriteCount == 0 {
             settingCard(L.favorites[appLanguage]) {
                 Text(L.writeFavoriteEmpty[appLanguage])
@@ -263,9 +265,9 @@ public struct PracticeView: View {
                             // sliders draw a single range as two unrelated dots.
                             RangeSlider(low: rangeLow, high: rangeHigh,
                                         in: 0...max(1, store.maxStart),
-                                        accent: Palette.lavender)
+                                        accent: Palette.accent)
                             Text(rangeSummary)
-                                .font(.kawaii(15, weight: .bold)).foregroundStyle(Palette.lavender)
+                                .font(.kawaii(15, weight: .bold)).foregroundStyle(Palette.accent)
                         }
                     }
                 }
@@ -442,8 +444,8 @@ public struct PracticeView: View {
             if !store.hintShown {
                 Button { drawing = PKDrawing() } label: {
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.pink)
-                        .padding(10).background(Palette.pinkSoft, in: Circle())
+                        .font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink)
+                        .padding(10).background(Palette.surface, in: Circle())
                 }
                 .buttonStyle(.bouncy)
             }
@@ -459,9 +461,9 @@ public struct PracticeView: View {
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(store.index == 0 ? Palette.inkSoft : Palette.pink)
+                    .foregroundStyle(store.index == 0 ? Palette.inkSoft.opacity(0.5) : Palette.ink)
                     .frame(width: 64).padding(.vertical, 14)
-                    .background(Palette.pinkSoft.opacity(store.index == 0 ? 0.4 : 1)).clipShape(Capsule())
+                    .background(Palette.surface).clipShape(Capsule())
             }
             .buttonStyle(.bouncy).disabled(store.index == 0)
 
@@ -472,9 +474,7 @@ public struct PracticeView: View {
                 Text(store.isLast ? L.writeSeeResult[appLanguage] : L.next[appLanguage])
                     .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(LinearGradient(
-                        colors: store.isLast ? [Palette.mint, Palette.sky] : [Palette.butter, Palette.pink],
-                        startPoint: .leading, endPoint: .trailing))
+                    .background(Palette.accent)
                     .clipShape(Capsule())
             }
             .buttonStyle(.bouncy)
@@ -492,9 +492,10 @@ public struct PracticeView: View {
                 Text(store.hintShown ? L.hintHide[appLanguage] : L.hintShow[appLanguage])
                     .font(.kawaii(13, weight: .bold, language: appLanguage))
             }
-            .foregroundStyle(Palette.grape)
+            .foregroundStyle(Palette.ink)
             .padding(.horizontal, 14).padding(.vertical, 9)
-            .background(Palette.grapeSoft).clipShape(Capsule())
+            .background(Palette.surface).clipShape(Capsule())
+            .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
         }
         .buttonStyle(.bouncy)
     }
@@ -508,7 +509,7 @@ public struct PracticeView: View {
             case .none:
                 // Still fetching. Showing the glyph here and swapping it for
                 // the animation a frame later is the flicker.
-                ProgressView().tint(Palette.grape)
+                ProgressView().tint(Palette.accent)
             case .some(let paths) where paths.isEmpty:
                 Text(item.answer)
                     .font(.kawaiiJP(item.answer.count > 2 ? 78 : 150, weight: .bold))
@@ -523,7 +524,7 @@ public struct PracticeView: View {
         }
         .frame(width: side, height: side)
         .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
-            .stroke(Palette.grape.opacity(0.35), lineWidth: 1.5))
+            .stroke(Palette.line, lineWidth: 1))
         .transition(.opacity)
     }
 
@@ -533,9 +534,9 @@ public struct PracticeView: View {
         return Button { store.send(.toggleFavorite(item)) } label: {
             Image(systemName: on ? "star.fill" : "star")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(on ? Palette.butter : Palette.inkSoft.opacity(0.5))
+                .foregroundStyle(on ? Palette.accent : Palette.inkSoft.opacity(0.5))
                 .padding(6)
-                .background(on ? Palette.butterSoft : Color.clear, in: Circle())
+                .background(on ? Palette.surface : Color.clear, in: Circle())
         }
         .buttonStyle(.bouncy)
         .accessibilityLabel(Text(L.favorites[appLanguage]))
@@ -575,9 +576,10 @@ public struct PracticeView: View {
                 HStack(spacing: 12) {
                     Button { store.send(.restart) } label: {
                         Text(L.writeNewRange[appLanguage])
-                            .font(.kawaii(15, weight: .bold)).foregroundStyle(Palette.lavender)
+                            .font(.kawaii(15, weight: .bold)).foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity).padding(.vertical, 14)
-                            .background(Palette.lavenderSoft).clipShape(Capsule())
+                            .background(Palette.surface).clipShape(Capsule())
+                            .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
                     }
                     .buttonStyle(.bouncy)
                     Button { store.send(.startTest) } label: {
@@ -617,7 +619,7 @@ public struct PracticeView: View {
                     Text(L.writeMine[appLanguage]).font(.kawaii(10)).foregroundStyle(Palette.inkSoft)
                 }
                 VStack(spacing: 3) {
-                    squareBox(Palette.mintSoft.opacity(0.5)) {
+                    squareBox(Palette.surface) {
                         // A word needs a smaller face than a lone kanji to fit
                         // the same square.
                         Text(item.answer)
@@ -627,7 +629,7 @@ public struct PracticeView: View {
                             .lineLimit(1).minimumScaleFactor(0.4)
                             .padding(.horizontal, 4)
                     }
-                    Text(L.writeAnswer[appLanguage]).font(.kawaii(10)).foregroundStyle(Palette.mint)
+                    Text(L.writeAnswer[appLanguage]).font(.kawaii(10)).foregroundStyle(Palette.inkSoft)
                 }
             }
             .frame(maxWidth: 320)  // keep the pair from ballooning on a wide cell
@@ -722,10 +724,14 @@ public struct PracticeView: View {
     }
 
     private func readingLine(_ label: String, _ readings: [String], _ accent: Color) -> some View {
+        // Minimal: the reading-type label is a neutral pill (the per-type accent
+        // colour is ignored), with the readings themselves in ink.
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(label)
-                .font(.kawaii(11, weight: .bold)).foregroundStyle(.white)
-                .padding(.horizontal, 8).padding(.vertical, 2).background(accent).clipShape(Capsule())
+                .font(.kawaii(11, weight: .bold)).foregroundStyle(Palette.inkSoft)
+                .padding(.horizontal, 8).padding(.vertical, 2)
+                .background(Palette.surface).clipShape(Capsule())
+                .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
             Text(readings.prefix(6).joined(separator: "、"))
                 .font(.kawaiiJP(15, weight: .semibold)).foregroundStyle(Palette.ink)
         }

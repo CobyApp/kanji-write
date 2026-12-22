@@ -124,7 +124,7 @@ public struct StrokeOrderPlayer: View {
             .background(Palette.background)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Palette.mint.opacity(0.35), lineWidth: 1.5))
+                .stroke(Palette.line, lineWidth: 1))
 
             Button(action: play) {
                 Label(L.play[appLanguage], systemImage: "play.circle.fill")

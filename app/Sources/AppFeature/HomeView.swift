@@ -264,7 +264,7 @@ struct HomeView: View {
             VStack(spacing: 2) {
                 Text("\(Int(progress * 100))%")
                     .font(.kawaii(size > 160 ? 38 : 30, weight: .bold)).foregroundStyle(Palette.ink)
-                Text(targetLevel).font(.kawaii(14, weight: .bold)).foregroundStyle(Palette.pink)
+                Text(targetLevel).font(.kawaii(14, weight: .bold)).foregroundStyle(Palette.inkSoft)
             }
         }
     }
@@ -344,26 +344,25 @@ struct HomeView: View {
 
     private var streakChip: some View {
         VStack(spacing: 4) {
-            Text("\(streak)").font(.kawaii(26, weight: .bold)).foregroundStyle(Palette.butter)
+            Text("\(streak)").font(.kawaii(26, weight: .bold)).foregroundStyle(Palette.ink)
                 .contentTransition(.numericText()).animation(.snappy, value: streak)
             Text(L.streak[appLanguage]).font(.kawaii(12)).foregroundStyle(Palette.inkSoft)
         }
-        .frame(maxWidth: .infinity, minHeight: 96)
-        .background(Palette.card).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .shadow(color: Palette.ink.opacity(0.05), radius: 5, y: 2)
+        .frame(maxWidth: .infinity, minHeight: 92)
+        .background(Palette.card).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
     private var goalChip: some View {
         VStack(spacing: 6) {
             Text("\(doneToday)/\(goalTarget)")
-                .font(.kawaii(20, weight: .bold)).monospacedDigit().foregroundStyle(Palette.mint)
+                .font(.kawaii(20, weight: .bold)).monospacedDigit().foregroundStyle(Palette.ink)
                 .contentTransition(.numericText()).animation(.snappy, value: doneToday)
-            Capsule().fill(Palette.mintSoft).frame(height: 6)
+            Capsule().fill(Palette.surface).frame(height: 6)
                 .overlay(alignment: .leading) {
                     GeometryReader { geo in
                         Capsule()
-                            .fill(LinearGradient(colors: [Palette.mint, Palette.sky],
-                                                 startPoint: .leading, endPoint: .trailing))
+                            .fill(Palette.accent)
                             .frame(width: geo.size.width * goalFraction)
                     }
                 }
@@ -371,9 +370,9 @@ struct HomeView: View {
                 .animation(.spring(response: 0.6, dampingFraction: 0.8), value: goalFraction)
             Text(L.todayGoal[appLanguage]).font(.kawaii(12)).foregroundStyle(Palette.inkSoft)
         }
-        .frame(maxWidth: .infinity, minHeight: 96)
-        .background(Palette.card).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .shadow(color: Palette.ink.opacity(0.05), radius: 5, y: 2)
+        .frame(maxWidth: .infinity, minHeight: 92)
+        .background(Palette.card).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
     /// The four launchers as a 2-column grid (iPad).
@@ -434,7 +433,7 @@ struct HomeView: View {
         Button { withAnimation(.easeOut(duration: 0.18)) { showPlan = true } } label: {
             HStack(spacing: 12) {
                 Image(systemName: "target")
-                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.sky)
+                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L.studyPlan[appLanguage])
                         .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
@@ -497,23 +496,23 @@ struct HomeView: View {
             // the level's size at a glance while planning.
             HStack(spacing: 12) {
                 Image(systemName: "character.book.closed.fill")
-                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
+                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
                     .frame(width: 40, height: 40)
-                    .background(Palette.sky).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 Text(L.thisLevelKanji[appLanguage])
                     .font(.kawaii(15, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text("\(levelTotal)")
-                        .font(.kawaii(30, weight: .bold)).monospacedDigit().foregroundStyle(Palette.sky)
+                        .font(.kawaii(30, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
                         .contentTransition(.numericText()).animation(.snappy, value: levelTotal)
                     Text(L.unitCount[appLanguage])
-                        .font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.sky)
+                        .font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.inkSoft)
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
-            .background(Palette.skySoft)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             // 시작 위치 — where in the level to begin (skip kanji already known),
             // so a returning learner can start mid-level instead of from the top.
@@ -523,7 +522,7 @@ struct HomeView: View {
                         .font(.kawaii(15, weight: .semibold)).foregroundStyle(Palette.inkSoft)
                     Spacer()
                     Text(L.startFrom(studyStartIndex + 1, appLanguage))
-                        .font(.kawaii(18, weight: .bold)).foregroundStyle(Palette.lavender)
+                        .font(.kawaii(18, weight: .bold)).foregroundStyle(Palette.accent)
                 }
                 Slider(value: Binding(
                     get: { Double(studyStartIndex) },
@@ -540,7 +539,7 @@ struct HomeView: View {
                         .font(.kawaii(15, weight: .semibold)).foregroundStyle(Palette.inkSoft)
                     Spacer()
                     Text("\(newPerDay)\(L.perDayUnit[appLanguage])")
-                        .font(.kawaii(22, weight: .bold)).foregroundStyle(Palette.pink)
+                        .font(.kawaii(22, weight: .bold)).foregroundStyle(Palette.accent)
                 }
             }
             Divider()
@@ -634,7 +633,7 @@ struct HomeView: View {
     private var levelCompleteCard: some View {
         VStack(spacing: 12) {
             Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 38)).foregroundStyle(Palette.mint)
+                .font(.system(size: 38)).foregroundStyle(Palette.accent)
             Text(L.levelCompleteTitle[appLanguage].replacingOccurrences(of: "{level}", with: targetLevel))
                 .font(.kawaii(19, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
             if let next = nextLevel {
@@ -654,10 +653,10 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 24).padding(.horizontal, 16)
-        .background(Palette.mintSoft)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-            .stroke(Palette.mint.opacity(0.45), lineWidth: 1.5))
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .stroke(Palette.line, lineWidth: 1))
     }
 
     /// 실전 모의고사 — the level's official 漢検 paper, in real format. 漢検 전용
@@ -739,38 +738,39 @@ struct HomeView: View {
         icon: String, title: String, subtitle: String, count: Int?,
         soft: Color, accent: Color, dimmed: Bool = false, action: @escaping () -> Void
     ) -> AnyView {
+        // Minimal: a flat white row with a hairline, a neutral icon well, and the
+        // accent reserved for the actionable count. The per-launcher pastel
+        // colours (soft/accent) are ignored so Home reads as one calm list.
         AnyView(Button(action: action) {
-            HStack(spacing: 16) {
+            HStack(spacing: 14) {
                 Image(systemName: icon)
-                    .font(.system(size: 24, weight: .semibold)).foregroundStyle(accent)
-                    .frame(width: 56, height: 56)
-                    .background(Palette.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.kawaii(19, weight: .bold, language: appLanguage))
+                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44)
+                    .background(Palette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.kawaii(17, weight: .bold, language: appLanguage))
                         .foregroundStyle(Palette.ink)
                     Text(subtitle).font(.kawaii(13)).foregroundStyle(Palette.inkSoft)
                 }
-                Spacer()
+                Spacer(minLength: 8)
                 if let count {
-                    Text("\(count)").font(.kawaii(24, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(accent)
+                    Text("\(count)").font(.kawaii(20, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(Palette.accent)
                         .contentTransition(.numericText())
                         .animation(.snappy, value: count)
                 } else {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 15, weight: .bold)).foregroundStyle(accent)
+                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.inkSoft)
                 }
             }
-            .padding(18)
+            .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity)
-            .background(
-                LinearGradient(colors: [soft, soft.opacity(0.72)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing))
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(accent.opacity(0.35), lineWidth: 1.5))
-            .opacity(dimmed ? 0.55 : 1)
+            .background(Palette.card)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(Palette.line, lineWidth: 1))
+            .opacity(dimmed ? 0.5 : 1)
         }
         .buttonStyle(.bouncy))
     }
@@ -959,10 +959,10 @@ struct HomeView: View {
 private extension View {
     /// The shared soft-card container used by Home sections.
     func cardBackground() -> some View {
-        padding(20)
+        padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .shadow(color: Palette.ink.opacity(0.05), radius: 8, y: 3)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 }

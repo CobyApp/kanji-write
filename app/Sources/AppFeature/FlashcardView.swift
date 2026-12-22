@@ -67,16 +67,15 @@ struct FlashcardView: View {
         content()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .stroke(Palette.pink.opacity(0.25), lineWidth: 1.5))
-            .shadow(color: Palette.ink.opacity(0.08), radius: 20, y: 8)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Palette.line, lineWidth: 1))
     }
 
     @ViewBuilder private func frontContent(_ item: FlashcardItem) -> some View {
         VStack(spacing: 10) {
             if let reading = item.frontReading, !reading.isEmpty {
-                Text(reading).font(.kawaii(16, weight: .semibold)).foregroundStyle(Palette.pinkDeep)
+                Text(reading).font(.kawaii(16, weight: .semibold)).foregroundStyle(Palette.inkSoft)
                     .lineLimit(1).minimumScaleFactor(0.5)
             }
             Text(item.front)
@@ -109,9 +108,9 @@ struct FlashcardView: View {
                     Image(systemName: "chevron.left").font(.system(size: 13, weight: .bold))
                     Text(L.prev[appLanguage]).font(.kawaii(16, weight: .bold))
                 }
-                .foregroundStyle(index == 0 ? Palette.inkSoft : Palette.pink)
+                .foregroundStyle(index == 0 ? Palette.inkSoft.opacity(0.5) : Palette.ink)
                 .frame(width: 110).padding(.vertical, 14)
-                .background(Palette.pinkSoft.opacity(index == 0 ? 0.4 : 1)).clipShape(Capsule())
+                .background(Palette.surface).clipShape(Capsule())
             }
             .buttonStyle(.bouncy).disabled(index == 0)
 
@@ -120,9 +119,7 @@ struct FlashcardView: View {
                 Text(atEnd ? L.done[appLanguage] : L.next[appLanguage])
                     .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(LinearGradient(
-                        colors: atEnd ? [Palette.mint, Palette.sky] : [Palette.butter, Palette.pink],
-                        startPoint: .leading, endPoint: .trailing))
+                    .background(Palette.accent)
                     .clipShape(Capsule())
             }
             .buttonStyle(.bouncy)

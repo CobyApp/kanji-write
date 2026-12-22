@@ -82,9 +82,10 @@ public struct QuizView: View {
                     .font(.kawaii(15, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
                 if store.isRetry {
                     Text(L.quizRetry[appLanguage])
-                        .font(.kawaii(11, weight: .bold)).foregroundStyle(Palette.pinkDeep)
+                        .font(.kawaii(11, weight: .bold)).foregroundStyle(Palette.inkSoft)
                         .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Palette.pinkSoft).clipShape(Capsule())
+                        .background(Palette.surface).clipShape(Capsule())
+                        .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
                 }
                 Spacer()
                 Text("\(store.mastered) / \(store.totalItems)")
@@ -143,7 +144,7 @@ public struct QuizView: View {
         let ratio = store.totalItems > 0 ? Double(firstTry) / Double(store.totalItems) : 0
         return VStack(spacing: 14) {
             Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 48)).foregroundStyle(Palette.mint)
+                .font(.system(size: 48)).foregroundStyle(Palette.accent)
             Text(L.quizDone[appLanguage])
                 .font(.kawaii(18, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
             Text("\(Int((ratio * 100).rounded()))%")
@@ -168,7 +169,7 @@ public struct QuizView: View {
     private var emptyCard: some View {
         VStack(spacing: 10) {
             Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 44)).foregroundStyle(Palette.mint)
+                .font(.system(size: 44)).foregroundStyle(Palette.accent)
             Text(L.quizNothingDue[appLanguage])
                 .font(.kawaii(16, language: appLanguage)).foregroundStyle(Palette.inkSoft)
                 .multilineTextAlignment(.center)

@@ -24,21 +24,19 @@ struct StudyQuizCard: View {
         .padding(22)
         .frame(maxWidth: .infinity)
         .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .stroke(Palette.lavender.opacity(0.28), lineWidth: 1.5))
-        .shadow(color: Palette.lavender.opacity(0.10), radius: 30, x: 0, y: 0)
-        .shadow(color: Palette.lavender.opacity(0.09), radius: 16, x: 0, y: 7)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(Palette.line, lineWidth: 1))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     private var header: some View {
         HStack(spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                .font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
                 .frame(width: 32, height: 32)
-                .background(Palette.lavender)
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(Palette.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             Text(L.worksheetQuiz[language])
                 .font(.kawaii(17, weight: .bold, language: language)).foregroundStyle(Palette.ink)
             Spacer(minLength: 0)
@@ -80,7 +78,7 @@ struct StudyQuizCard: View {
         let before = String(prompt[..<range.lowerBound])
         let target = String(prompt[range])
         let after = String(prompt[range.upperBound...])
-        return Text(before) + Text(target).underline().foregroundColor(Palette.pink) + Text(after)
+        return Text(before) + Text(target).underline().foregroundColor(Palette.accent) + Text(after)
     }
 
     private func sentenceSize(_ s: String) -> CGFloat {

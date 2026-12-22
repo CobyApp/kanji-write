@@ -66,9 +66,10 @@ public struct KanjiListRow: View {
     private func readingLine(_ label: String, _ readings: [String], _ accent: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(label)
-                .font(.kawaii(10, weight: .bold)).foregroundStyle(.white)
+                .font(.kawaii(10, weight: .bold)).foregroundStyle(Palette.inkSoft)
                 .padding(.horizontal, 6).padding(.vertical, 2)
-                .background(accent).clipShape(Capsule())
+                .background(Palette.surface).clipShape(Capsule())
+                .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
             Text(readings.prefix(6).joined(separator: "、"))
                 .font(.kawaiiJP(13, weight: .semibold)).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.leading)

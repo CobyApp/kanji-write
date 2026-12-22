@@ -5,14 +5,17 @@ import SwiftUI
 // (The `Font.kawaii` cute-font helpers live in Fonts.swift.)
 
 extension View {
-    /// Wraps content in a soft white rounded card with a gentle shadow.
-    public func roundedCard(padding: CGFloat = 16, cornerRadius: CGFloat = 20) -> some View {
+    /// Wraps content in a white rounded card separated from the page by a
+    /// hairline border (minimal — no drop shadow or tint).
+    public func roundedCard(padding: CGFloat = 16, cornerRadius: CGFloat = 16) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.card)
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .shadow(color: Palette.ink.opacity(0.06), radius: 8, x: 0, y: 3)
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .stroke(Palette.line, lineWidth: 1))
     }
 }
 
@@ -31,21 +34,16 @@ public struct CandyChip: View {
     }
 
     public var body: some View {
+        // Minimal: a single accent fill when selected, otherwise a neutral
+        // surface pill with a hairline. The per-chip pastel colours are ignored.
         Text(text)
             .font(.kawaii(14, weight: .bold))
-            .foregroundStyle(selected ? Color.white : accent)
+            .foregroundStyle(selected ? Color.white : Palette.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
-            .background {
-                if selected {
-                    LinearGradient(colors: [accent, accent.opacity(0.82)],
-                                   startPoint: .top, endPoint: .bottom)
-                } else {
-                    soft
-                }
-            }
+            .background(selected ? Palette.accent : Palette.surface)
             .clipShape(Capsule())
-            .shadow(color: selected ? accent.opacity(0.35) : .clear, radius: 5, y: 2)
+            .overlay(Capsule().stroke(selected ? Color.clear : Palette.line, lineWidth: 1))
     }
 }
 
@@ -69,29 +67,22 @@ public struct PastelTile: View {
     }
 
     public var body: some View {
-        let corner = min(22, size * 0.3)
+        // Minimal: a neutral surface tile with an ink glyph and a hairline. The
+        // per-tile pastel colours are ignored so kanji lists read as one calm
+        // set rather than a rainbow.
+        let corner = min(16, size * 0.26)
         return Text(glyph)
             .font(.kawaiiJP(fontSize, weight: .bold))
             .japaneseGlyphs()
             .foregroundStyle(Palette.ink)
             .opticalKanjiCenter(fontSize)
             .frame(width: size, height: size)
-            .background {
-                ZStack {
-                    // Candy gradient fill.
-                    LinearGradient(colors: [soft.opacity(0.65), soft],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                    // Soft top gloss for a glassy, kawaii sheen.
-                    LinearGradient(colors: [.white.opacity(0.5), .clear],
-                                   startPoint: .top, endPoint: .center)
-                }
-            }
+            .background(Palette.surface)
             .overlay(
                 RoundedRectangle(cornerRadius: corner, style: .continuous)
-                    .stroke(accent.opacity(0.4), lineWidth: 1.5)
+                    .stroke(Palette.line, lineWidth: 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
-            .shadow(color: accent.opacity(0.28), radius: size * 0.09, y: size * 0.045)
     }
 }
 
@@ -106,9 +97,10 @@ public struct SectionHeader: View {
     }
 
     public var body: some View {
-        HStack(spacing: 8) {
-            Circle().fill(accent).frame(width: 9, height: 9)
-            Text(title).font(.kawaii(17, weight: .bold)).foregroundStyle(Palette.ink)
-        }
+        // Minimal: a plain section label, no coloured dot. The accent is kept in
+        // the API but no longer drawn.
+        Text(title)
+            .font(.kawaii(14, weight: .bold))
+            .foregroundStyle(Palette.inkSoft)
     }
 }

@@ -42,10 +42,10 @@ struct StatsView: View {
         let answered = store.totalAnswered
         let accuracy = answered > 0 ? Double(store.totalCorrect) / Double(answered) : nil
         return HStack(spacing: 10) {
-            tile(L.totalLearned[appLanguage], "\(learned)", Palette.pinkDeep)
-            tile(L.totalAnswered[appLanguage], "\(answered)", Palette.lavenderDeep)
+            tile(L.totalLearned[appLanguage], "\(learned)", Palette.ink)
+            tile(L.totalAnswered[appLanguage], "\(answered)", Palette.ink)
             tile(L.overallAccuracy[appLanguage],
-                 accuracy.map { "\(Int(($0 * 100).rounded()))%" } ?? "–", Palette.mintDeep)
+                 accuracy.map { "\(Int(($0 * 100).rounded()))%" } ?? "–", Palette.ink)
         }
     }
 
@@ -84,8 +84,8 @@ struct StatsView: View {
                 }
             }
             .chartForegroundStyleScale([
-                L.questionsChart[appLanguage]: Palette.lavender,
-                L.kanjiLearnedChart[appLanguage]: Palette.pink,
+                L.questionsChart[appLanguage]: Palette.inkSoft,
+                L.kanjiLearnedChart[appLanguage]: Palette.accent,
             ])
             .chartXAxis {
                 AxisMarks { value in
@@ -206,7 +206,7 @@ struct StatsView: View {
                         .font(.kawaiiJP(14, weight: .bold)).japaneseGlyphs()
                         .foregroundStyle(progress.level == store.level ? Palette.accent : Palette.ink)
                         .frame(width: 52, alignment: .leading)
-                    ProgressView(value: progress.ratio).tint(Palette.teal)
+                    ProgressView(value: progress.ratio).tint(Palette.accent)
                     Text("\(progress.learned)/\(progress.total)")
                         .font(.kawaii(12)).monospacedDigit().foregroundStyle(Palette.inkSoft)
                         .frame(width: 76, alignment: .trailing)
