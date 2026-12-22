@@ -30,7 +30,7 @@ struct StatsView: View {
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top) {
             NavHeader(title: L.studyStats[appLanguage], onBack: { dismiss() })
-                .background(Palette.background.opacity(0.001))
+                .background(Palette.background)
         }
         .task { store.send(.onAppear) }
     }
@@ -60,8 +60,8 @@ struct StatsView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 84)
         .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .shadow(color: Palette.ink.opacity(0.05), radius: 5, y: 2)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 

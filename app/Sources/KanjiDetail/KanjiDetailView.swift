@@ -116,18 +116,32 @@ public struct KanjiDetailView: View {
     }
 
     private var readings: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             SectionHeader(L.readings[appLanguage], accent: Palette.pink)
+            // On and kun are both readings — same weight and ink so neither reads
+            // as more important; the label is the quiet part that lets you scan.
             if !store.kanji.onReadings.isEmpty {
-                Text(L.onReading[appLanguage] + " " + store.kanji.onReadings.joined(separator: "、"))
-                    .font(.kawaii(16)).foregroundStyle(Palette.ink)
+                readingRow(L.onReading[appLanguage], store.kanji.onReadings)
             }
             if !store.kanji.kunReadings.isEmpty {
-                Text(L.kunReading[appLanguage] + " " + store.kanji.kunReadings.joined(separator: "、"))
-                    .font(.kawaii(16)).foregroundStyle(Palette.inkSoft)
+                readingRow(L.kunReading[appLanguage], store.kanji.kunReadings)
             }
         }
         .roundedCard()
+    }
+
+    private func readingRow(_ label: String, _ readings: [String]) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(label)
+                .font(.kawaii(13, weight: .bold, language: appLanguage))
+                .foregroundStyle(Palette.inkSoft)
+                .frame(width: 44, alignment: .leading)
+            Text(readings.joined(separator: "、"))
+                .font(.kawaiiJP(16, weight: .semibold)).japaneseGlyphs()
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var strokeOrderSection: some View {

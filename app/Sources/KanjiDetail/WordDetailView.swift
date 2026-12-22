@@ -134,8 +134,9 @@ public struct WordDetailView: View {
             ForEach(store.sentences) { sentence in
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(sentence.textJa)
-                            .font(.kawaiiJP(16)).japaneseGlyphs().foregroundStyle(Palette.ink)
+                        // Furigana over the example, same as the kanji detail — the
+                        // reading aid shouldn't depend on which screen you came from.
+                        RubyText(sentence.textJa, size: 16)
                         if let translation = localizedTranslation(sentence.translations, appLanguage) {
                             Text(translation).font(.kawaii(14, language: appLanguage))
                                 .foregroundStyle(Palette.inkSoft)
