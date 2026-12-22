@@ -1,0 +1,62 @@
+# 辞書DBにない語の語釈: 語|読み|ja|ko|zh|en
+停留|ていりゅう|ある場所にとどまること|머무름|停留|stopping, staying in one place
+順逆|じゅんぎゃく|道理に従うことと背くこと|순종과 거역|顺与逆|right order and its reverse
+不測|ふそく|前もって予測できないこと|예측할 수 없음|不测，意料不到|unforeseen
+正誤|せいご|正しいことと誤っていること|옳고 그름|正误|right and wrong
+異同|いどう|異なる点と同じ点|다른 점과 같은 점|异同|differences and similarities
+胸囲|きょうい|胸の周りの長さ|가슴둘레|胸围|chest measurement
+降車|こうしゃ|車から降りること|하차|下车|getting off a vehicle
+未刊|みかん|まだ刊行されていないこと|미간행|尚未出版|not yet published
+未済|みさい|まだ済んでいないこと|아직 끝나지 않음|未了结，未缴清|not yet settled
+不敬|ふけい|敬意を欠くこと|불경|不敬|disrespect
+遅速|ちそく|遅いことと速いこと|느림과 빠름|快慢|slowness or speed
+利鈍|りどん|鋭いことと鈍いこと|날카로움과 무딤|利钝|sharpness or bluntness
+曇天|どんてん|曇り空|흐린 하늘|阴天|cloudy sky
+未到|みとう|まだ誰も到達していないこと|아직 아무도 도달하지 못함|无人到达过|not yet reached by anyone
+悔恨|かいこん|過ちを後悔して残念に思うこと|회한|悔恨|remorse
+乾湿|かんしつ|乾いていることと湿っていること|건조함과 습함|干湿|dryness and dampness
+栄辱|えいじょく|名誉と恥辱|영예와 치욕|荣辱|honour and disgrace
+尊卑|そんぴ|身分の高いことと低いこと|존귀함과 비천함|尊卑|high and low rank
+精粗|せいそ|細かいことと粗いこと|정밀함과 거침|精细与粗糙|fineness or coarseness
+奇遇|きぐう|思いがけなく出会うこと|뜻밖의 만남|奇遇，巧遇|an unexpected meeting
+鎮痛|ちんつう|痛みを抑えること|진통|镇痛|pain relief
+未墾|みこん|まだ耕されていないこと|아직 개간되지 않음|未开垦|uncultivated
+無双|むそう|並ぶものがないほど優れていること|무쌍, 견줄 데 없음|无双|peerless
+愉悦|ゆえつ|心から楽しみ喜ぶこと|유열, 기쁨|愉悦|joy, delight
+憂愁|ゆうしゅう|うれい悲しむこと|우수, 근심|忧愁|melancholy
+災禍|さいか|災いによる被害|재앙|灾祸|disaster
+融解|ゆうかい|固体が熱で液体になること|녹음, 융해|融解，熔化|melting
+親疎|しんそ|親しいことと疎いこと|친함과 소원함|亲疏|closeness or distance
+剛柔|ごうじゅう|かたいこととやわらかいこと|강함과 부드러움|刚柔|hardness and softness
+美醜|びしゅう|美しいことと醜いこと|아름다움과 추함|美丑|beauty or ugliness
+擬音|ぎおん|本物に似せて作った音|효과음|拟音|an imitated sound, sound effect
+享楽|きょうらく|思うままに楽しむこと|향락|享乐|enjoyment, pleasure
+退廷|たいてい|法廷から出ること|퇴정|退庭|leaving the courtroom
+無銘|むめい|作者の名が刻まれていないこと|작자의 이름이 새겨지지 않음|无落款|unsigned (of a work)
+不貞|ふてい|貞操を守らないこと|부정(不貞)|不贞|unfaithfulness
+陶冶|とうや|才能や性格を鍛えて育てること|도야, 인격과 재능을 닦음|陶冶|cultivation of character or talent
+剝離|はくり|はがれて離れること|박리, 벗겨져 떨어짐|剥离|peeling off
+捕捉|ほそく|とらえること|포착|捕捉|capture, grasp
+怨恨|えんこん|うらみ|원한|怨恨|grudge
+僅少|きんしょう|ごくわずかなこと|근소함|极少|very few, very little
+隠蔽|いんぺい|人に知られないように隠すこと|은폐|隐瞒，掩盖|concealment
+遮蔽|しゃへい|おおって見えないようにすること|차폐, 가림|遮蔽|shielding, screening
+傷痕|しょうこん|きずあと|상흔, 흉터|伤痕|scar
+僅差|きんさ|ごくわずかな差|근소한 차이|微小的差距|a narrow margin
+妖術|ようじゅつ|人を惑わす不思議な術|요술|妖术|sorcery
+漁撈|ぎょろう|魚や貝などをとること|어로, 고기잡이|捕鱼，渔捞|fishing
+稀有|けう|めったにないこと|희유, 매우 드묾|罕见，稀有|extremely rare
+羊腸|ようちょう|山道などが曲がりくねっているさま|산길이 꼬불꼬불한 모양|（山路）曲折蜿蜒|winding (of a mountain path)
+慚愧|ざんき|自分の過ちを反省して恥じること|참괴, 부끄러워함|惭愧|shame at one's own faults
+蹂躪|じゅうりん|権利などを踏みにじること|유린|蹂躏|trampling underfoot
+蜥蜴|とかげ|尾の長い小型の爬虫類|도마뱀|蜥蜴|lizard
+蚯蚓|みみず|土の中にすむ細長い生き物|지렁이|蚯蚓|earthworm
+蛞蝓|なめくじ|殻のないカタツムリに似た生き物|민달팽이|蛞蝓，鼻涕虫|slug
+蜈蚣|むかで|足がたくさんある虫|지네|蜈蚣|centipede
+翡翠|かわせみ|水辺にすむ青く美しい鳥|물총새|翠鸟|kingfisher
+杜鵑|ほととぎす|初夏に鳴く鳥|두견새|杜鹃鸟|lesser cuckoo
+罌粟|けし|初夏に花を咲かせる草|양귀비|罂粟|poppy
+石榴|ざくろ|赤い粒の実がなる木、またその実|석류|石榴|pomegranate
+蟾蜍|ひきがえる|体にいぼのある大きな蛙|두꺼비|蟾蜍，癞蛤蟆|toad
+鉄漿|おはぐろ|昔の女性が歯を黒く染めた風習、またその液|이를 검게 물들이던 풍습(오하구로)|染黑牙齿的旧俗|the old custom of blackening the teeth
+是非|ぜひ|よいことと悪いこと|옳고 그름|是非，对错|right and wrong

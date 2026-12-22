@@ -55,6 +55,9 @@ scratch/
 !data-pipeline/sources/kanken_shikibetsu_questions.jsonl
 !data-pipeline/sources/kanken_derived_questions.jsonl
 !data-pipeline/sources/kanken_authored_questions.jsonl
+# Hand-written expansion of the thin exam sections: compact tables + built bank
+!data-pipeline/sources/curated/
+!data-pipeline/sources/kanken_curated_questions.jsonl
 # JLPT vocabulary lists (jamsinclair/open-anki-jlpt-decks, MIT) pinned by
 # SHA-256 in fetch_sources.sh; tag word.jlpt_level.
 !data-pipeline/sources/jlpt_vocab/

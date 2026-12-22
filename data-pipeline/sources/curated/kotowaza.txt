@@ -1,0 +1,57 @@
+# 文（[答]）|誤答|ja|ko|zh|en
+@準1級
+[鷺]を烏と言いくるめる|鶴、鳩、鷹|明らかに白いものを黒いと言うように、道理に合わないことを強引に言い通すこと。|흰 해오라기를 까마귀라 우기듯, 이치에 맞지 않는 말을 억지로 관철함.|指鹿为马，颠倒黑白，强词夺理。|Calling a white heron a crow — insisting that black is white.
+[鯉]の滝登り|鮎、鮭、鯛|急流を登った鯉が竜になる伝説から、めざましく立身出世すること。|급류를 오른 잉어가 용이 된다는 전설에서, 눈부신 출세를 뜻함.|鲤鱼跳龙门，比喻飞黄腾达。|A carp climbing the falls — a spectacular rise in the world.
+[雀]百まで踊り忘れず|鳩、鷺、鴨|幼いときに身についた習慣は、年をとっても直らないということ。|어릴 때 몸에 밴 버릇은 늙어도 고쳐지지 않는다. 세 살 버릇 여든까지 간다.|自幼养成的习惯到老也改不了。|A sparrow keeps its hop to a hundred — early habits last for life.
+[鳶]が鷹を生む|鷺、雀、鴨|平凡な親から優れた子が生まれること。|평범한 부모에게서 뛰어난 자식이 남. 개천에서 용 난다.|平凡的父母生出杰出的孩子。|A kite hatching a hawk — ordinary parents with an outstanding child.
+[鴨]が葱を背負って来る|雀、鳩、鷺|鍋の材料がそろってやって来るように、ますます好都合なこと。|오리가 파까지 지고 오듯, 더없이 안성맞춤인 일이 생김.|好事送上门，正中下怀。|A duck arriving with leeks on its back — luck that comes ready to use.
+[糠]に釘|粥、粟、灰|手ごたえや効き目がまったくないこと。|아무런 반응도 효과도 없음. 호박에 침 주기.|往米糠里钉钉子，毫无作用。|Driving a nail into rice bran — effort with no effect.
+暖[簾]に腕押し|炉、房、流|力を入れても手ごたえがなく、張り合いがないこと。|포렴을 팔로 밀듯, 힘을 써도 반응이 없어 맥이 빠짐.|推布帘，用力却毫无反应。|Pushing on a shop curtain — no resistance and no result.
+紺屋の白[袴]|帯、襖、鞄|他人のことに忙しく、自分のことには手が回らないこと。|남의 일에 바빠 정작 자기 일은 돌보지 못함.|忙于为别人做事，无暇顾及自己。|The dyer's plain white hakama — the expert who neglects their own needs.
+坊主憎けりゃ[袈裟]まで憎い|鎧兜、釣鐘、草鞋|ある人を憎むと、その人に関わるすべてが憎くなること。|누군가를 미워하면 그와 관련된 모든 것이 미워짐.|恨屋及乌。|Hate the priest and you hate even his robe.
+泥中の[蓮]|菱、菖、葵|汚れた環境にあっても、清らかさを保っていること。|진흙 속의 연꽃. 더러운 환경에서도 깨끗함을 지킴.|出淤泥而不染。|A lotus in the mud — staying pure in foul surroundings.
+風が吹けば[桶]屋が儲かる|鍋、傘、樽|ある出来事が、思いがけないところに影響を及ぼすこと。|바람이 불면 통장수가 돈을 번다. 어떤 일이 뜻밖의 곳에 영향을 미침.|比喻事情辗转影响到意想不到之处。|When the wind blows, the tub maker profits — far-fetched chains of cause and effect.
+火中の[栗]を拾う|栃、桃、芋|他人の利益のために、あえて危険を冒すこと。|불 속의 밤을 줍다. 남의 이익을 위해 위험을 무릅씀.|火中取栗。|To pull chestnuts out of the fire for someone else.
+[牝鶏]晨す|窮鳥、野鶴、老鴉|めんどりが時を告げるように、女性が権勢を振るうこと（古い価値観に基づくことば）。|암탉이 새벽을 알리듯 여자가 권세를 부림(옛 가치관에 따른 말).|牝鸡司晨（反映旧时观念的说法）。|"The hen announces the dawn" — an old, dated phrase for a woman holding power.
+桃[李]もの言わざれども下自ら蹊を成す|杏、梨、梅|徳のある人のもとには、何もしなくても自然に人が集まること。|덕 있는 사람에게는 말하지 않아도 저절로 사람이 모여듦.|桃李不言，下自成蹊。|Peach and plum say nothing, yet a path forms beneath them — virtue draws people by itself.
+[鳩]が豆鉄砲を食ったよう|鷺、鷹、鴨|突然のことに驚いて、きょとんとしているさま。|뜻밖의 일에 놀라 눈이 휘둥그레진 모양.|因突如其来的事而目瞪口呆。|Like a pigeon hit by a peashooter — wide-eyed with surprise.
+昔取った[杵]柄|鋤、槍、鍬|若いころに身につけて、今も衰えない腕前のこと。|젊을 때 익혀 지금도 녹슬지 않은 솜씨.|年轻时练就、至今不衰的本领。|A skill learned long ago that has never left you.
+腐っても[鯛]|鯖、鰯、鮒|本当に価値のあるものは、傷んでもそれなりの値打ちがあること。|썩어도 도미. 본래 훌륭한 것은 상해도 값어치가 있음. 썩어도 준치.|瘦死的骆驼比马大。|Even spoiled, a sea bream is a sea bream — quality keeps its worth.
+秋[茄子]は嫁に食わすな|胡瓜、山葵、葡萄|秋なすはおいしいから嫁に食べさせるな、または体を冷やすから食べさせるな、の両説があることわざ。|가을 가지는 맛있으니(또는 몸을 차게 하니) 며느리에게 먹이지 말라는 속담.|秋茄子别给儿媳吃（一说因其美味，一说因其性寒）。|"Don't feed autumn eggplant to your son's wife" — too good for her, or bad for her health.
+瓜の[蔓]に茄子はならぬ|葉、種、幹|平凡な親から非凡な子は生まれないこと。|오이 덩굴에 가지는 열리지 않음. 평범한 부모에게서 비범한 자식은 나지 않음.|瓜藤上长不出茄子，有其父必有其子。|Eggplants don't grow on melon vines — children take after their parents.
+[鵜]の目鷹の目|雀、鳩、鷺|熱心に物を探し出そうとする鋭い目つきのこと。|무언가를 찾아내려는 날카로운 눈매.|目光锐利地四处搜寻。|With the eyes of a cormorant and a hawk — searching keenly.
+[鰻]の寝床|鯉、鮒、狸|間口が狭く、奥行きの長い建物や場所のこと。|입구가 좁고 안으로 긴 집이나 장소.|门面窄而进深长的房子。|An eel's bed — a long, narrow house or room.
+掃き溜めに[鶴]|雀、烏、鳩|つまらない場所に、不似合いなほど優れたものがあること。|쓰레기장에 학. 보잘것없는 곳에 어울리지 않게 빼어난 것이 있음.|鹤立鸡群。|A crane on a rubbish heap — something splendid in a shabby place.
+[匙]を投げる|筆、杖、鍬|見込みがないとあきらめて、手を引くこと。|가망이 없다고 포기하고 손을 뗌.|认为无可救药而放弃。|To throw down the spoon — to give something up as hopeless.
+[兜]を脱ぐ|鎧、袴、笠|相手の力を認めて降参すること。|상대의 실력을 인정하고 항복함.|认输，甘拜下风。|To take off one's helmet — to admit defeat.
+[梯子]を外される|障子、釣瓶、鞍馬|先に立って進んでいる途中で、仲間に手を引かれて孤立すること。|앞장서 나가던 중 동료들이 손을 떼어 고립됨.|被同伴抽掉梯子，中途遭孤立。|To have the ladder pulled away — to be left stranded by one's allies.
+[櫛]の歯が欠けたよう|鋸、熊、鍬|そろっているはずのものが、ところどころ抜けてさびしいさま。|있어야 할 것이 군데군데 빠져 허전한 모양.|原本齐整之物零零落落地缺失。|Like a comb with missing teeth — full of gaps.
+[蜘蛛]の子を散らす|蜜蜂、野鼠、小鳩|大勢の人が一斉に四方へ逃げるさま。|많은 사람이 한꺼번에 사방으로 달아나는 모양.|众人四散奔逃。|Like baby spiders scattering — a crowd fleeing in every direction.
+[鍍金]が剝げる|漆器、錦絵、白粉|うわべの飾りがとれて、本性が現れること。|도금이 벗겨지듯 겉치레가 사라지고 본색이 드러남.|镀金剥落，露出本相。|The gilding wears off — true colours are revealed.
+[溜飲]を下げる|頭痛、眉間、面目|不平や不満が解消して、胸がすっきりすること。|불평불만이 풀려 속이 후련해짐.|消除不满，心里痛快。|To settle one's stomach — to get satisfaction after a grievance.
+[釘]を刺す|針、槍、串|約束違反や言い逃れができないように、前もって念を押すこと。|나중에 딴말하지 못하도록 미리 다짐을 받음.|事先叮嘱，把话说死。|To drive in a nail — to give a firm warning in advance.
+[逆鱗]に触れる|龍眼、虎口、鬼門|目上の人を激しく怒らせること。|윗사람을 크게 노하게 함. 역린을 건드림.|触犯逆鳞，激怒尊长。|To touch the dragon's reversed scale — to enrage a superior.
+[糟糠]の妻|竹馬、水魚、刎頸|貧しいときから苦労をともにしてきた妻のこと。|가난할 때부터 고생을 함께한 아내. 조강지처.|糟糠之妻。|A wife who has shared the hard times from the beginning.
+@1級
+[蓼]食う虫も好き好き|蕗、蓬、茸|人の好みはさまざまであること。|여뀌를 먹는 벌레도 있듯, 사람의 취향은 제각각임.|萝卜青菜，各有所爱。|Some insects even like bitter knotweed — there is no accounting for taste.
+豆腐に[鎹]|楔、釘、鋸|いくら意見をしても、少しも効き目がないこと。|두부에 꺾쇠. 아무리 타일러도 효과가 없음.|对豆腐钉铁锔，毫无用处。|A clamp in tofu — words that have no effect at all.
+[雉]も鳴かずば撃たれまい|鶴、鴉、鷺|余計なことを言わなければ、災いを招かずにすむこと。|꿩도 울지 않으면 총에 맞지 않음. 쓸데없는 말이 화를 부름.|祸从口出。|The pheasant would not be shot if it kept quiet — silence avoids trouble.
+山[椒]は小粒でもぴりりと辛い|葵、桜、葡|体は小さくても、気性や才能が鋭く優れていること。|산초는 작아도 톡 쏘게 맵다. 작은 고추가 맵다.|人小志气高，小而精干。|A Sichuan pepper is tiny but sharp — small people can be formidable.
+[隗]より始めよ|禹、舜、尭|大きな事をするには、まず身近なところから始めよということ。|큰일을 하려면 먼저 가까운 데서부터 시작하라.|请自隗始，从身边做起。|"Begin with Kai" — start with what is closest at hand.
+鳥なき里の[蝙蝠]|蟋蟀、蜥蜴、蟷螂|優れた者がいない所では、つまらない者が幅を利かせること。|새 없는 마을의 박쥐. 뛰어난 이가 없는 곳에서 하찮은 자가 활개침.|山中无老虎，猴子称大王。|A bat in a birdless village — a nobody who rules where no one better is around.
+月と[鼈]|鼬、蟇、鯰|二つのものの違いがあまりに大きいこと。|달과 자라. 두 가지의 차이가 하늘과 땅만큼 큼.|天壤之别。|The moon and a softshell turtle — as different as night and day.
+瓢箪で[鯰]を押さえる|鼈、鼬、鯱|つかまえどころがなく、要領を得ないこと。|표주박으로 메기 누르기. 도무지 종잡을 수 없음.|用葫芦按鲶鱼，不得要领。|Pinning a catfish with a gourd — slippery and impossible to pin down.
+雨後の[筍]|茸、蕨、苔|似たような物事が、次々に現れること。|우후죽순. 비슷한 일이 잇달아 생겨남.|雨后春笋。|Bamboo shoots after rain — things springing up one after another.
+[脛]に傷を持つ|肘、臍、踵|隠している悪事があり、やましさを抱えていること。|숨긴 잘못이 있어 떳떳하지 못함.|心中有鬼，有不可告人的过去。|To have a scar on one's shin — to have a guilty past.
+[臍]を噬む|脛、踵、臀|取り返しのつかないことを悔やむこと。|돌이킬 수 없는 일을 후회함.|噬脐莫及，后悔不已。|To try to bite one's navel — to regret bitterly and too late.
+[踵]を返す|踝、脛、掌|後戻りする、引き返すこと。|발길을 돌려 되돌아감.|转身往回走。|To turn on one's heel.
+[箍]が緩む|鋲、紐、鎹|緊張が緩んで、しまりがなくなること。|긴장이 풀려 느슨해짐.|箍松了，比喻纪律松弛。|The hoop works loose — discipline slackens.
+[顰蹙]を買う|恩寵、辟易、矜恤|良識に反する言動をして、人から嫌われること。|상식에 어긋난 언행으로 남의 빈축을 삼.|招人厌恶、惹人皱眉。|To earn frowns — to offend by behaving badly.
+管[鮑]の交わり|鮎、鰭、鯨|利害を超えた、親密な友人の付き合いのこと。|이해를 떠난 두터운 우정. 관포지교.|管鲍之交。|The friendship of Guan and Bao — a friendship beyond self-interest.
+[刎頸]の交わり|糟糠、膠漆、鷸蚌|その友のためなら首をはねられても悔いないほどの親しい交わり。|목이 베여도 후회하지 않을 만큼 깊은 사귐. 문경지교.|刎颈之交。|A friendship one would lose one's head for.
+[蝸牛]角上の争い|蟷螂、蟋蟀、蚯蚓|取るに足りない、つまらない争いのこと。|달팽이 뿔 위의 다툼. 하찮은 싸움. 와각지쟁.|蜗角之争。|A battle on a snail's horns — a petty quarrel.
+[鷸蚌]の争い|蝸牛、狐狸、刎頸|両者が争っている間に、第三者に利益を横取りされること。|둘이 다투는 사이 제삼자가 이익을 가로챔. 방휼지쟁.|鹬蚌相争，渔翁得利。|The snipe and the clam fight, and the fisherman takes both.
+[羹]に懲りて膾を吹く|粥、醤、餡|一度の失敗に懲りて、必要以上に用心深くなること。|한 번 혼난 뒤로 지나치게 조심함. 자라 보고 놀란 가슴 솥뚜껑 보고 놀란다.|惩羹吹齑，一朝被蛇咬，十年怕井绳。|Burned by hot soup, one blows on cold salad — once bitten, twice shy.
+[韋編]三たび絶つ|蛍雪、汗牛、紙魚|書物のとじ革が切れるほど、繰り返し熱心に読むこと。|책을 묶은 가죽끈이 끊어지도록 되풀이해 읽음. 위편삼절.|韦编三绝。|To wear out the binding three times — to read a book over and over.
+[邯鄲]の夢|華胥、胡蝶、南柯|人の世の栄華がはかないことのたとえ。盧生が見た夢の故事による。|인생의 부귀영화가 덧없음을 이름. 노생의 꿈 고사에서 온 말. 한단지몽.|邯郸梦，喻荣华如梦。|The dream at Handan — the glories of life are fleeting.
+竜の[鬚]を撫で虎の尾を踏む|鰭、鬣、鱗|非常に危険なことをするたとえ。|용의 수염을 쓰다듬고 호랑이 꼬리를 밟음. 몹시 위험한 짓을 함.|捋龙须、踏虎尾，喻极其冒险。|Stroking a dragon's whiskers, stepping on a tiger's tail — courting great danger.
