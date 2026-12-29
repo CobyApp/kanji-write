@@ -18,7 +18,7 @@ jobs:
     # GitHub-hosted runners may not have that Xcode yet. If the Xcode or build
     # step fails on the version, point `runs-on` at a self-hosted macOS runner
     # (your Mac) — see docs/ci-deploy.md.
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
         with:
