@@ -88,6 +88,21 @@ public struct WorksheetFeature {
         /// view shows a loading placeholder instead of the "no kanji" empty state.
         public var hasLoaded = false
         public var isFinished = false
+        /// The closing recall round: ids still to answer, the current one first. A
+        /// kanji answered wrong goes to the back, so the round ends only once every
+        /// one has been recalled.
+        public var recall: [Int] = []
+        public var recallTotal = 0
+        /// Whether the current recall question was answered right; nil until then.
+        public var recallCorrect: Bool?
+        /// Kanji missed at least once in the round; they come back sooner.
+        public var missed: Set<Int> = []
+        /// Counts questions asked, so a repeated kanji is a fresh question.
+        public var recallAsked = 0
+        /// What the closing round can ask: it needs a meaning, and something to
+        /// choose between.
+        public var recallable: [Int] { queue.map(\.id).filter { content[$0]?.glosses.isEmpty == false } }
+        public var recallKanji: Kanji? { recall.first.flatMap { id in queue.first { $0.id == id } } }
 
         public init(pullAhead: Bool = false) {
             self.pullAhead = pullAhead
@@ -116,6 +131,8 @@ public struct WorksheetFeature {
         case nextTapped
         case skipTapped          // "이미 알아요" — learn now + jump to the next kanji
         case doneTapped
+        case recallAnswered(correct: Bool)
+        case recallNext
         case closeTapped          // delegate → parent dismisses the session
         case kanjiTapped(Kanji)   // delegate → parent drills into the kanji detail
         case wordTapped(WordEntry) // delegate → parent drills into the word detail
@@ -126,6 +143,7 @@ public struct WorksheetFeature {
     @Dependency(\.dictionaryClient) var dictionaryClient
     @Dependency(\.date) var date
     @Dependency(\.studyLogStore) var studyLogStore
+    @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
 
     public init() {}
 
@@ -221,7 +239,43 @@ public struct WorksheetFeature {
                         difficulty: initial.difficulty, due: today + interval,
                         lastReviewedDay: today, lapses: 0, reps: 1)
                 }
+                // Asking again after the other kanji, in a new order, is what makes
+                // the answers stick; right after its own card it's only an echo.
+                let asked = state.recallable
+                if asked.count >= 2 {
+                    state.recall = withRandomNumberGenerator { asked.shuffled(using: &$0) }
+                    state.recallTotal = asked.count
+                } else {
+                    state.isFinished = true
+                }
+                let all = Array(state.records)
+                return .run { _ in await reviewStore.saveRecords(all) }
+
+            case let .recallAnswered(correct):
+                guard state.recallCorrect == nil, let id = state.recall.first else { return .none }
+                state.recallCorrect = correct
+                let today = state.today
+                let first = !state.missed.contains(id)
+                if !correct { state.missed.insert(id) }
+                return .run { _ in if first { await studyLogStore.record(today, correct) } }
+
+            case .recallNext:
+                guard let correct = state.recallCorrect, !state.recall.isEmpty else { return .none }
+                let id = state.recall.removeFirst()
+                if !correct { state.recall.append(id) }
+                state.recallCorrect = nil
+                state.recallAsked += 1
+                guard state.recall.isEmpty else { return .none }
                 state.isFinished = true
+                guard !state.missed.isEmpty else { return .none }
+                // Missed in the round → schedule as Again instead of Good.
+                let again = FSRS.initialState(.again)
+                let due = state.today + FSRS.interval(stability: again.stability, retention: 0.9)
+                for id in state.missed where state.records[id: id]?.reps == 1 {
+                    state.records[id: id]?.stability = again.stability
+                    state.records[id: id]?.difficulty = again.difficulty
+                    state.records[id: id]?.due = due
+                }
                 let all = Array(state.records)
                 return .run { _ in await reviewStore.saveRecords(all) }
 

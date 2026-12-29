@@ -3,6 +3,7 @@ import DesignSystem
 import Review
 import SharedModels
 import SwiftUI
+import WritingCanvas
 
 /// Home: one page, no tabs. Today's kanji as a deck of colour cards with the study
 /// button under it, then practice and the dictionaries as colour tiles whose
@@ -17,6 +18,7 @@ struct HomeView: View {
     @AppStorage("studyStartIndex") private var studyStartIndex = 0
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showPlan = false
+    @State private var showPictures = false
     @State private var choosingMock = false
     @State private var choosingReview = false
     @AppStorage("speedQuizBest") private var speedBest = 0
@@ -101,10 +103,16 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             page
-            .accessibilityHidden(showPlan || store.showWordbook || showWordReview || !flashcards.isEmpty)
+            .accessibilityHidden(showPlan || showPictures || store.showWordbook || showWordReview || !flashcards.isEmpty)
             // The plan editor is a full-screen in-app overlay (same style as
             // settings). In-content buttons respond reliably on Mac Catalyst.
             if showPlan { planOverlay.zIndex(1) }
+            if showPictures {
+                PictureGallery(kanji: drawnKanji, onSelect: { store.send(.kanjiSelected($0)) }) {
+                    withAnimation(.easeOut(duration: 0.18)) { showPictures = false }
+                }
+                .zIndex(1)
+            }
             if store.showWordbook { wordbookOverlay.zIndex(1) }
             if showWordReview { wordReviewOverlay.zIndex(1.5) }
             if !flashcards.isEmpty {
@@ -318,10 +326,40 @@ struct HomeView: View {
     /// questions that are.
     private var reviewCount: Int { session.dueIDs.count + store.wrongDue }
 
+    /// The kanji that have a picture, in study order.
+    private var drawnKanji: [Kanji] {
+        let book = PictureBook.shared.pictures
+        return studyOrder(store.review.kanji.elements.filter { book[$0.literal] != nil }, exam: examType)
+    }
+
+    /// The way into the pictures: a few of them, running off the edge.
+    private var pictureTile: some View {
+        Button { withAnimation(.easeOut(duration: 0.18)) { showPictures = true } } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L.pictureKanji[appLanguage]).font(.kawaii(18, weight: .bold, language: appLanguage))
+                    .foregroundStyle(Palette.ink)
+                Text(L.pictureKanjiSub[appLanguage]).font(.kawaii(13, weight: .bold, language: appLanguage))
+                    .foregroundStyle(Palette.ink.opacity(0.75))
+                HStack(spacing: 10) {
+                    ForEach(["山", "犬", "木", "出", "魚", "火", "王", "花"], id: \.self) { PictureView($0, size: 76) }
+                }
+                .fixedSize().padding(.top, 10).accessibilityHidden(true)
+            }
+            .padding(16)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
+            .background(Pop.pink.color)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(.bouncy)
+        .accessibilityElement(children: .combine)
+    }
+
     private var practiceSection: AnyView {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: sizeClass == .compact ? 2 : 4)
         return AnyView(VStack(alignment: .leading, spacing: 14) {
             sectionTitle(L.homePractice[appLanguage])
+            pictureTile
             PopTile("速", title: L.speedQuiz[appLanguage],
                     subtitle: speedBest > 0 ? L.speedBest(speedBest, appLanguage) : L.speedQuizSub[appLanguage],
                     pop: .yellow, height: 136) { store.send(.startSpeedQuiz(level: targetLevel)) }

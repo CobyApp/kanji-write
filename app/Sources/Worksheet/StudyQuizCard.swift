@@ -1,6 +1,7 @@
 import DesignSystem
 import SharedModels
 import SwiftUI
+import WritingCanvas
 
 /// One quick multiple-choice recall check mixed into the study deck. It quizzes
 /// a single facet of the current kanji — its meaning, 음독(on) / 훈독(kun)
@@ -49,6 +50,13 @@ struct StudyQuizCard: View {
                 Text(glyph)
                     .font(.kawaiiJP(76, weight: .bold)).japaneseGlyphs()
                     .foregroundStyle(Palette.ink)
+            case let .picture(kanji):
+                // Answering writes the kanji over its picture.
+                PictureView(kanji, size: 150, showsKanji: choice != nil)
+            case let .meaning(text):
+                Text(text)
+                    .font(.kawaii(30, weight: .bold, language: language))
+                    .foregroundStyle(Palette.ink).multilineTextAlignment(.center)
             case let .word(surface, reading):
                 if let reading, !reading.isEmpty {
                     RubyWord(surface, reading: reading, size: 30)
@@ -151,6 +159,8 @@ struct StudyQuizSpec: Equatable {
     /// What the learner is shown and asked about.
     enum Subject: Equatable {
         case kanji(String)                       // a kanji glyph
+        case picture(String)                     // the drawing of a kanji
+        case meaning(String)                     // a meaning in the app's language
         case word(String, reading: String?)      // a word; reading hidden when it's the answer
         case sentence(String, focus: String?)    // a JLPT-style prompt; focus is underlined
     }

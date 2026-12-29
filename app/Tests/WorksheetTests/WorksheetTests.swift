@@ -230,4 +230,56 @@ final class WorksheetFeatureReducerTests: XCTestCase {
         XCTAssertEqual(untouched, existing)
         XCTAssertNotNil(saved.first { $0.kanjiID == 1 })
     }
+
+    /// A kanji missed in the closing round is asked again, and comes back sooner.
+    func testRecallRoundRepeatsMissedKanjiUntilRight() async {
+        var saved: [ReviewRecord] = []
+        let store = TestStore(initialState: WorksheetFeature.State()) {
+            WorksheetFeature()
+        } withDependencies: {
+            $0.date = .constant(Date(timeIntervalSince1970: 100 * 86_400))
+            $0.withRandomNumberGenerator = .init(SystemRandomNumberGenerator())
+            $0.reviewStore.loadRecords = { [] }
+            $0.reviewStore.saveRecords = { records in saved = records }
+            $0.studyLogStore.record = { _, _ in }
+            $0.dictionaryClient.allKanji = { [k(1, strokes: 1), k(2, strokes: 2)] }
+            $0.dictionaryClient.words = { _, _ in [] }
+            $0.dictionaryClient.sentences = { _, _ in [] }
+            $0.dictionaryClient.strokeOrder = { _ in [] }
+            $0.dictionaryClient.glosses = { ["en": "meaning \($0)"] }
+            $0.dictionaryClient.verbs = { _, _ in [] }
+            $0.dictionaryClient.jlptQuestions = { _, _ in [] }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.onAppear(newPerDay: 7, level: nil, startIndex: 0))
+        await store.receive(\.loaded)
+        await store.receive(\.contentLoaded)
+        await store.send(.doneTapped)
+        XCTAssertFalse(store.state.isFinished)
+        XCTAssertEqual(Set(store.state.recall), [1, 2])
+        // Learned either way: leaving in the middle of the round loses nothing.
+        await store.finish()
+        XCTAssertEqual(Set(saved.map(\.kanjiID)), [1, 2])
+
+        // Nothing moves on before an answer.
+        await store.send(.recallNext)
+        XCTAssertEqual(store.state.recall.count, 2)
+
+        let missed = store.state.recall[0], known = store.state.recall[1]
+        await store.send(.recallAnswered(correct: false))
+        await store.send(.recallNext)
+        XCTAssertEqual(store.state.recall, [known, missed])
+        await store.send(.recallAnswered(correct: true))
+        await store.send(.recallNext)
+        XCTAssertEqual(store.state.recall, [missed])
+        await store.send(.recallAnswered(correct: true))
+        await store.send(.recallNext)
+        XCTAssertTrue(store.state.isFinished)
+        await store.finish()
+
+        let due = Dictionary(uniqueKeysWithValues: saved.map { ($0.kanjiID, $0.due) })
+        XCTAssertLessThan(due[missed]!, due[known]!)
+        XCTAssertGreaterThan(due[missed]!, 100)
+    }
 }

@@ -137,6 +137,15 @@ public struct WorksheetView: View {
                     options: options, answer: answer, japaneseOptions: false))
             }
         }
+        // Picture → kanji.
+        if PictureBook.shared.pictures[kanji.literal] != nil {
+            let options = quizOptions(answer: kanji.literal, pool: kanjiPool(store.queue), rng: &rng)
+            if options.count >= 2 {
+                candidates.append(StudyQuizSpec(
+                    subject: .picture(kanji.literal), prompt: L.studyQuizPicture[appLanguage],
+                    options: options, answer: kanji.literal, japaneseOptions: true))
+            }
+        }
         // 음독 (on) — options are the whole on-reading set of session kanji.
         let on = kanji.onReadings.joined(separator: "、")
         if !on.isEmpty {
@@ -195,6 +204,15 @@ public struct WorksheetView: View {
         UInt64(bitPattern: Int64(kanji.id)) &* 0x9E3779B1 &+ salt
     }
 
+    /// Kanji to choose between. A short session tops up with other drawn ones, so
+    /// there are always four options.
+    private func kanjiPool(_ kanji: [Kanji]) -> [String] {
+        let own = kanji.map(\.literal)
+        guard own.count < 4 else { return own }
+        let queued = Set(store.queue.map(\.literal))
+        return own + PictureBook.shared.pictures.keys.filter { !queued.contains($0) }
+    }
+
     /// The answer plus up to 3 distinct distractors from `pool`, shuffled with a
     /// stable seed. Sorted before shuffling so the base order is deterministic.
     private func quizOptions(answer: String, pool: [String], rng: inout SeededRNG) -> [String] {
@@ -238,6 +256,8 @@ public struct WorksheetView: View {
             finishedCard.overlay { ConfettiView() }
         } else if store.queue.isEmpty {
             emptyCard
+        } else if let kanji = store.recallKanji {
+            recallRound(kanji)
         } else if let kanji = store.current {
             VStack(spacing: 12) {
                 deckHeader
@@ -274,6 +294,82 @@ public struct WorksheetView: View {
             .onKeyPress(.leftArrow) { goBack(); return .handled }
             .onKeyPress(.rightArrow) { goNext(); return .handled }
             .onAppear { deckFocused = true }
+        }
+    }
+
+    // MARK: Final recall
+
+    /// Meaning → kanji and kanji → meaning in turn.
+    private func recallQuiz(_ kanji: Kanji) -> StudyQuizSpec? {
+        guard let meaning = localizedGloss((store.content[kanji.id]?.glosses ?? [:]), appLanguage) else { return nil }
+        var rng = SeededRNG(seed: seed(kanji, salt: UInt64(2 + store.recallAsked)))
+        if store.recallAsked.isMultiple(of: 2) {
+            // Kanji with the same meaning would both be right.
+            let pool = store.queue.filter { localizedGloss((store.content[$0.id]?.glosses ?? [:]), appLanguage) != meaning }
+            return StudyQuizSpec(
+                subject: .meaning(meaning), prompt: L.studyQuizPickKanji[appLanguage],
+                options: quizOptions(answer: kanji.literal, pool: kanjiPool(pool), rng: &rng),
+                answer: kanji.literal, japaneseOptions: true)
+        }
+        let pool = store.queue.compactMap { localizedGloss((store.content[$0.id]?.glosses ?? [:]), appLanguage) }
+        return StudyQuizSpec(
+            subject: .kanji(kanji.literal), prompt: L.studyQuizMeaning[appLanguage],
+            options: quizOptions(answer: meaning, pool: pool, rng: &rng), answer: meaning, japaneseOptions: false)
+    }
+
+    private func recallRound(_ kanji: Kanji) -> some View {
+        let done = store.recallTotal - store.recall.count
+        let answered = store.recallCorrect != nil
+        return VStack(spacing: 12) {
+            VStack(spacing: 8) {
+                HStack {
+                    Text(L.recallRound[appLanguage]).font(.kawaii(16, weight: .bold, language: appLanguage))
+                        .foregroundStyle(Palette.ink)
+                    Spacer()
+                    Text("\(done) / \(store.recallTotal)").font(.kawaii(14, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(Palette.inkSoft)
+                }
+                ProgressView(value: Double(done), total: Double(max(1, store.recallTotal))).tint(Palette.accent)
+            }
+            ZStack {
+                cardShell {
+                    VStack(spacing: 14) {
+                        if let spec = recallQuiz(kanji) {
+                            StudyQuizCard(spec: spec, language: appLanguage) { store.send(.recallAnswered(correct: $0)) }
+                        }
+                        if answered { memoryHint(kanji, size: 72) }
+                    }
+                }
+                .id(store.recallAsked)
+                .transition(.scale(scale: 0.94).combined(with: .opacity))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .animation(.spring(response: 0.34, dampingFraction: 0.82), value: store.recallAsked)
+            Button { store.send(.recallNext) } label: {
+                Text(L.next[appLanguage])
+                    .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .background(Palette.ink.opacity(answered ? 1 : 0.25)).clipShape(Capsule())
+            }
+            .buttonStyle(.bouncy)
+            .disabled(!answered)
+        }
+        .padding(16)
+    }
+
+    /// How to remember it: its picture and story, or the pictures it is built from.
+    @ViewBuilder
+    private func memoryHint(_ kanji: Kanji, size: CGFloat) -> some View {
+        let book = PictureBook.shared
+        if let picture = book.pictures[kanji.literal] {
+            HStack(spacing: 14) {
+                PictureView(kanji.literal, size: size)
+                Text(picture.story(appLanguage))
+                    .font(.kawaii(15, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else if !book.parts(of: kanji.literal).isEmpty {
+            PictureParts(book.parts(of: kanji.literal), size: size)
         }
     }
 
@@ -380,9 +476,15 @@ public struct WorksheetView: View {
         let glyphSize: CGFloat = sizeClass == .compact ? 150 : 172
         return studyCard(L.readings[appLanguage], "textformat.size.larger", Palette.pink) {
             VStack(spacing: 16) {
-                PastelTile(kanji.literal, soft: Palette.pinkSoft, accent: Palette.pink,
-                           size: glyphSize, fontSize: glyphSize * 0.62)
-                    .breathe(1.03)
+                let picture = PictureBook.shared.pictures[kanji.literal]
+                let parts = PictureBook.shared.parts(of: kanji.literal)
+                if picture != nil {
+                    MorphingPicture(kanji.literal, size: glyphSize + 40)
+                } else {
+                    PastelTile(kanji.literal, soft: Palette.pinkSoft, accent: Palette.pink,
+                               size: glyphSize, fontSize: glyphSize * 0.62)
+                        .breathe(1.03)
+                }
                 if let meaning = localizedGloss(store.glosses, appLanguage), !meaning.isEmpty {
                     HStack(spacing: 8) {
                         Text(meaning)
@@ -390,6 +492,13 @@ public struct WorksheetView: View {
                             .foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                         SpeakButton(kanji.literal)
                     }
+                }
+                if let picture {
+                    Text(picture.story(appLanguage))
+                        .font(.kawaii(16, language: appLanguage)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                } else if !parts.isEmpty {
+                    PictureParts(parts, size: 60)
                 }
                 VStack(spacing: 8) {
                     if !kanji.onReadings.isEmpty {
@@ -579,7 +688,7 @@ public struct WorksheetView: View {
 
     /// 이전 · 다음 controls. Also bound to the ← / → keys (iPad/Mac keyboard).
     private var navButtons: some View {
-        let finishing = card >= lastCard && store.isLast
+        let finishing = card >= lastCard && store.isLast && store.recallable.count < 2
         let nextLabel = finishing ? L.done[appLanguage] : L.next[appLanguage]
         return HStack(spacing: 12) {
             Button(action: goBack) {

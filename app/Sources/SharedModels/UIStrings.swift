@@ -376,6 +376,18 @@ public enum L {
     public static let worksheetWord = L10nText(ko: "이 한자가 든 단어", ja: "この漢字を使う単語", zh: "含这个汉字的单词", en: "A word using it")
     public static let worksheetExample = L10nText(ko: "예문", ja: "例文", zh: "例句", en: "Example")
     public static let alreadyKnow = L10nText(ko: "이미 알아요", ja: "知ってる", zh: "已经会了", en: "I know this")
+    // Pictures that turn into kanji, and the closing recall round.
+    public static let pictureKanji = L10nText(ko: "그림으로 외우기", ja: "絵で覚える", zh: "看图记汉字", en: "Picture kanji")
+    public static let pictureKanjiSub = L10nText(
+        ko: "그림이 한자로 변해요", ja: "絵が漢字に変わる", zh: "图画变成汉字", en: "Drawings that turn into kanji")
+    public static let showKanji = L10nText(ko: "한자 보기", ja: "漢字を見る", zh: "显示汉字", en: "Show the kanji")
+    public static let hideKanji = L10nText(ko: "그림만 보기", ja: "絵だけ見る", zh: "只看图画", en: "Pictures only")
+    public static let builtFrom = L10nText(ko: "이렇게 합쳐졌어요", ja: "組み合わせ", zh: "由这些组成", en: "Put together from")
+    public static let studyQuizPicture = L10nText(
+        ko: "이 그림은 어떤 한자?", ja: "この絵はどの漢字？", zh: "这幅图是哪个汉字？", en: "Which kanji is this picture?")
+    public static let studyQuizPickKanji = L10nText(
+        ko: "이 뜻의 한자는?", ja: "この意味の漢字は？", zh: "哪个汉字是这个意思？", en: "Which kanji means this?")
+    public static let recallRound = L10nText(ko: "마무리 복습", ja: "仕上げの復習", zh: "最后复习", en: "Final recall")
     // Mini quiz mixed into the study deck.
     public static let worksheetQuiz = L10nText(ko: "확인 퀴즈", ja: "確認クイズ", zh: "小测验", en: "Quick check")
     public static let studyQuizMeaning = L10nText(

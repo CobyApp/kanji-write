@@ -108,7 +108,7 @@ public enum Palette {
 
 extension Color {
     /// 0xRRGGBB initializer for the palette literals above.
-    init(hex: UInt32) {
+    public init(hex: UInt32) {
         let r = Double((hex >> 16) & 0xFF) / 255
         let g = Double((hex >> 8) & 0xFF) / 255
         let b = Double(hex & 0xFF) / 255

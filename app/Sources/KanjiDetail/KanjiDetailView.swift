@@ -21,6 +21,7 @@ public struct KanjiDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header.popIn(delay: 0.02)
+                    pictureSection
                     readings.popIn(delay: 0.09)
                     if !store.strokePaths.isEmpty { strokeOrderSection.popIn(delay: 0.16) }
                     if !store.words.isEmpty { wordsSection.popIn(delay: 0.22) }
@@ -78,6 +79,30 @@ public struct KanjiDetailView: View {
             Spacer(minLength: 0)
         }
         .roundedCard()
+    }
+
+    /// How to remember the shape: its picture and story, or the pictures of the
+    /// kanji it is put together from.
+    @ViewBuilder
+    private var pictureSection: some View {
+        let literal = store.kanji.literal
+        let parts = PictureBook.shared.parts(of: literal)
+        if let picture = PictureBook.shared.pictures[literal] {
+            HStack(spacing: 16) {
+                MorphingPicture(literal, size: 132)
+                Text(picture.story(appLanguage))
+                    .font(.kawaii(17, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .roundedCard()
+        } else if !parts.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionHeader(L.builtFrom[appLanguage], accent: Palette.pink)
+                PictureParts(parts, size: 72)
+            }
+            .roundedCard()
+        }
     }
 
     private var readings: some View {
