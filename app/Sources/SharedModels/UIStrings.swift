@@ -377,6 +377,7 @@ public enum L {
     public static let worksheetExample = L10nText(ko: "예문", ja: "例文", zh: "例句", en: "Example")
     public static let alreadyKnow = L10nText(ko: "이미 알아요", ja: "知ってる", zh: "已经会了", en: "I know this")
     // Pictures that turn into kanji, and the closing recall round.
+    public static let watchPictureQuiz = L10nText(ko: "그림 퀴즈", ja: "絵クイズ", zh: "看图测验", en: "Picture quiz")
     public static let pictureKanji = L10nText(ko: "그림으로 외우기", ja: "絵で覚える", zh: "看图记汉字", en: "Picture kanji")
     public static let pictureKanjiSub = L10nText(
         ko: "그림이 한자로 변해요", ja: "絵が漢字に変わる", zh: "图画变成汉字", en: "Drawings that turn into kanji")

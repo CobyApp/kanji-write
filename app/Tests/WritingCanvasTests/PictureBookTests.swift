@@ -1,3 +1,4 @@
+import SharedModels
 import SwiftUI
 import XCTest
 @testable import WritingCanvas
@@ -28,6 +29,17 @@ final class PictureBookTests: XCTestCase {
         for (kanji, parts) in book.builds {
             XCTAssertNil(book.pictures[kanji], "\(kanji) has its own picture")
             for part in parts { XCTAssertNotNil(book.pictures[String(part)], "\(kanji): \(part)") }
+        }
+    }
+
+    func testPictureQuestionsHaveFourChoicesWithTheAnswer() {
+        var rng = SystemRandomNumberGenerator()
+        let questions = PictureBook.shared.questions(10, .en, using: &rng)
+        XCTAssertEqual(Set(questions.map(\.word)).count, 10)
+        for question in questions {
+            XCTAssertEqual(Set(question.options).count, 4)
+            XCTAssertTrue(question.options.contains(question.answer))
+            XCTAssertFalse(question.meaning.isEmpty)
         }
     }
 }

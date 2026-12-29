@@ -2,28 +2,31 @@ import SharedModels
 import SwiftUI
 import WatchKit
 
-/// Ten words, four readings each, with a tap on the wrist for right and wrong.
+/// Ten questions, four answers each (a word's reading, or the kanji of a picture), with a tap on the wrist for right and wrong.
 struct WatchQuizView: View {
-    let pool: [StudyQuestion]
     let language: AppLanguage
+    let showsPicture: Bool
+    private let deal: (inout SystemRandomNumberGenerator) -> QuizRound
     @State private var round: QuizRound
 
-    init(pool: [StudyQuestion], language: AppLanguage) {
-        self.pool = pool
+    init(language: AppLanguage, showsPicture: Bool = false,
+         deal: @escaping (inout SystemRandomNumberGenerator) -> QuizRound) {
         self.language = language
+        self.showsPicture = showsPicture
+        self.deal = deal
         var rng = SystemRandomNumberGenerator()
-        _round = State(initialValue: QuizRound(from: pool, using: &rng))
+        _round = State(initialValue: deal(&rng))
     }
 
     var body: some View {
         Group {
             if let question = round.current {
-                WatchQuestion(question: question, chosen: round.chosen, choose: choose)
+                WatchQuestion(question: question, showsPicture: showsPicture, chosen: round.chosen, choose: choose)
                     .navigationTitle("\(round.index + 1)/\(round.questions.count)")
             } else {
                 WatchQuizResult(round: round, language: language) {
                     var rng = SystemRandomNumberGenerator()
-                    round = QuizRound(from: pool, using: &rng)
+                    round = deal(&rng)
                 }
             }
         }
@@ -46,17 +49,23 @@ struct WatchQuizView: View {
 
 struct WatchQuestion: View {
     let question: StudyQuestion
+    let showsPicture: Bool
     let chosen: String?
     let choose: (String) -> Void
 
     var body: some View {
         VStack(spacing: 5) {
             VStack(spacing: 0) {
-                Text(question.word)
-                    .font(.system(size: 34, weight: .heavy, design: .rounded)).japanese()
-                    .lineLimit(1).minimumScaleFactor(0.5)
+                if showsPicture {
+                    // The kanji writes itself over the picture once it is answered.
+                    PictureView(question.word, showsKanji: chosen != nil).id(question.word)
+                } else {
+                    Text(question.word)
+                        .font(.system(size: 34, weight: .heavy, design: .rounded)).japanese()
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                }
                 // The meaning only once it is answered: it can give the reading away.
-                if chosen != nil {
+                if chosen != nil, !showsPicture {
                     Text(question.meaning)
                         .font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -76,11 +85,11 @@ struct WatchQuestion: View {
     private func option(_ text: String) -> some View {
         Button { choose(text) } label: {
             Text(text)
-                .font(.system(size: 16, weight: .bold, design: .rounded)).japanese()
+                .font(.system(size: showsPicture ? 22 : 16, weight: .bold, design: .rounded)).japanese()
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(watchInk)
                 .padding(.horizontal, 4)
-                .frame(maxWidth: .infinity, minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: showsPicture ? 34 : 40)
                 .background(color(text), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     // Not by colour alone.
@@ -132,8 +141,10 @@ struct WatchQuizResult: View {
                         VStack(alignment: .leading, spacing: 0) {
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
                                 Text(question.word).font(.system(.headline, design: .rounded))
-                                Text(question.answer).font(.system(.footnote, design: .rounded))
-                                    .foregroundStyle(Pop.mint.color)
+                                if question.answer != question.word {
+                                    Text(question.answer).font(.system(.footnote, design: .rounded))
+                                        .foregroundStyle(Pop.mint.color)
+                                }
                             }
                             .japanese().lineLimit(1).minimumScaleFactor(0.6)
                             Text(question.meaning).font(.system(.caption2, design: .rounded))

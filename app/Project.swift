@@ -34,8 +34,8 @@ let project = Project(
         // extension always ship the same numbers (a mismatch fails App Store
         // validation). Bump MARKETING_VERSION for a user-facing release and
         // CURRENT_PROJECT_VERSION for every upload of that version.
-        "MARKETING_VERSION": "1.7.0",
-        "CURRENT_PROJECT_VERSION": "9",
+        "MARKETING_VERSION": "1.7.1",
+        "CURRENT_PROJECT_VERSION": "10",
     ]),
     targets: [
         .target(
@@ -113,8 +113,8 @@ let project = Project(
             product: .staticFramework,
             bundleId: "com.cobyapp.kanjiwrite.writingcanvas",
             deploymentTargets: iOS,
-            sources: ["Sources/WritingCanvas/**"],
-            resources: ["Sources/WritingCanvas/Resources/**"],
+            sources: ["Sources/WritingCanvas/**", "Sources/PictureArt/**"],
+            resources: ["Sources/WritingCanvas/Resources/**", "Sources/PictureArt/Resources/**"],
             dependencies: [
                 .target(name: "SharedModels"),
                 .target(name: "DictionaryClient"),
@@ -367,8 +367,8 @@ let project = Project(
                     "NSExtensionPointIdentifier": "com.apple.widgetkit-extension",
                 ],
             ]),
-            sources: ["Sources/KanjiWidget/**", "Sources/WidgetShared/**"],
-            resources: ["Sources/KanjiWidget/Resources/**"],
+            sources: ["Sources/KanjiWidget/**", "Sources/WidgetShared/**", "Sources/PictureArt/**"],
+            resources: ["Sources/KanjiWidget/Resources/**", "Sources/PictureArt/Resources/**"],
             dependencies: [
                 .target(name: "SharedModels"),
                 .target(name: "DesignSystem"),
@@ -392,8 +392,8 @@ let project = Project(
                 "WKApplication": true,
                 "WKCompanionAppBundleIdentifier": "com.cobyapp.kanjiwrite",
             ]),
-            sources: ["Sources/KanjiWatch/**"],
-            resources: ["Sources/KanjiWatch/Resources/**"],
+            sources: ["Sources/KanjiWatch/**", "Sources/PictureArt/**"],
+            resources: ["Sources/KanjiWatch/Resources/**", "Sources/PictureArt/Resources/**"],
             dependencies: [
                 .target(name: "SharedModels"),
                 .target(name: "KanjiWatchWidget"),

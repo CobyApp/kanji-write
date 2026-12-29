@@ -69,7 +69,7 @@ private struct CardWidgetView: View {
     private func small(_ card: StudyCard) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(alignment: .top) {
-                PopGlyph(card.glyph, size: 78).widgetAccentable()
+                face(card, size: 82)
                 Spacer(minLength: 0)
                 nextButton
             }
@@ -82,7 +82,7 @@ private struct CardWidgetView: View {
 
     private func medium(_ card: StudyCard) -> some View {
         HStack(spacing: 14) {
-            PopGlyph(card.glyph, size: 112).widgetAccentable()
+            face(card, size: 122)
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     level
@@ -92,7 +92,7 @@ private struct CardWidgetView: View {
                 Spacer(minLength: 0)
                 meaning(card, size: 20)
                 readings(card, size: 14)
-                example(card).padding(.top, 5)
+                Group { if hasMemory(card) { memory(card) } else { example(card) } }.padding(.top, 5)
             }
         }
         .padding(16)
@@ -106,11 +106,12 @@ private struct CardWidgetView: View {
                 nextButton
             }
             HStack(spacing: 16) {
-                PopGlyph(card.glyph, size: 132).widgetAccentable()
+                face(card, size: 144)
                 VStack(alignment: .leading, spacing: 3) {
                     meaning(card, size: 24)
                     readings(card, size: 15)
-                    example(card).padding(.top, 6)
+                    memory(card).padding(.top, 4)
+                    example(card).padding(.top, 4)
                 }
                 Spacer(minLength: 0)
             }
@@ -128,7 +129,7 @@ private struct CardWidgetView: View {
 
     private func tile(_ card: StudyCard, _ pop: Pop) -> some View {
         VStack(spacing: 4) {
-            PopGlyph(card.glyph, size: 44)
+            if hasPicture(card) { PictureView(card.glyph, size: 46, showsKanji: true) } else { PopGlyph(card.glyph, size: 44) }
             Text(card.meaning)
                 .font(.kawaii(12, weight: .bold, language: language)).foregroundStyle(ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -142,6 +143,49 @@ private struct CardWidgetView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(card.glyph), \(card.meaning)")
+    }
+
+    // MARK: Pictures
+
+    /// The system flattens colours in the tinted and clear styles, where a drawing
+    /// would be a white blob: those keep the plain kanji.
+    private var drawsPictures: Bool { renderingMode == .fullColor }
+    private func hasPicture(_ card: StudyCard) -> Bool {
+        drawsPictures && PictureBook.shared.pictures[card.glyph] != nil
+    }
+    private func hasMemory(_ card: StudyCard) -> Bool {
+        hasPicture(card) || (drawsPictures && !PictureBook.shared.parts(of: card.glyph).isEmpty)
+    }
+
+    /// The picture with the kanji written over it, or the kanji alone.
+    @ViewBuilder private func face(_ card: StudyCard, size: CGFloat) -> some View {
+        if hasPicture(card) {
+            PictureView(card.glyph, size: size, showsKanji: true)
+                .overlay {
+                    RoundedRectangle(cornerRadius: size * 0.2, style: .continuous).strokeBorder(.white, lineWidth: 3)
+                }
+        } else {
+            PopGlyph(card.glyph, size: size * 0.92).widgetAccentable()
+        }
+    }
+
+    /// The picture's one-line story, or the pictures the kanji is built from.
+    @ViewBuilder private func memory(_ card: StudyCard) -> some View {
+        if hasPicture(card), let picture = PictureBook.shared.pictures[card.glyph] {
+            Text(picture.story(language))
+                .font(.kawaii(14, weight: .bold, language: language)).foregroundStyle(ink)
+                .lineLimit(2).minimumScaleFactor(0.75)
+        } else if hasMemory(card) {
+            let parts = PictureBook.shared.parts(of: card.glyph)
+            HStack(spacing: 5) {
+                ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                    if index > 0 { Image(systemName: "plus").font(.system(size: 11, weight: .heavy)).foregroundStyle(ink) }
+                    PictureView(part, size: 38, showsKanji: true)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(parts.joined(separator: " + "))
+        }
     }
 
     private var level: some View {

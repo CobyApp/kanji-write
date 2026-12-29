@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "pictures"
 RESOURCES = ROOT.parent / "app" / "Sources"
 DB = RESOURCES / "DictionaryClient" / "Resources" / "kanji.sqlite"
-OUT = RESOURCES / "WritingCanvas" / "Resources" / "pictures.json"
+OUT = RESOURCES / "PictureArt" / "Resources" / "pictures.json"
 
 COLOURS = {
     "sky": "8AC2FF", "pink": "FF93BA", "yellow": "FFD94F", "mint": "78DEB5",
