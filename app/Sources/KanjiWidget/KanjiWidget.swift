@@ -1,109 +1,8 @@
+import AppIntents
 import DesignSystem
 import SharedModels
 import SwiftUI
 import WidgetKit
-
-/// A home-screen widget showing today's study snapshot — the next kanji, level
-/// progress, today's goal, and the streak — read from the shared App Group.
-struct SnapshotEntry: TimelineEntry {
-    let date: Date
-    let snapshot: StudySnapshot
-}
-
-struct KanjiProvider: TimelineProvider {
-    func placeholder(in context: Context) -> SnapshotEntry {
-        SnapshotEntry(date: Date(), snapshot: .placeholder)
-    }
-    func getSnapshot(in context: Context, completion: @escaping (SnapshotEntry) -> Void) {
-        completion(SnapshotEntry(date: Date(), snapshot: StudySnapshotStore.load() ?? .placeholder))
-    }
-    func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
-        let entry = SnapshotEntry(date: Date(), snapshot: StudySnapshotStore.load() ?? .placeholder)
-        // Refresh hourly; the app also reloads timelines whenever it writes.
-        completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(3600))))
-    }
-}
-
-private struct KanjiWidgetView: View {
-    @Environment(\.widgetFamily) private var family
-    let entry: SnapshotEntry
-
-    private var lang: AppLanguage { AppLanguage(rawValue: entry.snapshot.language) ?? .en }
-
-    var body: some View {
-        switch family {
-        case .systemSmall: small
-        default: medium
-        }
-    }
-
-    private var s: StudySnapshot { entry.snapshot }
-
-    private var small: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(s.level).font(.kawaii(14, weight: .bold)).foregroundStyle(Palette.pink)
-                Spacer()
-                Text("\(Int(s.progress * 100))%").font(.kawaii(14, weight: .bold))
-                    .foregroundStyle(Palette.inkSoft)
-            }
-            Spacer(minLength: 0)
-            Text(s.nextGlyph.isEmpty ? "🌸" : s.nextGlyph)
-                .font(.kawaiiJP(52, weight: .bold)).japaneseGlyphs().foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity)
-            if !s.nextMeaning.isEmpty {
-                Text(s.nextMeaning).font(.kawaii(13, language: lang))
-                    .foregroundStyle(Palette.inkSoft).lineLimit(1).frame(maxWidth: .infinity)
-            }
-            Spacer(minLength: 0)
-            goalBar
-        }
-    }
-
-    private var medium: some View {
-        HStack(spacing: 16) {
-            VStack(spacing: 4) {
-                Text(s.nextGlyph.isEmpty ? "🌸" : s.nextGlyph)
-                    .font(.kawaiiJP(64, weight: .bold)).japaneseGlyphs().foregroundStyle(Palette.ink)
-                if !s.nextMeaning.isEmpty {
-                    Text(s.nextMeaning).font(.kawaii(13, language: lang))
-                        .foregroundStyle(Palette.inkSoft).lineLimit(1)
-                }
-            }
-            .frame(width: 110)
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(s.level).font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.pink)
-                    Text("\(s.learned)/\(s.total)").font(.kawaii(14)).foregroundStyle(Palette.inkSoft)
-                    Spacer()
-                }
-                stat(L.todayGoal[lang], "\(s.doneToday)/\(s.dailyGoal)", Palette.mint)
-                stat(L.streak[lang], "\(s.streak)", Palette.butter)
-                goalBar
-            }
-        }
-    }
-
-    private func stat(_ label: String, _ value: String, _ accent: Color) -> some View {
-        HStack {
-            Text(label).font(.kawaii(13)).foregroundStyle(Palette.inkSoft)
-            Spacer()
-            Text(value).font(.kawaii(16, weight: .bold)).monospacedDigit().foregroundStyle(accent)
-        }
-    }
-
-    private var goalBar: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Palette.mintSoft)
-                Capsule().fill(LinearGradient(colors: [Palette.mint, Palette.sky],
-                                              startPoint: .leading, endPoint: .trailing))
-                    .frame(width: geo.size.width * s.goalFraction)
-            }
-        }
-        .frame(height: 7)
-    }
-}
 
 @main
 struct KanjiWidgetBundle: WidgetBundle {
@@ -112,19 +11,182 @@ struct KanjiWidgetBundle: WidgetBundle {
     }
 }
 
+/// The kanji coming up in the plan, a new one every hour, as the colour cards of
+/// Home. Tapping one opens it in the app; the arrow turns to the next.
 struct KanjiWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "KanjiWidget", provider: KanjiProvider()) { entry in
-            KanjiWidgetView(entry: entry)
-                .containerBackground(Palette.background, for: .widget)
-                // Tapping the widget starts today's study, not just the app.
-                .widgetURL(URL(string: "mykanji://study"))
+        StaticConfiguration(kind: "KanjiWidget", provider: CardProvider()) { entry in
+            CardWidgetView(entry: entry)
         }
         // The widget gallery is drawn by the system before the app runs, so these
         // two cannot come from `L` like the rest of the chrome — they resolve
         // through the target's String Catalog against the device language.
         .configurationDisplayName("漢字")
-        .description("今日学ぶ漢字と進捗")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("1時間ごとに新しい漢字")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryCircular, .accessoryRectangular, .accessoryInline])
+        .contentMarginsDisabled()
+    }
+}
+
+struct NextCardIntent: AppIntent {
+    static let title: LocalizedStringResource = "次の漢字"
+    static let isDiscoverable = false
+
+    func perform() async throws -> some IntentResult {
+        StudySnapshotStore.offset += 1
+        return .result()
+    }
+}
+
+private struct CardWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.showsWidgetContainerBackground) private var showsBackground
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    let entry: CardEntry
+
+    private var language: AppLanguage { entry.snapshot.appLanguage }
+    private var pop: Pop { Pop.cycle(entry.index) }
+    /// Dark ink on the card's colour; light where the system takes the colour away
+    /// (StandBy at night, the tinted and clear Home Screens).
+    private var ink: Color { showsBackground && renderingMode == .fullColor ? Palette.ink : .white }
+
+    var body: some View {
+        if let card = entry.card {
+            Group {
+                switch family {
+                case .systemSmall: small(card)
+                case .systemMedium: medium(card)
+                case .systemLarge: large(card)
+                default: AccessoryCardView(card: card)
+                }
+            }
+            .widgetURL(card.url)
+            .containerBackground(for: .widget) { pop.color }
+        }
+    }
+
+    private func small(_ card: StudyCard) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .top) {
+                PopGlyph(card.glyph, size: 78).widgetAccentable()
+                Spacer(minLength: 0)
+                nextButton
+            }
+            Spacer(minLength: 0)
+            meaning(card, size: 17)
+            readings(card, size: 13)
+        }
+        .padding(14)
+    }
+
+    private func medium(_ card: StudyCard) -> some View {
+        HStack(spacing: 14) {
+            PopGlyph(card.glyph, size: 112).widgetAccentable()
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    level
+                    Spacer(minLength: 0)
+                    nextButton
+                }
+                Spacer(minLength: 0)
+                meaning(card, size: 20)
+                readings(card, size: 14)
+                example(card).padding(.top, 5)
+            }
+        }
+        .padding(16)
+    }
+
+    private func large(_ card: StudyCard) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                level
+                Spacer(minLength: 0)
+                nextButton
+            }
+            HStack(spacing: 16) {
+                PopGlyph(card.glyph, size: 132).widgetAccentable()
+                VStack(alignment: .leading, spacing: 3) {
+                    meaning(card, size: 24)
+                    readings(card, size: 15)
+                    example(card).padding(.top, 6)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxHeight: .infinity)
+            HStack(spacing: 8) {
+                ForEach(entry.following(4), id: \.index) { item in
+                    if let url = item.card.url {
+                        Link(destination: url) { tile(item.card, Pop.cycle(item.index)) }
+                    }
+                }
+            }
+        }
+        .padding(18)
+    }
+
+    private func tile(_ card: StudyCard, _ pop: Pop) -> some View {
+        VStack(spacing: 4) {
+            PopGlyph(card.glyph, size: 44)
+            Text(card.meaning)
+                .font(.kawaii(12, weight: .bold, language: language)).foregroundStyle(ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 5)
+        .frame(maxWidth: .infinity, minHeight: 84)
+        .background(renderingMode == .fullColor ? pop.color : .white.opacity(0.15),
+                    in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.9), lineWidth: 2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(card.glyph), \(card.meaning)")
+    }
+
+    private var level: some View {
+        Text(entry.snapshot.title)
+            .font(.kawaii(14, weight: .bold, language: .ja)).japaneseGlyphs()
+            .foregroundStyle(ink.opacity(0.75)).lineLimit(1)
+    }
+
+    private func meaning(_ card: StudyCard, size: CGFloat) -> some View {
+        Text(card.meaning)
+            .font(.kawaii(size, weight: .bold, language: language)).foregroundStyle(ink)
+            .lineLimit(family == .systemSmall ? 1 : 2).minimumScaleFactor(0.6)
+            .accessibilityLabel("\(card.glyph), \(card.meaning)")
+    }
+
+    private func readings(_ card: StudyCard, size: CGFloat) -> some View {
+        Text(card.readings)
+            .font(.kawaii(size, weight: .bold, language: .ja)).japaneseGlyphs()
+            .foregroundStyle(ink.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.6)
+    }
+
+    /// 火山 かざん volcano
+    @ViewBuilder private func example(_ card: StudyCard) -> some View {
+        if let word = card.word, let reading = card.wordReading {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(word).font(.kawaii(17, weight: .bold, language: .ja)).foregroundStyle(ink)
+                    Text(reading).font(.kawaii(13, language: .ja)).foregroundStyle(ink.opacity(0.75))
+                }
+                .japaneseGlyphs().lineLimit(1).minimumScaleFactor(0.7)
+                Text(card.wordMeaning ?? "")
+                    .font(.kawaii(13, language: language)).foregroundStyle(ink.opacity(0.75)).lineLimit(1)
+            }
+        }
+    }
+
+    private var nextButton: some View {
+        Button(intent: NextCardIntent()) {
+            Image(systemName: "arrow.right")
+                .font(.system(size: 13, weight: .heavy)).foregroundStyle(ink)
+                .frame(width: 32, height: 32)
+                .background(.white.opacity(renderingMode == .fullColor && showsBackground ? 0.55 : 0.2), in: Circle())
+                .contentShape(Circle().inset(by: -8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L.nextCard[language])
     }
 }

@@ -12,7 +12,7 @@ public struct SpeedQuestion: Equatable, Sendable {
 /// Questions over `pool` in random order. Wrong readings come from words that end
 /// in the same kana and are about as long, so neither gives the answer away; up to
 /// two share a kanji with the word (火花 → はなび), so it has to be read. Never from another reading of the same word (明日: あした / あす).
-func speedQuestions(from pool: [WordEntry], using rng: inout some RandomNumberGenerator) -> [SpeedQuestion] {
+public func speedQuestions(from pool: [WordEntry], using rng: inout some RandomNumberGenerator) -> [SpeedQuestion] {
     let words = pool.filter { word in
         !word.reading.isEmpty && word.surface.count <= 6 && word.surface != word.reading
             && !isExpressionSurface(word.surface)
@@ -42,6 +42,13 @@ func speedQuestions(from pool: [WordEntry], using rng: inout some RandomNumberGe
         guard wrong.count == 3 else { return nil }
         return SpeedQuestion(word: word, options: (wrong + [word.reading]).shuffled(using: &rng))
     }
+}
+
+/// The words a level's reading questions are drawn from.
+public func speedWords(level: String, _ dictionaryClient: DictionaryClient) async -> [WordEntry] {
+    if ExamLevel(rawValue: level)?.exam == .jlpt,
+       let words = try? await dictionaryClient.jlptVocabulary(level, 3000), !words.isEmpty { return words }
+    return (try? await dictionaryClient.quizWords(level, 400)) ?? []
 }
 
 /// The kana a word ends in: 食べる → べる, 学校 → "".
@@ -111,12 +118,7 @@ public struct SpeedQuizFeature {
                 guard state.phase == .loading else { return .none }
                 let level = state.level
                 return .run { send in
-                    var pool: [WordEntry] = []
-                    if ExamLevel(rawValue: level)?.exam == .jlpt {
-                        pool = (try? await dictionaryClient.jlptVocabulary(level, 3000)) ?? []
-                    }
-                    if pool.isEmpty { pool = (try? await dictionaryClient.quizWords(level, 400)) ?? [] }
-                    let words = pool
+                    let words = await speedWords(level: level, dictionaryClient)
                     await send(.loaded(withRandomNumberGenerator { speedQuestions(from: words, using: &$0) }))
                 }
 

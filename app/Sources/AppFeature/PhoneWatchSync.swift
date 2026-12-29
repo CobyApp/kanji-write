@@ -1,3 +1,4 @@
+import Foundation
 import SharedModels
 
 // WatchConnectivity is unavailable on Mac Catalyst, so the whole phone→watch
@@ -11,6 +12,10 @@ import WatchConnectivity
 final class PhoneWatchSync: NSObject, WCSessionDelegate {
     static let shared = PhoneWatchSync()
 
+    /// The latest snapshot, kept because the session is still activating when the
+    /// first one arrives, and the Watch app may be installed later. Main thread only.
+    private var latest: StudySnapshot?
+
     override init() {
         super.init()
         guard WCSession.isSupported() else { return }
@@ -19,16 +24,32 @@ final class PhoneWatchSync: NSObject, WCSessionDelegate {
     }
 
     func send(_ snapshot: StudySnapshot) {
+        latest = snapshot
+        push()
+    }
+
+    private func push() {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
-        guard session.activationState == .activated,
-              let data = try? JSONEncoder().encode(snapshot) else { return }
+        guard session.activationState == .activated, session.isWatchAppInstalled,
+              let latest, let data = try? JSONEncoder().encode(latest) else { return }
         try? session.updateApplicationContext(["snapshot": data])
     }
 
     func session(_ session: WCSession,
                  activationDidCompleteWith activationState: WCSessionActivationState,
-                 error: Error?) {}
+                 error: Error?) {
+        DispatchQueue.main.async { self.push() }
+    }
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        DispatchQueue.main.async { self.push() }
+    }
+    /// The Watch asks when it opens, which wakes this app in the background if needed.
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any],
+                 replyHandler: @escaping ([String: Any]) -> Void) {
+        let stored = StudySnapshotStore.load().flatMap { try? JSONEncoder().encode($0) }
+        replyHandler(stored.map { ["snapshot": $0] } ?? [:])
+    }
     func sessionDidBecomeInactive(_ session: WCSession) {}
     func sessionDidDeactivate(_ session: WCSession) { session.activate() }
 }
@@ -39,3 +60,7 @@ enum PhoneWatchSync {
     static func send(_ snapshot: StudySnapshot) {}
 }
 #endif
+
+/// Starts listening to the Watch. Called at launch, before any view: the Watch can
+/// wake the app without its window ever appearing.
+public func startWatchSync() { _ = PhoneWatchSync.shared }

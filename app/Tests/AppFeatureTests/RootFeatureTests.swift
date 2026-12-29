@@ -60,6 +60,93 @@ final class RootFeatureTests: XCTestCase {
         XCTAssertEqual(quiz.level, "N5")
     }
 
+    func testKanjiLinkWaitsForTheDictionary() async throws {
+        let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
+        store.exhaustivity = .off
+        let url = try XCTUnwrap(StudyCard(glyph: "学", meaning: "", readings: "").url)
+
+        await store.send(.openLink(url))
+        XCTAssertTrue(store.state.path.isEmpty)
+        await store.send(.review(.loaded([], [.yama, .gaku], 0, [:])))
+        guard case let .kanji(detail) = store.state.path.first else { return XCTFail("expected 学 opened") }
+        XCTAssertEqual(detail.kanji.literal, "学")
+        XCTAssertEqual(store.state.path.count, 1)
+    }
+
+    func testKanjiLinkKeepsARunningSession() async throws {
+        var initial = RootFeature.State()
+        initial.review.kanji = IdentifiedArray(uniqueElements: [.yama])
+        initial.session = .speed(SpeedQuizFeature.State(level: "N5"))
+        let store = TestStore(initialState: initial) { RootFeature() }
+        store.exhaustivity = .off
+
+        await store.send(.openLink(try XCTUnwrap(URL(string: "mykanji://kanji/%E5%B1%B1"))))
+        XCTAssertNotNil(store.state.session)
+        XCTAssertEqual(store.state.sessionPath.count, 1)
+        XCTAssertTrue(store.state.path.isEmpty)
+    }
+
+    func testPublishedSnapshotKeepsItsQuestionsUntilTheCardsChange() async {
+        let published = LockIsolated<[StudySnapshot]>([])
+        var initial = RootFeature.State()
+        initial.review.kanji = IdentifiedArray(uniqueElements: [.yama, .gaku])
+        initial.review.glosses = [1: ["en": "mountain; hill"], 2: ["en": "study"]]
+        let words = ["一", "二", "三", "四", "五"].enumerated().map { index, kanji in
+            WordEntry(id: index, surface: kanji + "人", reading: ["いちにん", "ふたにん", "さんにん", "よにん", "ごにん"][index],
+                      meaningEn: "\(index)")
+        }
+        let store = TestStore(initialState: initial) { RootFeature() } withDependencies: {
+            $0.date.now = Date(timeIntervalSince1970: 86_400 * 3)
+            $0.dictionaryClient.words = { id, _ in id == 1 ? [.yamamichi] : [] }
+            $0.dictionaryClient.jlptVocabulary = { _, _ in words }
+            $0.snapshotPublisher.current = { published.value.last }
+            $0.snapshotPublisher.publish = { snapshot in published.withValue { $0.append(snapshot) } }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.publishSnapshot(level: ExamLevel(rawValue: "N5")!, language: .en, kanji: [.yama])).finish()
+        await store.send(.publishSnapshot(level: ExamLevel(rawValue: "N5")!, language: .en, kanji: [.yama])).finish()
+        await store.send(.publishSnapshot(level: ExamLevel(rawValue: "N5")!, language: .en, kanji: [.gaku])).finish()
+
+        XCTAssertEqual(published.value.count, 3)
+        let first = published.value[0]
+        XCTAssertEqual(first.title, "JLPT N5")
+        XCTAssertEqual(first.day, 3)
+        XCTAssertEqual(first.cards, [StudyCard(
+            glyph: "山", meaning: "mountain", readings: "サン・やま",
+            word: "山道", wordReading: "やまみち", wordMeaning: "mountain path")])
+        XCTAssertEqual(first.questions.count, 5)
+        XCTAssertTrue(first.questions.allSatisfy { $0.options.contains($0.answer) && $0.options.count == 4 })
+        XCTAssertEqual(published.value[1], first)
+        XCTAssertEqual(published.value[2].cards.map(\.glyph), ["学"])
+        XCTAssertNil(published.value[2].cards[0].word)
+    }
+
+    func testCardTurnsEveryHourAndWithTheButton() {
+        let snapshot = StudySnapshot.sample(.en)
+        let start = Date(timeIntervalSince1970: 0)
+        XCTAssertEqual(snapshot.cardIndex(at: start), 0)
+        XCTAssertEqual(snapshot.cardIndex(at: start.addingTimeInterval(3599)), 0)
+        XCTAssertEqual(snapshot.cardIndex(at: start.addingTimeInterval(3600)), 1)
+        XCTAssertEqual(snapshot.cardIndex(at: start, offset: snapshot.cards.count + 1), 1)
+    }
+
+    func testQuizRoundScoresAndCollectsMisses() {
+        let pool = (0..<12).map { StudyQuestion(word: "\($0)", meaning: "", answer: "a", options: ["a", "b"]) }
+        var rng = SystemRandomNumberGenerator()
+        var round = QuizRound(from: pool, using: &rng)
+        XCTAssertEqual(round.questions.count, 10)
+        XCTAssertEqual(round.choose("b"), false)
+        XCTAssertNil(round.choose("a"))
+        XCTAssertEqual(round.score, 0)
+        round.advance()
+        round.advance()   // nothing chosen: stays
+        XCTAssertEqual(round.index, 1)
+        while !round.isFinished { _ = round.choose("a"); round.advance() }
+        XCTAssertEqual(round.score, 9)
+        XCTAssertEqual(round.missed.count, 1)
+    }
+
     func testOpenDictionaryPushesBrowse() async {
         var initial = RootFeature.State()
         initial.review.kanji = IdentifiedArray(uniqueElements: [.yama])

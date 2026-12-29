@@ -3,7 +3,6 @@ import DesignSystem
 import Review
 import SharedModels
 import SwiftUI
-import WidgetKit
 
 /// Home: one page, no tabs. Today's kanji as a deck of colour cards with the study
 /// button under it, then practice and the dictionaries as colour tiles whose
@@ -31,14 +30,6 @@ struct HomeView: View {
     private var targetExamLevel: ExamLevel { ExamLevel(rawValue: targetLevel) ?? examType.defaultLevel }
 
     private var levelOrder: [Kanji] { studyOrder(store.review.kanji.elements, exam: examType, level: ExamLevel(rawValue: targetLevel)) }
-    private var learnedInLevel: Int {
-        let tracked = Set(store.review.records.ids)
-        // Kanji before the plan's start position count as already known (the
-        // learner chose to skip them), so they fill the progress ring too.
-        let skipped = min(max(0, studyStartIndex), levelOrder.count)
-        let learnedAfter = levelOrder.dropFirst(skipped).filter { tracked.contains($0.id) }.count
-        return skipped + learnedAfter
-    }
     private var levelTotal: Int { max(levelOrder.count, 1) }
     private var session: StudySession {
         todaysSession(records: store.review.records.elements, order: levelOrder,
@@ -72,24 +63,9 @@ struct HomeView: View {
         return store.review.kanji.elements.filter { ids.contains($0.id) }
     }
 
-    // Streak + today's goal.
-    private var streak: Int {
-        currentStreak(activeDays: studyDays(records: store.review.records.elements),
-                      today: store.review.today)
-    }
     private var doneToday: Int { learnedToday(records: store.review.records.elements, today: store.review.today) }
     private var remaining: Int {
         remainingNew(order: levelOrder, records: store.review.records.elements, startIndex: studyStartIndex)
-    }
-
-    /// Today's goal grows in `newPerDay` steps as you study past it: the target is
-    /// the smallest multiple of `newPerDay` that covers what you've done, so the
-    /// bar reads 0/20 → 20/20 → 40/40 … and there's always a next target to fill
-    /// (never a capped "5/5" or a nonsensical "10/5").
-    private var goalTarget: Int {
-        guard newPerDay > 0 else { return max(doneToday, 1) }
-        let steps = max(1, (doneToday + newPerDay - 1) / newPerDay)
-        return steps * newPerDay
     }
 
     /// 학습하기 tapped. If today's goal is already met, gate entry behind a
@@ -101,23 +77,25 @@ struct HomeView: View {
         store.send(.startStudy(pullAhead: doneToday >= newPerDay))
     }
 
-    /// The next never-seen kanji in the level (what the widget/watch previews).
-    private var nextKanji: Kanji? {
+    /// What the widget and the Watch go through: the next kanji not studied yet, or
+    /// the level again once it is finished.
+    private var upcomingKanji: [Kanji] {
         let tracked = Set(store.review.records.ids)
-        return levelOrder.first { !tracked.contains($0.id) }
+        let order = levelOrder
+        let ahead = order.dropFirst(studyStartIndex).filter { !tracked.contains($0.id) }.prefix(20)
+        // The last few of a level alone would repeat all day.
+        let ids = Set(ahead.map(\.id))
+        return Array(ahead) + order.filter { !ids.contains($0.id) }.prefix(max(0, 6 - ahead.count))
     }
 
-    /// Publish a compact snapshot to the shared App Group and refresh widgets.
-    private func writeSnapshot() {
-        let next = nextKanji
-        let meaning = next.flatMap { kanjiGloss(store.review.glosses[$0.id] ?? [:], appLanguage) } ?? ""
-        let snapshot = StudySnapshot(
-            level: targetLevel, dailyGoal: goalTarget, doneToday: doneToday, streak: streak,
-            remaining: remaining, learned: learnedInLevel, total: levelTotal,
-            nextGlyph: next?.literal ?? "", nextMeaning: meaning, language: appLanguage.rawValue)
-        StudySnapshotStore.save(snapshot)          // → home-screen widget (App Group)
-        WidgetCenter.shared.reloadAllTimelines()
-        PhoneWatchSync.shared.send(snapshot)       // → Apple Watch (no-op on Catalyst)
+    private struct SnapshotKey: Equatable {
+        let level: ExamLevel
+        let language: AppLanguage
+        let day: Int
+        let kanji: [Kanji]
+    }
+    private var snapshotKey: SnapshotKey {
+        SnapshotKey(level: targetExamLevel, language: appLanguage, day: store.review.today, kanji: upcomingKanji)
     }
 
     var body: some View {
@@ -146,7 +124,6 @@ struct HomeView: View {
             store.send(.bookmarksAppeared)
             store.send(.wordReview(.onAppear))
             store.send(.refreshWrongDue(level: targetExamLevel))
-            writeSnapshot()
         }
         .onChange(of: examType) { _, newExam in
             if !newExam.levels.contains(where: { $0.rawValue == targetLevel }) {
@@ -154,14 +131,13 @@ struct HomeView: View {
                 studyStartIndex = 0
             }
         }
-        .onChange(of: newPerDay) { _, _ in writeSnapshot() }
         .onChange(of: targetLevel) { _, level in
             studyStartIndex = 0
-            writeSnapshot()
             store.send(.refreshWrongDue(level: ExamLevel(rawValue: level) ?? examType.defaultLevel))
         }
-        .onChange(of: levelTotal) { _, _ in writeSnapshot() }
-        .onChange(of: store.review.records.count) { _, _ in writeSnapshot() }
+        .onChange(of: snapshotKey, initial: true) { _, key in
+            store.send(.publishSnapshot(level: key.level, language: key.language, kanji: key.kanji))
+        }
     }
 
     private func closePlan() { withAnimation(.easeOut(duration: 0.18)) { showPlan = false } }
@@ -259,15 +235,27 @@ struct HomeView: View {
     private var deck: AnyView {
         let count = session.newIDs.count
         let kanji = deckKanji
+        // Until the dictionary has loaded there is nothing to count: show empty
+        // cards rather than a "0" and the wording of a finished day.
+        let loading = store.review.kanji.isEmpty
         return AnyView(VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                sectionTitle(count > 0 ? L.todaysKanji[appLanguage] : L.nextKanji[appLanguage])
-                Text("\(count > 0 ? count : kanji.count)")
-                    .font(.kawaii(22, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
+                sectionTitle(count > 0 || loading ? L.todaysKanji[appLanguage] : L.nextKanji[appLanguage])
+                if !loading {
+                    Text("\(count > 0 ? count : kanji.count)")
+                        .font(.kawaii(22, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
+                }
             }
             .padding(.horizontal, margin)
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 12) {
+                    if loading {
+                        ForEach(0..<2, id: \.self) { index in
+                            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                                .fill(Pop.cycle(index).color).frame(width: 250, height: 300)
+                                .accessibilityHidden(true)
+                        }
+                    }
                     ForEach(Array(kanji.enumerated()), id: \.element.id) { index, item in
                         deckCard(item, pop: Pop.cycle(index), fillsWidth: kanji.count == 1)
                     }
@@ -280,7 +268,7 @@ struct HomeView: View {
             .frame(height: 300)
             Button { startStudyTapped() } label: {
                 HStack(spacing: 10) {
-                    Text(count > 0 ? L.startStudy[appLanguage] : L.studyMore[appLanguage])
+                    Text(count > 0 || loading ? L.startStudy[appLanguage] : L.studyMore[appLanguage])
                         .font(.kawaii(19, weight: .bold, language: appLanguage))
                     Image(systemName: "arrow.right").font(.system(size: 16, weight: .heavy))
                 }

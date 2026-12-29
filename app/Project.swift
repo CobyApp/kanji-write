@@ -298,6 +298,11 @@ let project = Project(
             infoPlist: .extendingDefault(with: [
                 // Home-screen name: マイカンジ (mykanji).
                 "CFBundleDisplayName": "マイカンジ",
+                // The interface is translated in code (`L10nText`), so there are no
+                // .lproj folders to tell the App Store or the system which languages
+                // it speaks. Without this it was listed as Japanese only.
+                "CFBundleDevelopmentRegion": "en",
+                "CFBundleLocalizations": ["en", "ko", "ja", "zh-Hans"],
                 // Ship the version from the build settings. Tuist's default
                 // Info.plist otherwise hardcodes CFBundleShortVersionString 1.0
                 // / CFBundleVersion 1, so the upload ships 1.0 no matter what
@@ -362,7 +367,7 @@ let project = Project(
                     "NSExtensionPointIdentifier": "com.apple.widgetkit-extension",
                 ],
             ]),
-            sources: ["Sources/KanjiWidget/**"],
+            sources: ["Sources/KanjiWidget/**", "Sources/WidgetShared/**"],
             resources: ["Sources/KanjiWidget/Resources/**"],
             dependencies: [
                 .target(name: "SharedModels"),
@@ -391,8 +396,9 @@ let project = Project(
             resources: ["Sources/KanjiWatch/Resources/**"],
             dependencies: [
                 .target(name: "SharedModels"),
+                .target(name: "KanjiWatchWidget"),
             ],
-            // No signing settings here on purpose: the watch app inherits the
+            // No team settings here on purpose: the watch app inherits the
             // project-wide DEVELOPMENT_TEAM so it matches the parent app's
             // certificate, which a device install requires.
             settings: .settings(base: [
@@ -400,6 +406,31 @@ let project = Project(
                 // rejects the whole upload for a missing CFBundleIconName here,
                 // even though the phone app's icon is right there in the bundle.
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+                // The App Group the complication reads the snapshot from.
+                "CODE_SIGN_ENTITLEMENTS": "Sources/KanjiWatch/KanjiWatch.entitlements",
+            ])
+        ),
+        .target(
+            name: "KanjiWatchWidget",
+            destinations: [.appleWatch],
+            product: .appExtension,
+            bundleId: "com.cobyapp.kanjiwrite.watchkitapp.widget",
+            deploymentTargets: .watchOS("11.0"),
+            infoPlist: .extendingDefault(with: [
+                "CFBundleDisplayName": "マイカンジ",
+                "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+                "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+                "NSExtension": [
+                    "NSExtensionPointIdentifier": "com.apple.widgetkit-extension",
+                ],
+            ]),
+            sources: ["Sources/KanjiWatchWidget/**", "Sources/WidgetShared/**"],
+            resources: ["Sources/KanjiWatchWidget/Resources/**"],
+            dependencies: [
+                .target(name: "SharedModels"),
+            ],
+            settings: .settings(base: [
+                "CODE_SIGN_ENTITLEMENTS": "Sources/KanjiWatchWidget/KanjiWatchWidget.entitlements",
             ])
         ),
         .target(

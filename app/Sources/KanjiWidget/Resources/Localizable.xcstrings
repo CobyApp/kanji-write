@@ -25,25 +25,48 @@
         }
       }
     },
-    "今日学ぶ漢字と進捗": {
+    "1時間ごとに新しい漢字": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today's kanji and your progress"
+            "value": "A new kanji every hour"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오늘 배울 한자와 진도"
+            "value": "한 시간마다 새로운 한자"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天要学的汉字与进度"
+            "value": "每小时一个新汉字"
+          }
+        }
+      }
+    },
+    "次の漢字": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next kanji"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 한자"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个汉字"
           }
         }
       }

@@ -1,25 +1,8 @@
 import SharedModels
 import SwiftUI
 
-/// The flat, saturated colours of Home and the speed quiz. Dark ink reads on every
-/// one of them (≥ 7:1), so they carry text; the oversized kanji on top is white.
-public enum Pop: CaseIterable, Sendable {
-    case pink, blue, yellow, mint, violet, coral
-
-    public var color: Color {
-        switch self {
-        case .pink: Color(hex: 0xFF93BA)
-        case .blue: Color(hex: 0x8AC2FF)
-        case .yellow: Color(hex: 0xFFD94F)
-        case .mint: Color(hex: 0x78DEB5)
-        case .violet: Color(hex: 0xBDA8FF)
-        case .coral: Color(hex: 0xFFA57F)
-        }
-    }
-
-    public static func cycle(_ index: Int) -> Pop {
-        allCases[((index % allCases.count) + allCases.count) % allCases.count]
-    }
+extension Pop {
+    public var color: Color { Color(hex: hex) }
 }
 
 /// A big kanji used as the picture on a tile. The heavy rounded face matches the

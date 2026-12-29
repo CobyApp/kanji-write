@@ -124,6 +124,16 @@ extension L {
         ja: "単語の読み方を選びます。\n続けて正解すると得点アップ、間違えると3秒減ります。",
         zh: "选出单词的读音。\n连续答对得分更高，答错减3秒。",
         en: "Pick the reading of each word.\nStreaks score more; a miss costs 3 seconds.")
+    // Widget and Apple Watch.
+    public static let nextCard = L10nText(ko: "다음 카드", ja: "次のカード", zh: "下一张", en: "Next card")
+    public static let watchCards = L10nText(ko: "한자 카드", ja: "漢字カード", zh: "汉字卡片", en: "Kanji cards")
+    public static let watchQuiz = L10nText(ko: "읽기 퀴즈", ja: "読みクイズ", zh: "读音测验", en: "Reading quiz")
+    public static let watchSync = L10nText(
+        ko: "iPhone에서 마이칸지를 한 번 열면 내 급수에 맞춰져요",
+        ja: "iPhoneでマイカンジを一度開くと、自分の級に合わせて表示されます",
+        zh: "在iPhone上打开一次我的汉字，即可同步你的级别",
+        en: "Open MyKanji on your iPhone once to get your level")
+
     public static let speedStart = L10nText(ko: "시작!", ja: "スタート！", zh: "开始！", en: "Go!")
     public static let speedAgain = L10nText(ko: "한 번 더", ja: "もう一回", zh: "再来一次", en: "Play again")
     public static let speedNewBest = L10nText(ko: "최고 기록!", ja: "自己ベスト！", zh: "新纪录！", en: "New best!")

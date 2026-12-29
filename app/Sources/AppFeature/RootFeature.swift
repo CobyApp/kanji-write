@@ -57,6 +57,8 @@ public struct RootFeature {
         // 오답노트 entries due today at the plan's level (Home's 오답 복습 tile).
         public var wrongDue = 0
         public var wrongDueLevel: ExamLevel?
+        /// A kanji asked for by a link before the dictionary had loaded.
+        public var linkedGlyph: String?
         public var path = StackState<Path.State>()
         // The active full-screen study session, if any.
         @Presents public var session: Session.State?
@@ -84,8 +86,10 @@ public struct RootFeature {
         case openExpressionDictionary
         case openYojiDictionary
         case openRadicalDictionary
-        /// mykanji://review | study | notebook — from a notification or widget.
+        /// mykanji://review | study | notebook | kanji/夢 — from a notification or widget.
         case openLink(URL)
+        /// Hands the coming kanji to the widget and the Watch.
+        case publishSnapshot(level: ExamLevel, language: AppLanguage, kanji: [Kanji])
         case bookmarksAppeared
         case bookmarksLoaded([Int])
         case refreshWrongDue(level: ExamLevel)
@@ -107,6 +111,10 @@ public struct RootFeature {
     @Dependency(\.kanjiBookmarkStore) var kanjiBookmarkStore
     @Dependency(\.wrongNoteStore) var wrongNoteStore
     @Dependency(\.date) var date
+    @Dependency(\.dictionaryClient) var dictionaryClient
+    @Dependency(\.snapshotPublisher) var snapshotPublisher
+
+    private enum CancelID { case snapshot }
 
     public init() {}
 
@@ -188,6 +196,13 @@ public struct RootFeature {
 
             case let .openLink(url):
                 guard url.scheme == "mykanji" else { return .none }
+                if let glyph = StudyCard.glyph(in: url) {
+                    state.showSettings = false
+                    state.showWordbook = false
+                    state.linkedGlyph = glyph
+                    openLinkedKanji(&state)
+                    return .none
+                }
                 // The plan lives in @AppStorage; read it the same way the views do.
                 let defaults = UserDefaults.standard
                 let exam = ExamType(rawValue: defaults.string(forKey: "examType") ?? "") ?? .kanken
@@ -224,6 +239,43 @@ public struct RootFeature {
             case let .path(.element(id: _, action: .yojiDetail(.kanjiTapped(kanji)))):
                 state.path.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
                 return .none
+
+            case .review(.loaded):
+                openLinkedKanji(&state)
+                return .none
+
+            case let .publishSnapshot(level, language, kanji):
+                guard !kanji.isEmpty else { return .none }
+                let glosses = state.review.glosses
+                let day = Int(date.now.timeIntervalSince1970 / 86_400)
+                return .run { _ in
+                    var cards: [StudyCard] = []
+                    for item in kanji {
+                        let words = (try? await dictionaryClient.words(item.id, 12)) ?? []
+                        cards.append(studyCard(item, glosses: glosses[item.id] ?? [:], words: words, language))
+                    }
+                    var snapshot = StudySnapshot(
+                        title: "\(level.exam == .kanken ? "漢検" : "JLPT") \(level.rawValue)",
+                        language: language.rawValue, day: day, cards: cards)
+                    // Keep the questions while nothing else changed: a new set each time
+                    // would spend the widget's limited reloads.
+                    if var last = snapshotPublisher.current() {
+                        let questions = last.questions
+                        last.questions = []
+                        if last == snapshot { snapshot.questions = questions }
+                    }
+                    if snapshot.questions.isEmpty {
+                        let pool = await speedWords(level: level.rawValue, dictionaryClient)
+                        var rng = SystemRandomNumberGenerator()
+                        snapshot.questions = speedQuestions(from: pool, using: &rng).prefix(60).map {
+                            StudyQuestion(word: $0.word.surface, meaning: $0.word.meaning(language) ?? "",
+                                          answer: $0.word.reading, options: $0.options)
+                        }
+                    }
+                    try Task.checkCancellation()
+                    await snapshotPublisher.publish(snapshot)
+                } catch: { _, _ in }
+                .cancellable(id: CancelID.snapshot, cancelInFlight: true)
 
             case .bookmarksAppeared:
                 return .run { send in await send(.bookmarksLoaded(await kanjiBookmarkStore.load())) }
@@ -403,5 +455,19 @@ public struct RootFeature {
         .forEach(\.path, action: \.path)
         .forEach(\.sessionPath, action: \.sessionPath)
         .ifLet(\.$session, action: \.session)
+    }
+}
+
+/// Shows the kanji a link asked for, once the dictionary is there to find it in.
+/// During a study session it opens inside it, so the session is not lost.
+private func openLinkedKanji(_ state: inout RootFeature.State) {
+    guard let glyph = state.linkedGlyph, !state.review.kanji.isEmpty else { return }
+    state.linkedGlyph = nil
+    guard let kanji = state.review.kanji.first(where: { $0.literal == glyph }) else { return }
+    if state.session != nil {
+        state.sessionPath.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
+    } else {
+        state.path.removeAll()
+        state.path.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
     }
 }

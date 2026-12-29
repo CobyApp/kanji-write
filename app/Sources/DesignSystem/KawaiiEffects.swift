@@ -1,3 +1,4 @@
+import SharedModels
 import SwiftUI
 
 // Playful motion + decoration shared across the home and study screens: a
