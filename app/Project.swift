@@ -34,8 +34,8 @@ let project = Project(
         // extension always ship the same numbers (a mismatch fails App Store
         // validation). Bump MARKETING_VERSION for a user-facing release and
         // CURRENT_PROJECT_VERSION for every upload of that version.
-        "MARKETING_VERSION": "1.4.0",
-        "CURRENT_PROJECT_VERSION": "5",
+        "MARKETING_VERSION": "1.5.0",
+        "CURRENT_PROJECT_VERSION": "6",
     ]),
     targets: [
         .target(
