@@ -116,8 +116,10 @@ CREATE INDEX idx_word_kanji_kanji ON word_kanji(kanji_id);
 CREATE INDEX idx_word_gloss_word ON word_gloss(word_id);
 
 CREATE TABLE sentence (
-    id      INTEGER PRIMARY KEY,
-    text_ja TEXT NOT NULL
+    id         INTEGER PRIMARY KEY,
+    text_ja    TEXT NOT NULL,
+    origin     TEXT,                       -- NULL = Tatoeba; 'authored' = this project's own
+    difficulty INTEGER NOT NULL DEFAULT 0  -- hardest kanji in it: 0 (10級) … 12 (unlisted)
 );
 
 CREATE TABLE sentence_translation (

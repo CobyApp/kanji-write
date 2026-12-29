@@ -2,13 +2,18 @@
 import pytest
 
 from kanjipipe.db import init_db
+from kanjipipe.ingest.example_sentences import ExampleRow
 from kanjipipe.loader import (
     load_kanji,
     load_kanken_memberships,
     load_llm_glosses,
     load_relations,
     load_sentence_glosses,
+    load_authored_sentences,
     load_sentence_words,
+    rate_sentences,
+    remove_authored_sentences,
+    word_stands_alone,
     load_sentences,
     load_stroke_order,
     load_word_jazh_glosses,
@@ -341,8 +346,44 @@ def test_load_sentences_links_words_by_shared_kanji_and_surface():
     linked = conn.execute(
         "SELECT w.surface FROM sentence_word sw JOIN word w ON w.id = sw.word_id "
         "ORDER BY w.surface").fetchall()
-    # both surfaces present as substrings link; 山道 (absent from text) does not
-    assert linked == [("富士山",), ("山",)]
+    # 山 is only part of 富士山 here, so the sentence is no example of 山 (やま)
+    assert linked == [("富士山",)]
+
+
+@pytest.mark.parametrize("surface, text, alone", [
+    ("雄", "英雄相知る。", False), ("才", "彼は天才だ。", False), ("人", "人々が来た。", False),
+    ("生", "ここで生まれた。", False), ("上", "物価が上がる。", False), ("茶", "お茶を飲む。", False),
+    ("感じ", "距離を感じる。", False), ("終わり", "式典は終わりました。", False),
+    ("終わり", "夏の終わりが来た。", True), ("山", "山が高い。", True), ("心配", "心配するな。", True), ("起きる", "六時に起きる。", True),
+])
+def test_word_stands_alone(surface, text, alone):
+    assert word_stands_alone(surface, text) is alone
+
+
+def test_homographs_are_never_linked_by_guess():
+    conn = init_db(":memory:")
+    load_kanji(conn, [_yama()])
+    load_words(conn, [Word(surface="山", reading_kana="やま", en_glosses=["mountain"]),
+                      Word(surface="山", reading_kana="さん", en_glosses=["Mt."])])
+    load_sentences(conn, [Sentence(ja_text="山が高い。", translations={"en": "High."})])
+    load_sentence_words(conn)
+    assert conn.execute("SELECT COUNT(*) FROM sentence_word").fetchone()[0] == 0
+
+
+def test_authored_sentences_link_the_exact_word_and_reload_cleanly():
+    conn = init_db(":memory:")
+    load_kanji(conn, [_yama()])
+    load_words(conn, [Word(surface="山", reading_kana="やま", en_glosses=["mountain"]),
+                      Word(surface="山", reading_kana="さん", en_glosses=["Mt."])])
+    row = ExampleRow("山", "やま", "山が高い。", {"ko": "산이 높다.", "zh": "山很高。", "en": "High."})
+    for _ in range(2):
+        remove_authored_sentences(conn)
+        assert load_authored_sentences(conn, [row]) == 1
+    rate_sentences(conn)
+    assert conn.execute(
+        "SELECT w.reading_kana, s.origin FROM sentence_word sw JOIN word w ON w.id = sw.word_id "
+        "JOIN sentence s ON s.id = sw.sentence_id").fetchall() == [("やま", "authored")]
+    assert conn.execute("SELECT COUNT(*) FROM sentence_translation").fetchone()[0] == 3
 
 
 def test_load_sentences_word_link_respects_cap_and_requires_substring():
@@ -595,3 +636,63 @@ def test_load_word_glosses_match_on_the_reading_too():
         "SELECT w.reading_kana, g.text FROM word w JOIN word_gloss g "
         "ON g.word_id = w.id WHERE g.lang = 'ko'").fetchall()
     assert rows == [("じょうず", "능숙함")]
+
+
+def test_gloss_fixes_replace_only_the_named_entry(tmp_path):
+    from kanjipipe.ingest.word_glosses import parse_word_gloss_fixes
+    from kanjipipe.loader import fix_word_glosses
+
+    conn = init_db(":memory:")
+    for word_id, first in ((1, "to ferry across"), (2, "to polish")):
+        conn.execute("INSERT INTO word (id, surface, reading_kana) VALUES (?, '渡す', 'わたす')", (word_id,))
+        conn.execute("INSERT INTO word_gloss (word_id, lang, text) VALUES (?, 'en', ?)", (word_id, first))
+    path = tmp_path / "fixes.tsv"
+    path.write_text("# note\n渡す\tわたす\tto ferry across\t건네주다\t与える。\t交给\tto hand over; to give\n"
+                    "無い\tない\tnot\t없다\tない\t没有\tnot\n", "utf-8")
+    fixes = parse_word_gloss_fixes(path)
+
+    assert fix_word_glosses(conn, fixes) == ["無い ない (not)"]
+    assert fix_word_glosses(conn, fixes) == ["無い ない (not)"]  # already fixed
+    rows = conn.execute("SELECT word_id, lang, text FROM word_gloss ORDER BY word_id, id").fetchall()
+    assert rows == [(1, "en", "to hand over"), (1, "en", "to give"), (1, "ko", "건네주다"),
+                    (1, "ja", "与える。"), (1, "zh", "交给"), (2, "en", "to polish")]
+
+
+def test_jlpt_levels_skip_a_different_word_with_the_same_spelling():
+    from kanjipipe.loader import load_word_jlpt_levels
+
+    conn = init_db(":memory:")
+    conn.executemany("INSERT INTO word (id, surface, reading_kana) VALUES (?, ?, ?)", [
+        (1, "立方", "たちかた"), (2, "眼鏡", "メガネ"), (3, "毎月", "まいつき")])
+    load_word_jlpt_levels(conn, {
+        ("立方", "りっぽう"): "N1", ("眼鏡", "めがね"): "N5", ("毎月", "まいげつ"): "N5"})
+    assert dict(conn.execute("SELECT id, jlpt_level FROM word")) == {1: None, 2: "N5", 3: "N5"}
+
+
+def test_beginner_words_keep_only_helpful_tatoeba_sentences():
+    from kanjipipe.loader import unlink_unhelpful_examples
+
+    conn = init_db(":memory:")
+    conn.executemany("INSERT INTO word (id, surface, reading_kana, jlpt_level) VALUES (?, ?, ?, ?)",
+                     [(1, "差す", "さす", "N5"), (2, "押す", "おす", "N5")])
+    conn.executemany("INSERT INTO sentence (id, text_ja, origin, difficulty) VALUES (?, ?, ?, ?)", [
+        (1, "雨なので傘を差す。", "authored", 5), (2, "瞳孔は陽が差すところでは収縮します。", None, 9),
+        (3, "かさを差す人がいます。", None, 6), (4, "押す！", None, 5)])
+    conn.executemany("INSERT INTO sentence_word (sentence_id, word_id) VALUES (?, ?)",
+                     [(1, 1), (2, 1), (3, 1), (4, 2)])
+    assert unlink_unhelpful_examples(conn) == 1
+    # 押す keeps its only sentence: something beats nothing.
+    assert conn.execute("SELECT sentence_id FROM sentence_word ORDER BY 1").fetchall() == [(1,), (3,), (4,)]
+
+
+def test_meanings_carry_no_final_stop():
+    from kanjipipe.loader import drop_final_stops
+
+    conn = init_db(":memory:")
+    conn.execute("INSERT INTO kanji (id, literal, codepoint, stroke_count) VALUES (1, '一', 'U+4E00', 1)")
+    conn.executemany("INSERT INTO gloss (kanji_id, lang, text) VALUES (1, ?, ?)", [
+        ("ja", "最も小さい整数。数の始まり。"), ("zh", "数字一"), ("en", "one, etc.")])
+    assert drop_final_stops(conn) == 1
+    assert [t for t, in conn.execute("SELECT text FROM gloss ORDER BY id")] == [
+        "最も小さい整数。数の始まり", "数字一", "one, etc."]
+    assert drop_final_stops(conn) == 0

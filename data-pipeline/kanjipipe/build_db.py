@@ -30,11 +30,14 @@ from kanjipipe.similar import load_similar
 from kanjipipe.ingest.jlpt_questions import parse_jlpt_questions
 from kanjipipe.ingest.jlpt_vocab import parse_jlpt_vocab
 from kanjipipe.ingest.llm_glosses import parse_llm_glosses
+from kanjipipe.ingest.example_sentences import load_examples
 from kanjipipe.ingest.sentence_glosses import parse_sentence_glosses
 from kanjipipe.ingest.tatoeba import parse_tatoeba
 from kanjipipe.ingest.unihan import parse_unihan
-from kanjipipe.ingest.word_glosses import parse_word_glosses, parse_word_jazh
+from kanjipipe.ingest.word_glosses import (
+    parse_word_gloss_fixes, parse_word_glosses, parse_word_jazh)
 from kanjipipe.loader import (
+    drop_final_stops, fix_word_glosses,
     load_jlpt_questions, load_kanji, load_kanken_memberships, load_llm_glosses,
     load_kanji_variants,
     load_relations, load_sentence_glosses, load_sentence_words, load_sentences,
@@ -67,6 +70,7 @@ def build(
     word_ko_path: str | Path | None = None,
     word_jazh_path: str | Path | None = None,
     sentence_glosses_path: str | Path | None = None,
+    curated_sources_dir: str | Path | None = None,
     jlpt_questions_path: str | Path | None = None,
     advanced_questions_path: str | Path | None = None,
     doonkun_questions_path: str | Path | None = None,
@@ -170,6 +174,12 @@ def build(
         load_sentence_words(conn)  # link sentences to the words they contain
         if sentence_glosses_path is not None and os.path.exists(sentence_glosses_path):
             load_sentence_glosses(conn, parse_sentence_glosses(sentence_glosses_path))
+        if curated_sources_dir is not None:
+            load_examples(conn, curated_sources_dir)
+            gloss_fixes = Path(curated_sources_dir) / "curated/word_gloss_fixes.tsv"
+            if gloss_fixes.exists():
+                fix_word_glosses(conn, parse_word_gloss_fixes(gloss_fixes))
+        drop_final_stops(conn)
         if jlpt_questions_path is not None and os.path.exists(jlpt_questions_path):
             load_jlpt_questions(conn, parse_jlpt_questions(jlpt_questions_path))
         # The 準1級/1級 bank is generated from this same database by
@@ -275,6 +285,7 @@ def main() -> None:
                    word_ko_path=args.word_ko,
                    word_jazh_path=args.word_jazh,
                    sentence_glosses_path=args.sentence_glosses,
+                   curated_sources_dir="sources",
                    jlpt_questions_path=args.jlpt_questions,
                    advanced_questions_path=args.advanced_questions,
                    doonkun_questions_path=args.doonkun_questions,

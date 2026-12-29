@@ -39,6 +39,20 @@ def parse_word_glosses(path: str | Path) -> list[tuple[str, str, str]]:
     return entries
 
 
+def parse_word_gloss_fixes(path: str | Path) -> list[tuple[str, str, str, dict[str, str]]]:
+    """Return `(surface, reading, first English sense, {lang: gloss})`.
+
+    The glosses follow JMdict's sense order, whose first sense is not always the
+    one a learner meets: 渡す led with "to ferry across" and never said "to hand
+    over". The first sense tells homographs with the same reading apart."""
+    fixes = []
+    for line in Path(path).read_text("utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            surface, reading, first, ko, ja, zh, en = (c.strip() for c in line.split("\t"))
+            fixes.append((surface, reading, first, {"ko": ko, "ja": ja, "zh": zh, "en": en}))
+    return fixes
+
+
 def parse_word_jazh(
     path: str | Path,
 ) -> list[tuple[str, str, str | None, str | None]]:

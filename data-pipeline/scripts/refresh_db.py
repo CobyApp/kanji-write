@@ -10,6 +10,7 @@ snapshots, so it can be reloaded into the shipped database in place:
 
 * the question banks (every *_questions.jsonl, same order as build_db),
 * the 四字熟語 and 対義語・類義語 tables,
+* the example sentences: this project's own, and its corrections to Tatoeba's,
 * the JLPT vocabulary levels on `word`.
 
 Then it runs the same content gates build_db does for those tables.
@@ -30,11 +31,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from kanjipipe.build_db import RESOURCE_DIR  # noqa: E402
+from kanjipipe.ingest.example_sentences import load_examples  # noqa: E402
 from kanjipipe.ingest.jlpt_questions import parse_jlpt_questions  # noqa: E402
 from kanjipipe.ingest.jlpt_vocab import parse_jlpt_vocab  # noqa: E402
 from kanjipipe.ingest.kanjivg_parts import parse_kanjivg_parts  # noqa: E402
+from kanjipipe.ingest.word_glosses import parse_word_gloss_fixes  # noqa: E402
 from kanjipipe.similar import load_similar  # noqa: E402
 from kanjipipe.loader import (  # noqa: E402
+    drop_final_stops, fix_word_glosses,
     load_jlpt_questions, load_kanji_parts, load_radical_reference, load_taigirui,
     load_word_jlpt_levels, load_yojijukugo)
 from kanjipipe.validate import (  # noqa: E402
@@ -84,6 +88,14 @@ def ensure_word_jlpt_column(conn: sqlite3.Connection) -> None:
         "CREATE INDEX IF NOT EXISTS idx_word_jlpt_level ON word(jlpt_level)")
 
 
+def ensure_sentence_columns(conn: sqlite3.Connection) -> None:
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(sentence)")}
+    if "origin" not in columns:
+        conn.execute("ALTER TABLE sentence ADD COLUMN origin TEXT")
+    if "difficulty" not in columns:
+        conn.execute("ALTER TABLE sentence ADD COLUMN difficulty INTEGER NOT NULL DEFAULT 0")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", default=str(RESOURCE_DIR / "kanji.sqlite"))
@@ -113,6 +125,16 @@ def main() -> int:
             conn.execute("UPDATE gloss SET text = ? WHERE id = ?",
                          ("10" + text[4:].translate(sup), gid))
         conn.execute("DELETE FROM gloss WHERE lang = 'en' AND text IN ('?', '-')")
+
+        ensure_sentence_columns(conn)
+        print(f"examples: {load_examples(conn, ROOT / 'sources')}")
+
+        fixes = parse_word_gloss_fixes(ROOT / "sources/curated/word_gloss_fixes.tsv")
+        unmatched = fix_word_glosses(conn, fixes)
+        print(f"word meanings corrected: {len(fixes) - len(unmatched)}")
+        for line in unmatched:
+            print(f"  no such entry: {line}")
+        print(f"final stops dropped from meanings: {drop_final_stops(conn)}")
 
         conn.execute("DELETE FROM jlpt_question")
         for rel in QUESTION_FILES:

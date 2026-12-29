@@ -294,9 +294,8 @@ def starved_sections(conn: sqlite3.Connection) -> list[str]:
 
     jlpt: dict[tuple[str, str], int] = {}
     for level, kind, count in conn.execute(
-        "SELECT k.jlpt_level, q.kind, COUNT(*) FROM jlpt_question q "
-        "JOIN kanji k ON k.id = q.kanji_id WHERE k.jlpt_level IS NOT NULL "
-        "GROUP BY 1, 2"
+        "SELECT level, kind, COUNT(*) FROM jlpt_question "
+        "WHERE level LIKE 'N%' GROUP BY 1, 2"
     ):
         jlpt[(level, kind)] = count
 

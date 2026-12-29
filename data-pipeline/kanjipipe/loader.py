@@ -345,30 +345,76 @@ def load_sentences(
     conn.commit()
 
 
+def _is_kanji(ch: str) -> bool:
+    return "㐀" <= ch <= "鿿" or ch in "々〆ヶ" or "豈" <= ch <= "﫿"
+
+
+# Kana that can follow a noun. Anything else after a bare kanji is more likely the
+# okurigana of another word (生 in 生まれる).
+_AFTER_NOUN = frozenset("はがをにのでともへやか、。！？!?」』…だよねなじまら")
+_NOT_A_PARTICLE = re.compile(r"が[るりっらろ]|ま[^ですに]|な[るりっ]")
+
+
+_VERB_STEM_END = frozenset("きぎしじちにびみりいけげせぜてでねべめれえ")
+
+
+def word_stands_alone(surface: str, text: str) -> bool:
+    """Whether `surface` occurs in `text` as a word of its own.
+
+    A bare substring test links 雄 to 英雄 and 才 to 天才, and the example then
+    teaches the wrong word. Require that no kanji touches it, and that whatever
+    follows a kanji ending can follow a noun (or is する, for a 漢語).
+    """
+    start = text.find(surface)
+    while start >= 0:
+        before = text[start - 1] if start else ""
+        rest = text[start + len(surface):]
+        after = rest[:1]
+        good = not (before and _is_kanji(before)) and not (after and _is_kanji(after))
+        if good and _is_kanji(surface[-1]) and "ぁ" <= after <= "ゟ":
+            good = after in _AFTER_NOUN and not _NOT_A_PARTICLE.match(rest)
+            if len(surface) > 1 and all(map(_is_kanji, surface)) and after in "しすさせ":
+                good = True
+        if len(surface) == 1 and before in ("お", "ご"):
+            good = False
+        # 感じ inside 感じる, 終わり inside 終わりました: the verb, not the noun.
+        if surface[-1] in _VERB_STEM_END and after and after in "るたてだでまなよられせさずそ":
+            good = False
+        if good:
+            return True
+        start = text.find(surface, start + 1)
+    return False
+
+
 def load_sentence_words(conn: sqlite3.Connection, per_word_cap: int = 3) -> None:
     """Link each stored sentence to the words it contains.
 
-    No JA tokenizer is available, so this works purely from stored rows: a word
-    is a candidate for a sentence when it shares ≥1 kanji with the sentence
-    text, and is linked when its `surface` occurs verbatim in the text. Shortest
-    sentences first, capped per word so a common word doesn't collect thousands.
+    No JA tokenizer is available, so this works purely from stored rows: a word is
+    linked when its `surface` stands alone in the text (see `word_stands_alone`)
+    and no other word is written the same way — 家 is いえ or うち, and the text
+    does not say which. Shortest sentences first, capped per word so a common
+    word doesn't collect thousands. Links already present count towards the cap.
     Idempotent: safe to run on an existing DB (INSERT OR IGNORE + UNIQUE).
     """
     kanji_id_by_literal = {
         literal: kanji_id
         for kanji_id, literal in conn.execute("SELECT id, literal FROM kanji")
     }
+    homographs = {surface for surface, in conn.execute(
+        "SELECT surface FROM word GROUP BY surface HAVING COUNT(DISTINCT reading_kana) > 1")}
     words_by_kanji: dict[int, list[tuple[int, str]]] = {}
     for word_id, kanji_id, surface in conn.execute(
         "SELECT wk.word_id, wk.kanji_id, w.surface "
         "FROM word_kanji wk JOIN word w ON w.id = wk.word_id"
     ):
-        words_by_kanji.setdefault(kanji_id, []).append((word_id, surface))
+        if surface not in homographs:
+            words_by_kanji.setdefault(kanji_id, []).append((word_id, surface))
 
-    word_counts: dict[int, int] = {}
+    word_counts: dict[int, int] = dict(conn.execute(
+        "SELECT word_id, COUNT(*) FROM sentence_word GROUP BY word_id"))
     for sentence_id, text in conn.execute(
         "SELECT id, text_ja FROM sentence ORDER BY length(text_ja), id"
-    ):
+    ).fetchall():
         seen_kanji = {
             kanji_id_by_literal[c] for c in text if c in kanji_id_by_literal
         }
@@ -377,15 +423,121 @@ def load_sentence_words(conn: sqlite3.Connection, per_word_cap: int = 3) -> None
             for word_id, surface in words_by_kanji.get(kanji_id, ()):
                 if word_id in linked or word_counts.get(word_id, 0) >= per_word_cap:
                     continue
-                if surface in text:
-                    conn.execute(
+                if surface in text and word_stands_alone(surface, text):
+                    added = conn.execute(
                         "INSERT OR IGNORE INTO sentence_word (sentence_id, word_id) "
                         "VALUES (?, ?)",
                         (sentence_id, word_id),
-                    )
+                    ).rowcount
                     linked.add(word_id)
-                    word_counts[word_id] = word_counts.get(word_id, 0) + 1
+                    word_counts[word_id] = word_counts.get(word_id, 0) + added
     conn.commit()
+
+
+def remove_authored_sentences(conn: sqlite3.Connection) -> None:
+    """Forget this project's own sentences, so a reload starts clean."""
+    own = "(SELECT id FROM sentence WHERE origin = 'authored')"
+    for table in ("sentence_translation", "sentence_kanji", "sentence_word"):
+        conn.execute(f"DELETE FROM {table} WHERE sentence_id IN {own}")
+    conn.execute("DELETE FROM sentence WHERE origin = 'authored'")
+    conn.commit()
+
+
+def drop_sentences(conn: sqlite3.Connection, texts: set[str]) -> int:
+    """Remove Tatoeba sentences unfit for a study app (see sentence_blocklist.txt)."""
+    ids = [(i,) for i, text in conn.execute("SELECT id, text_ja FROM sentence").fetchall()
+           if text in texts]
+    for table in ("sentence_translation", "sentence_kanji", "sentence_word"):
+        conn.executemany(f"DELETE FROM {table} WHERE sentence_id = ?", ids)
+    conn.executemany("DELETE FROM sentence WHERE id = ?", ids)
+    conn.commit()
+    return len(ids)
+
+
+def fix_sentence_translations(conn: sqlite3.Connection, fixes: dict[tuple[str, str], str]) -> int:
+    """Overwrite translations, keyed by (Japanese text, language)."""
+    changed = 0
+    for (text, lang), better in fixes.items():
+        changed += conn.execute(
+            "UPDATE sentence_translation SET text = ? WHERE lang = ? AND sentence_id IN "
+            "(SELECT id FROM sentence WHERE text_ja = ?)", (better, lang, text)).rowcount
+    conn.commit()
+    return changed
+
+
+def load_authored_sentences(conn: sqlite3.Connection, examples: list["ExampleRow"]) -> int:
+    """Add this project's own sentences, each tied to the exact word it was
+    written for (surface *and* reading). Returns how many words they cover."""
+    kanji_ids = dict(conn.execute("SELECT literal, id FROM kanji"))
+    # Entries spelled and read alike (位: "about" and "throne") take turns, so their
+    # rows in the tables stand in dictionary order.
+    word_ids: dict[tuple[str, str], list[int]] = {}
+    for i, s, r in conn.execute("SELECT id, surface, reading_kana FROM word ORDER BY id"):
+        word_ids.setdefault((s, r), []).append(i)
+    by_text = {text: i for i, text in conn.execute("SELECT id, text_ja FROM sentence")}
+    has_example = {i for i, in conn.execute("SELECT DISTINCT kanji_id FROM sentence_kanji")}
+    covered: set[int] = set()
+    for ex in examples:
+        sentence_id = by_text.get(ex.text)
+        if sentence_id is None:
+            sentence_id = conn.execute(
+                "INSERT INTO sentence (text_ja, origin) VALUES (?, 'authored')",
+                (ex.text,)).lastrowid
+            by_text[ex.text] = sentence_id
+            conn.executemany(
+                "INSERT INTO sentence_translation (sentence_id, lang, text) VALUES (?, ?, ?)",
+                [(sentence_id, lang, text) for lang, text in ex.translations.items()])
+        # A kanji's page shows sentences about words written with it; other kanji
+        # in the text are linked only when they would otherwise have no example.
+        for literal in dict.fromkeys(ex.text):
+            kanji_id = kanji_ids.get(literal)
+            if kanji_id and (literal in ex.surface or kanji_id not in has_example):
+                conn.execute("INSERT OR IGNORE INTO sentence_kanji VALUES (?, ?)",
+                             (sentence_id, kanji_id))
+                has_example.add(kanji_id)
+        homographs = word_ids.get((ex.surface, ex.reading))
+        if homographs:
+            word_id = homographs.pop(0)
+            homographs.append(word_id)
+            conn.execute("INSERT OR IGNORE INTO sentence_word VALUES (?, ?)",
+                         (sentence_id, word_id))
+            covered.add(word_id)
+    conn.commit()
+    return len(covered)
+
+
+_KANKEN_RANK = {level: i for i, level in enumerate((
+    "10級", "9級", "8級", "7級", "6級", "5級", "4級", "3級", "準2級", "2級", "準1級", "1級"))}
+
+
+def rate_sentences(conn: sqlite3.Connection) -> None:
+    """Store each sentence's hardest kanji, so easy examples can be shown first."""
+    rank = {k: _KANKEN_RANK.get(level, 12) for k, level in conn.execute(
+        "SELECT literal, kanken_level FROM kanji")}
+    conn.executemany("UPDATE sentence SET difficulty = ? WHERE id = ?", [
+        (max((rank.get(c, 12) for c in text if _is_kanji(c) and c not in "々〆ヶ"), default=0), i)
+        for i, text in conn.execute("SELECT id, text_ja FROM sentence").fetchall()])
+    conn.commit()
+
+
+def unlink_unhelpful_examples(conn: sqlite3.Connection) -> int:
+    """Where a word has a sentence of ours, take away the Tatoeba ones that teach a
+    beginner nothing: 「押す！」 on 押す, or 瞳孔 and 収縮 on the N5 word 差す."""
+    removed = conn.execute(
+        """
+        DELETE FROM sentence_word WHERE rowid IN (
+            SELECT sw.rowid FROM sentence_word sw
+            JOIN sentence s ON s.id = sw.sentence_id
+            JOIN word w ON w.id = sw.word_id
+            WHERE s.origin IS NULL
+              AND (LENGTH(s.text_ja) < 8
+                   OR s.difficulty > CASE w.jlpt_level
+                        WHEN 'N5' THEN 6 WHEN 'N4' THEN 6 WHEN 'N3' THEN 7 ELSE 99 END)
+              AND EXISTS (SELECT 1 FROM sentence_word o JOIN sentence a ON a.id = o.sentence_id
+                          WHERE o.word_id = w.id AND a.origin IS NOT NULL))
+        """).rowcount
+    conn.commit()
+    return removed
 
 
 def load_relations(conn: sqlite3.Connection, relations: list["Relation"]) -> None:
@@ -439,6 +591,42 @@ def load_word_ko_glosses(
             )
     conn.commit()
     return unmatched
+
+
+def fix_word_glosses(
+    conn: sqlite3.Connection, fixes: list[tuple[str, str, str, dict[str, str]]],
+) -> list[str]:
+    """Replace all four glosses of the entries `parse_word_gloss_fixes` names.
+    Returns those that match no entry. Safe to run again on a fixed database."""
+    unmatched = []
+    for surface, reading, first, glosses in fixes:
+        senses = [s.strip() for s in glosses["en"].split(";")]
+        word_ids = [i for i, in conn.execute(
+            "SELECT w.id FROM word w WHERE w.surface = ? AND w.reading_kana = ? AND "
+            "(SELECT text FROM word_gloss g WHERE g.word_id = w.id AND g.lang = 'en' "
+            " ORDER BY g.id LIMIT 1) IN (?, ?)", (surface, reading, first, senses[0]))]
+        if not word_ids:
+            unmatched.append(f"{surface} {reading} ({first})")
+        for word_id in word_ids:
+            conn.execute("DELETE FROM word_gloss WHERE word_id = ?", (word_id,))
+            conn.executemany(
+                "INSERT INTO word_gloss (word_id, lang, text) VALUES (?, ?, ?)",
+                [(word_id, "en", s) for s in senses]
+                + [(word_id, lang, glosses[lang]) for lang in ("ko", "ja", "zh")])
+    conn.commit()
+    return unmatched
+
+
+def drop_final_stops(conn: sqlite3.Connection) -> int:
+    """Meanings are labels, not sentences, but the generated ja/zh ones came both
+    with and without a closing 。 — side by side in the same list."""
+    changed = 0
+    for table in ("gloss", "word_gloss"):
+        changed += conn.execute(
+            f"UPDATE {table} SET text = RTRIM(text, '。 ') "
+            "WHERE lang IN ('ja', 'zh') AND text LIKE '%。' AND LENGTH(text) > 1").rowcount
+    conn.commit()
+    return changed
 
 
 def load_word_jazh_glosses(
@@ -610,6 +798,17 @@ def _svg_outline(path: Path) -> tuple[str, int]:
     return paths[0], int(box.group(1))
 
 
+# The dictionary's reading and the list's are both everyday ways to say one word.
+_SAME_WORD_OTHER_READING = {
+    ("一昨年", "おととし"), ("玩具", "おもちゃ"), ("一目", "ひとめ"), ("棟", "むね"),
+    ("兆", "ちょう"), ("副", "ふく"), ("毎月", "まいつき"), ("毎年", "まいとし"), ("お金持ち", "おかねもち"), ("留める", "とどめる"), ("潜る", "くぐる"),
+}
+
+
+def _hiragana(text: str) -> str:
+    return "".join(chr(ord(c) - 96) if "ァ" <= c <= "ヶ" else c for c in text)
+
+
 def load_word_jlpt_levels(
     conn: sqlite3.Connection,
     levels: dict[tuple[str, str], str],
@@ -618,14 +817,17 @@ def load_word_jlpt_levels(
 
     Matches on (surface, reading) first. A list entry whose reading differs
     only in how JMdict chose to spell it still counts when the surface names a
-    single word — two words sharing a surface stay untagged rather than guessed.
+    single word — two words sharing a surface stay untagged rather than guessed,
+    and so does a different word: 立方 (りっぽう, cube) is not たちかた, a dancer.
     Returns the number of words tagged.
     """
     conn.execute("UPDATE word SET jlpt_level = NULL")
     ids_by_pair: dict[tuple[str, str], list[int]] = {}
     ids_by_surface: dict[str, list[int]] = {}
+    readings: dict[int, str] = {}
     for word_id, surface, reading in conn.execute(
             "SELECT id, surface, reading_kana FROM word"):
+        readings[word_id] = reading
         ids_by_pair.setdefault((surface, reading), []).append(word_id)
         ids_by_surface.setdefault(surface, []).append(word_id)
     tagged: dict[int, str] = {}
@@ -633,7 +835,9 @@ def load_word_jlpt_levels(
         ids = ids_by_pair.get((surface, reading))
         if ids is None:
             candidates = ids_by_surface.get(surface, [])
-            ids = candidates if len(candidates) == 1 else []
+            ids = [i for i in candidates if len(candidates) == 1 and (
+                _hiragana(readings[i]) in _hiragana(reading)
+                or (surface, readings[i]) in _SAME_WORD_OTHER_READING)]
         for word_id in ids:
             tagged.setdefault(word_id, level)
     conn.executemany("UPDATE word SET jlpt_level = ? WHERE id = ?",

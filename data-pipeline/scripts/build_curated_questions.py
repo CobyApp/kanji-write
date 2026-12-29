@@ -24,6 +24,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from kanjipipe.ingest.example_sentences import parse_example_tables  # noqa: E402
+
 CURATED = ROOT / "sources/curated"
 OUT = ROOT / "sources/kanken_curated_questions.jsonl"
 DEFAULT_DB = ROOT.parent / "app/Sources/DictionaryClient/Resources/kanji.sqlite"
@@ -65,6 +69,8 @@ class Builder:
         for literal, level in con.execute(
                 "SELECT literal, jlpt_level FROM kanji WHERE jlpt_level IS NOT NULL"):
             self.levels[literal].add(level)
+        self.word_levels = {(s, r): lv for s, r, lv in con.execute(
+            "SELECT surface, reading_kana, jlpt_level FROM word WHERE jlpt_level IS NOT NULL")}
         self.words: dict[str, dict[str, dict[str, str]]] = defaultdict(dict)
         for surface, reading, lang, text in con.execute(
                 "SELECT w.surface, w.reading_kana, g.lang, g.text FROM word w "
@@ -109,6 +115,13 @@ class Builder:
             found = next(iter(entries))
         meaning = entries[found]
         return (found, meaning) if all(meaning.get(k) for k in LANGS) else None
+
+    def everyday_gloss(self, word: str) -> tuple[str, dict[str, str]] | None:
+        """For a word given without its reading: the one a learner meets first,
+        so 下手 is へた (JLPT N5), not したて."""
+        taught = [r for r in self.words.get(word, ()) if (word, r) in self.word_levels]
+        return self.gloss(word, max(taught, key=lambda r: self.word_levels[word, r])
+                          if taught else None)
 
     def add(self, kind: str, level: str, literal: str | None, prompt: str, answer: str,
             wrong: list[str], explanations: dict[str, str], focus: str | None = None,
@@ -292,6 +305,43 @@ class Builder:
 
     # -- 誤字訂正 from the homophone bank
 
+    def context(self) -> None:
+        """文脈規定 from the example tables: the bracketed word becomes the blank."""
+        jlpt = self.word_levels
+        for ex in parse_example_tables(CURATED):
+            level = jlpt.get((ex.surface, ex.reading))
+            if not ex.distractors or level is None:
+                continue
+            entries = [(ex.form, ex.surface, self.gloss(ex.surface, ex.reading)),
+                       *((shown, base, self.everyday_gloss(base)) for shown, base in ex.distractors)]
+            if any(found is None for *_, found in entries):
+                self.skipped.append(f"{level} context: {ex.text!r} — no meaning")
+                continue
+            head, tail = ex.text.split(ex.form, 1) if ex.text.count(ex.form) == 1 else (None, None)
+            if head is None:
+                self.skipped.append(f"{level} context: {ex.text!r} — word appears twice")
+                continue
+
+            def brief(meaning: str) -> str:
+                return re.split(r"[;；。]", meaning)[0].strip()
+
+            def say(lang: str, answer: str, sentence: str, others: str, sep: str, colon: str) -> str:
+                (form, base, (reading, m)), *wrong = entries
+                line = f"{answer}{colon}{base}（{reading}）— {brief(m[lang])}"
+                if lang != "ja":
+                    line += f"\n{sentence}{colon}{ex.translations[lang]}"
+                listed = sep.join(f"{b}（{brief(g[1][lang])}）" for _, b, g in wrong)
+                return f"{line}\n{others}{colon}{listed}"
+            # The question's own level places it on a paper, so any kanji will do.
+            literal = self.literal(level, ex.surface) or next(
+                (c for c in ex.surface if c in self.levels), None)
+            self.add("context", level, literal, f"{head}（　　）{tail}",
+                     ex.form, [shown for shown, _ in ex.distractors], {
+                         "ko": say("ko", "정답", "문장", "다른 보기", "·", ": "),
+                         "ja": say("ja", "正解", "", "ほかの選択肢", "、", "："),
+                         "zh": say("zh", "正确答案", "句子", "其他选项", "、", "："),
+                         "en": say("en", "Answer", "Sentence", "Other options", ", ", ": ")})
+
     def goji_from_homophones(self) -> None:
         bank = [json.loads(line) for line in
                 (ROOT / "sources/kanken_doonkun_questions.jsonl").read_text("utf-8").splitlines()
@@ -366,6 +416,7 @@ def main() -> int:
     b.reading_in_context("hyogai"); b.reading_in_context("passage")
     b.goselect(); b.goji_curated(); b.gokeisei(); b.iikae(); b.youhou(); b.taigi()
     b.goji_from_homophones()
+    b.context()  # last, so the questions above keep their row ids
     OUT.write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in b.out), "utf-8")
     counts = Counter((q["kind"], q["level"]) for q in b.out)
     for (kind, level), n in sorted(counts.items()):
