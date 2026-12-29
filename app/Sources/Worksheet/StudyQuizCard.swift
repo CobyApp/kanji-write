@@ -114,7 +114,8 @@ struct StudyQuizCard: View {
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .stroke(optionStroke(option), lineWidth: 1.5))
                 }
-                .buttonStyle(.plain)
+                // Not .plain: it fades a disabled label, and with it the answer.
+                .buttonStyle(.bouncy)
                 .disabled(choice != nil)
             }
         }

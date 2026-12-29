@@ -1,11 +1,12 @@
 import CoreText
 import SharedModels
 import SwiftUI
+import UIKit
 
 // Cute, embeddable OFL fonts bundled with the app, applied per script:
 //   • Zen Maru Gothic — Latin / UI base
 //   • Jua — Korean
-//   • ZCOOL KuaiLe — Simplified Chinese
+//   • ZCOOL KuaiLe — Simplified Chinese (digits and Latin: rounded system face)
 //   • Klee One — Japanese kanji / words / sentences (교과서체, matches the
 //     KanjiVG stroke-order guide)
 // The TTFs ship in this module's resource bundle and are registered once with
@@ -35,6 +36,29 @@ private func isBold(_ weight: Font.Weight) -> Bool {
 private func baseFace(_ size: CGFloat, _ weight: Font.Weight) -> Font {
     .custom(isBold(weight) ? "ZenMaruGothic-Bold" : "ZenMaruGothic-Regular",
             size: size, relativeTo: textStyle(for: size))
+}
+
+/// ZCOOL KuaiLe draws 0 as a square (汉字 0 reads as 汉字口) and N5 as NS. The
+/// rounded system face has no Chinese glyphs, so putting it first gives digits and
+/// Latin to it and leaves every hanzi to ZCOOL.
+private func chineseFace(_ size: CGFloat, _ weight: Font.Weight, scaled: Bool) -> Font {
+    let size = scaled ? UIFontMetrics(forTextStyle: uiTextStyle(for: size)).scaledValue(for: size) : size
+    let system = UIFont.systemFont(ofSize: size, weight: isBold(weight) ? .bold : .medium).fontDescriptor
+    let rounded = system.withDesign(.rounded) ?? system
+    let hanzi = UIFontDescriptor(fontAttributes: [.name: "ZCOOLKuaiLe-Regular"])
+    return Font(UIFont(descriptor: rounded.addingAttributes([.cascadeList: [hanzi]]), size: size))
+}
+
+private func uiTextStyle(for size: CGFloat) -> UIFont.TextStyle {
+    switch size {
+    case ..<12: return .caption2
+    case ..<14: return .footnote
+    case ..<16: return .subheadline
+    case ..<19: return .body
+    case ..<23: return .title3
+    case ..<28: return .title2
+    default: return .title1
+    }
 }
 
 /// The Dynamic Type style a fixed design size scales with. Every face used to
@@ -75,7 +99,7 @@ extension Font {
         if size > 30 {
             switch language {
             case .ko: return .custom("Jua-Regular", fixedSize: size)
-            case .zh: return .custom("ZCOOLKuaiLe-Regular", fixedSize: size)
+            case .zh: return chineseFace(size, weight, scaled: false)
             case .ja, .en:
                 return .custom(isBold(weight) ? "ZenMaruGothic-Bold" : "ZenMaruGothic-Regular",
                                fixedSize: size)
@@ -83,7 +107,7 @@ extension Font {
         }
         switch language {
         case .ko: return .custom("Jua-Regular", size: size, relativeTo: textStyle(for: size))
-        case .zh: return .custom("ZCOOLKuaiLe-Regular", size: size, relativeTo: textStyle(for: size))
+        case .zh: return chineseFace(size, weight, scaled: true)
         case .ja, .en: return baseFace(size, weight)
         }
     }

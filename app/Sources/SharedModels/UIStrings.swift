@@ -173,7 +173,9 @@ public enum L {
     public static let practice = L10nText(ko: "연습", ja: "練習", zh: "练习", en: "Practice")
     public static let test = L10nText(ko: "시험", ja: "テスト", zh: "测验", en: "Test")
     public static let next = L10nText(ko: "다음", ja: "次へ", zh: "下一个", en: "Next")
-    public static let prev = L10nText(ko: "이전", ja: "前へ", zh: "上一个", en: "Back")
+    public static let prev = L10nText(ko: "이전", ja: "前へ", zh: "上一个", en: "Previous")
+    public static let showAsList = L10nText(ko: "목록으로 보기", ja: "リスト表示", zh: "列表显示", en: "Show as list")
+    public static let showAsGrid = L10nText(ko: "격자로 보기", ja: "グリッド表示", zh: "网格显示", en: "Show as grid")
     public static let done = L10nText(ko: "완료", ja: "完了", zh: "完成", en: "Done")
     public static let showAnswer = L10nText(ko: "정답 보기", ja: "答えを見る", zh: "看答案", en: "Show answer")
     public static let pass = L10nText(ko: "합격", ja: "合格", zh: "通过", en: "Pass")
@@ -298,7 +300,7 @@ public enum L {
         ko: "JLPT 유형별 학습", ja: "JLPT 出題形式別の学習",
         zh: "JLPT题型学习", en: "Study by JLPT section")
     public static let kankenContextDesc = L10nText(
-        ko: "문맥에 맞는 단어", ja: "文脈に合う語", zh: "符合文意的词", en: "The word that fits the sentence")
+        ko: "빈칸에 들어갈 알맞은 말 고르기", ja: "空欄に入る語を選ぶ", zh: "选出适合填入空格的词", en: "Choose the word that fits the blank")
     public static let kankenStrokesDesc = L10nText(
         ko: "한자의 총획수", ja: "総画数", zh: "总笔画数", en: "The kanji's stroke count")
     public static let kankenYojiDesc = L10nText(

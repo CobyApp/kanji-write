@@ -48,7 +48,7 @@ public struct KanjiListRow: View {
                         readingLine(L.onReading[language], kanji.onReadings, Palette.sky)
                     }
                     if !kanji.kunReadings.isEmpty {
-                        readingLine(L.kunReading[language], kanji.kunReadings, Palette.mint)
+                        readingLine(L.kunReading[language], kanji.kunReadingsForDisplay, Palette.mint)
                     }
                 }
                 Spacer(minLength: 0)

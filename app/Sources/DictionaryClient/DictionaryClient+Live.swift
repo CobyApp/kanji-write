@@ -123,28 +123,10 @@ extension DictionaryClient: DependencyKey {
                     SELECT w.id, w.surface, w.reading_kana FROM word w
                     JOIN word_kanji wk ON wk.word_id = w.id
                     WHERE wk.kanji_id = ?
-                    ORDER BY w.is_common DESC, w.id
+                    ORDER BY \(Self.jlptOrderSQL), w.is_common DESC, w.id
                     LIMIT ?
                     """, arguments: [kanjiID, limit])
-                return try rows.map { row in
-                    let id: Int = row["id"]
-                    let meaning = try String.fetchOne(
-                        db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = 'en' LIMIT 1",
-                        arguments: [id])
-                    let meaningKo = try String.fetchOne(
-                        db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = 'ko' LIMIT 1",
-                        arguments: [id])
-                    let meaningJa = try String.fetchOne(
-                        db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = 'ja' LIMIT 1",
-                        arguments: [id])
-                    let meaningZh = try String.fetchOne(
-                        db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = 'zh' LIMIT 1",
-                        arguments: [id])
-                    return WordEntry(
-                        id: id, surface: row["surface"],
-                        reading: row["reading_kana"], meaningEn: meaning, meaningKo: meaningKo,
-                        meaningJa: meaningJa, meaningZh: meaningZh)
-                }
+                return try rows.map { try Self.wordEntry(db, $0) }
             }
         },
         verbs: { kanjiID, limit in
@@ -161,18 +143,7 @@ extension DictionaryClient: DependencyKey {
                     ORDER BY w.is_common DESC, LENGTH(w.surface), w.id
                     LIMIT ?
                     """, arguments: [kanjiID, limit])
-                return try rows.map { row in
-                    let id: Int = row["id"]
-                    func gloss(_ lang: String) throws -> String? {
-                        try String.fetchOne(
-                            db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = ? LIMIT 1",
-                            arguments: [id, lang])
-                    }
-                    return WordEntry(
-                        id: id, surface: row["surface"], reading: row["reading_kana"],
-                        meaningEn: try gloss("en"), meaningKo: try gloss("ko"),
-                        meaningJa: try gloss("ja"), meaningZh: try gloss("zh"))
-                }
+                return try rows.map { try Self.wordEntry(db, $0) }
             }
         },
         sentences: { kanjiID, limit in
@@ -184,7 +155,7 @@ extension DictionaryClient: DependencyKey {
                     SELECT s.id, s.text_ja FROM sentence s
                     JOIN sentence_kanji sk ON sk.sentence_id = s.id
                     WHERE sk.kanji_id = ?
-                    ORDER BY s.id
+                    ORDER BY \(Self.exampleOrderSQL), s.id
                     LIMIT ?
                     """, arguments: [kanjiID, limit])
                 return try rows.map { row in
@@ -266,16 +237,7 @@ extension DictionaryClient: DependencyKey {
                 guard let row = try Row.fetchOne(
                     db, sql: "SELECT id, surface, reading_kana FROM word WHERE id = ?",
                     arguments: [wordID]) else { return nil }
-                let id: Int = row["id"]
-                func gloss(_ lang: String) throws -> String? {
-                    try String.fetchOne(
-                        db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = ? LIMIT 1",
-                        arguments: [id, lang])
-                }
-                return WordEntry(
-                    id: id, surface: row["surface"], reading: row["reading_kana"],
-                    meaningEn: try gloss("en"), meaningKo: try gloss("ko"),
-                    meaningJa: try gloss("ja"), meaningZh: try gloss("zh"))
+                return try Self.wordEntry(db, row)
             }
         },
         sentencesForWord: { wordID, limit in
@@ -285,7 +247,7 @@ extension DictionaryClient: DependencyKey {
                     SELECT s.id, s.text_ja FROM sentence s
                     JOIN sentence_word sw ON sw.sentence_id = s.id
                     WHERE sw.word_id = ?
-                    ORDER BY LENGTH(s.text_ja), s.id
+                    ORDER BY \(Self.exampleOrderSQL), LENGTH(s.text_ja), s.id
                     LIMIT ?
                     """, arguments: [wordID, limit])
                 return try rows.map { row in
@@ -309,7 +271,8 @@ extension DictionaryClient: DependencyKey {
                 let surface = try String.fetchOne(
                     db, sql: "SELECT surface FROM word WHERE id = ?", arguments: [wordID]) ?? ""
                 let rows = try Row.fetchAll(db, sql: """
-                    SELECT k.id, k.literal, k.stroke_count, k.grade, k.jlpt_level
+                    SELECT k.id, k.literal, k.stroke_count, k.grade, k.jlpt_level,
+                           k.kanken_level, k.radical
                     FROM kanji k JOIN word_kanji wk ON wk.kanji_id = k.id
                     WHERE wk.word_id = ?
                     """, arguments: [wordID])
@@ -329,7 +292,9 @@ extension DictionaryClient: DependencyKey {
                     return Kanji(
                         id: id, literal: row["literal"], strokeCount: row["stroke_count"],
                         grade: row["grade"], jlptLevel: row["jlpt_level"],
-                        onReadings: onReadings, kunReadings: kunReadings)
+                        kankenLevel: row["kanken_level"],
+                        onReadings: onReadings, kunReadings: kunReadings,
+                        radical: row["radical"])
                 }
                 // Order by first appearance in the surface (山 before 学 in "登山学").
                 func position(_ literal: String) -> Int {
@@ -368,29 +333,16 @@ extension DictionaryClient: DependencyKey {
                         )
                     )
                     -- A practice word, not a phrase: drop long entries like
-                    -- 「お誕生日おめでとうございます」 (~18 bytes ≈ 6 Japanese chars).
-                    AND LENGTH(w.surface) <= 18
-                    -- Lead with the words worth knowing: JLPT-tagged (core/frequent,
-                    -- and the ones with enriched multi-sense glosses) first, then
-                    -- common ones, and prefer real compound words over single
-                    -- kanji (those are the 한자 test's job) — so word practice opens
-                    -- on 圧縮/異常/衣装 rather than 否々 or a column of lone kanji.
-                    ORDER BY (w.jlpt_level IS NOT NULL) DESC, w.is_common DESC,
-                             (LENGTH(w.surface) >= 6) DESC, w.id
+                    -- 「お誕生日おめでとうございます」. (LENGTH counts characters.)
+                    AND LENGTH(w.surface) <= 7
+                    -- Easiest vocabulary first (N5 → N1, then untagged), common
+                    -- before rare, and real compound words before a column of
+                    -- single kanji — those are the 한자 test's job.
+                    ORDER BY \(Self.jlptOrderSQL), w.is_common DESC,
+                             (LENGTH(w.surface) >= 2) DESC, w.id
                     LIMIT ?
                     """, arguments: [level, target, limit])
-                return try rows.map { row in
-                    let id: Int = row["id"]
-                    func gloss(_ lang: String) throws -> String? {
-                        try String.fetchOne(
-                            db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = ? LIMIT 1",
-                            arguments: [id, lang])
-                    }
-                    return WordEntry(
-                        id: id, surface: row["surface"], reading: row["reading_kana"],
-                        meaningEn: try gloss("en"), meaningKo: try gloss("ko"),
-                        meaningJa: try gloss("ja"), meaningZh: try gloss("zh"))
-                }
+                return try rows.map { try Self.wordEntry(db, $0) }
             }
         },
         searchWords: { query, limit in
@@ -398,24 +350,17 @@ extension DictionaryClient: DependencyKey {
             let q = "%\(query)%"
             return try await queue.read { db -> [WordEntry] in
                 let rows = try Row.fetchAll(db, sql: """
-                    SELECT DISTINCT w.id, w.surface, w.reading_kana, w.is_common FROM word w
+                    SELECT w.id, w.surface, w.reading_kana FROM word w
                     LEFT JOIN word_gloss g ON g.word_id = w.id
                     WHERE w.surface LIKE ? OR w.reading_kana LIKE ? OR g.text LIKE ?
-                    ORDER BY w.is_common DESC, LENGTH(w.surface), w.id
+                    GROUP BY w.id
+                    -- What was typed exactly comes before words merely containing it.
+                    ORDER BY (w.surface = ? OR w.reading_kana = ?) DESC,
+                             MAX(g.text = ? COLLATE NOCASE) DESC,
+                             \(Self.jlptOrderSQL), w.is_common DESC, LENGTH(w.surface), w.id
                     LIMIT ?
-                    """, arguments: [q, q, q, limit])
-                return try rows.map { row in
-                    let id: Int = row["id"]
-                    func gloss(_ lang: String) throws -> String? {
-                        try String.fetchOne(
-                            db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = ? LIMIT 1",
-                            arguments: [id, lang])
-                    }
-                    return WordEntry(
-                        id: id, surface: row["surface"], reading: row["reading_kana"],
-                        meaningEn: try gloss("en"), meaningKo: try gloss("ko"),
-                        meaningJa: try gloss("ja"), meaningZh: try gloss("zh"))
-                }
+                    """, arguments: [q, q, q, query, query, query, limit])
+                return try rows.map { try Self.wordEntry(db, $0) }
             }
         },
         jlptQuestions: { kanjiIDs, perKanji in
@@ -459,9 +404,13 @@ extension DictionaryClient: DependencyKey {
         },
         examQuestions: { level, kind, limit in
             let queue = try openBundledDatabase()
-            let predicate = Self.kanjiLevelPredicate(level)
+            // A JLPT paper takes only questions written for that JLPT level: picking
+            // by kanji alone also drew in 漢検 書き取り on the same character, and
+            // dropped words whose kanji is listed at another level. 漢検 sections
+            // go by the kanji's 級, whichever exam the question was written for.
+            let predicate = ExamLevel(rawValue: level)?.exam == .jlpt
+                ? "q.level = ?" : Self.kanjiLevelPredicate(level)
             return try await queue.read { db -> [JLPTQuestion] in
-                // Questions for kanji at the level, of the requested kind.
                 // RANDOM() so each practice run draws a fresh set.
                 let rows = try Row.fetchAll(db, sql: """
                     SELECT q.id, q.kanji_id, q.level, q.kind, q.prompt, q.options,
@@ -625,17 +574,7 @@ extension DictionaryClient: DependencyKey {
                       AND LENGTH(w.surface) <= 5
                     ORDER BY RANDOM() LIMIT ?
                     """, arguments: [level, limit])
-                return rows.map { row in
-                    let id: Int = row["id"]
-                    func gloss(_ lang: String) -> String? {
-                        (try? String.fetchOne(
-                            db, sql: "SELECT text FROM word_gloss WHERE word_id=? AND lang=? LIMIT 1",
-                            arguments: [id, lang])) ?? nil
-                    }
-                    return WordEntry(id: id, surface: row["surface"], reading: row["reading_kana"],
-                                     meaningEn: gloss("en"), meaningKo: gloss("ko"),
-                                     meaningJa: gloss("ja"), meaningZh: gloss("zh"))
-                }
+                return try rows.map { try Self.wordEntry(db, $0) }
             }
         },
         examTaigirui: { level, relationOnly, limit in
@@ -727,18 +666,7 @@ extension DictionaryClient: DependencyKey {
                     ORDER BY id
                     LIMIT ?
                     """, arguments: [level, limit])
-                return try rows.map { row in
-                    let id: Int = row["id"]
-                    func gloss(_ lang: String) throws -> String? {
-                        try String.fetchOne(
-                            db, sql: "SELECT text FROM word_gloss WHERE word_id = ? AND lang = ? LIMIT 1",
-                            arguments: [id, lang])
-                    }
-                    return WordEntry(
-                        id: id, surface: row["surface"], reading: row["reading_kana"],
-                        meaningEn: try gloss("en"), meaningKo: try gloss("ko"),
-                        meaningJa: try gloss("ja"), meaningZh: try gloss("zh"))
-                }
+                return try rows.map { try Self.wordEntry(db, $0) }
             }
         },
         similarKanji: { kanjiID, limit in
@@ -788,6 +716,47 @@ extension DictionaryClient: DependencyKey {
     static let kankenRankSQL = """
         (CASE kanken_level WHEN '10級' THEN 1 WHEN '9級' THEN 2 WHEN '8級' THEN 3 WHEN '7級' THEN 4 WHEN '6級' THEN 5 WHEN '5級' THEN 6 WHEN '4級' THEN 7 WHEN '3級' THEN 8 WHEN '準2級' THEN 9 WHEN '2級' THEN 10 WHEN '準1級' THEN 11 WHEN '1級' THEN 12 ELSE 99 END)
         """
+
+    /// Vocabulary a learner meets first sorts first: N5 → N1, then untagged words.
+    static let jlptOrderSQL = """
+        CASE w.jlpt_level WHEN 'N5' THEN 0 WHEN 'N4' THEN 1 WHEN 'N3' THEN 2
+                          WHEN 'N2' THEN 3 WHEN 'N1' THEN 4 ELSE 5 END
+        """
+
+    /// Whole sentences before one-word exclamations (「何？」) and passages too long
+    /// to take in at a glance; within those, the ones with the easiest kanji, with
+    /// two grades' head start for the sentences written for this app.
+    static let exampleOrderSQL = """
+        (LENGTH(s.text_ja) NOT BETWEEN 8 AND 40), s.difficulty - 2 * (s.origin IS NOT NULL)
+        """
+
+    /// A word row (`id`, `surface`, `reading_kana`) with its meaning in all four
+    /// languages.
+    private static func wordEntry(_ db: Database, _ row: Row) throws -> WordEntry {
+        let id: Int = row["id"]
+        var glosses: [String: [String]] = [:]
+        for gloss in try Row.fetchAll(
+            db, sql: "SELECT lang, text FROM word_gloss WHERE word_id = ? ORDER BY id",
+            arguments: [id]
+        ) {
+            glosses[gloss["lang"], default: []].append(gloss["text"])
+        }
+        return WordEntry(
+            id: id, surface: row["surface"], reading: row["reading_kana"],
+            meaningEn: glosses["en"].map(shortGloss), meaningKo: glosses["ko"]?.first,
+            meaningJa: glosses["ja"]?.first, meaningZh: glosses["zh"]?.first)
+    }
+
+    /// JMdict splits an English meaning over several rows where the other
+    /// languages keep one line; join the leading senses so English isn't the
+    /// only language shown half a meaning, but stay short enough for a row.
+    static func shortGloss(_ senses: [String]) -> String {
+        var line = senses.first ?? ""
+        for sense in senses.dropFirst().prefix(2) where line.count + sense.count <= 42 {
+            line += "; " + sense
+        }
+        return line
+    }
 
     private static func makeYoji(_ row: Row) -> Yojijukugo {
         Yojijukugo(id: row["id"], yoji: row["yoji"], reading: row["reading"],

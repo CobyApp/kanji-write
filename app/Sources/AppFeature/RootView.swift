@@ -51,6 +51,8 @@ public struct RootView: View {
             } destination: { store in
                 pathDestination(store)
             }
+            // An overlay covers the screen; VoiceOver must not read what is under it.
+            .accessibilityHidden(store.session != nil || store.showSettings || showOnboarding)
 
             // Study / quiz / practice and settings are presented as full-screen
             // in-app overlays rather than a .fullScreenCover / .sheet: buttons
@@ -599,36 +601,12 @@ private struct YojiDetailView: View {
         }
         .safeAreaInset(edge: .bottom) {
             if store.siblings.count > 1 {
-                HStack(spacing: 12) {
-                    yojiNavButton(L.prev[appLanguage], icon: "chevron.left", trailingIcon: false,
-                                  enabled: store.hasPrev) { store.send(.showSibling(delta: -1)) }
-                    yojiNavButton(L.next[appLanguage], icon: "chevron.right", trailingIcon: true,
-                                  enabled: store.hasNext) { store.send(.showSibling(delta: 1)) }
+                PagerBar(language: appLanguage, hasPrev: store.hasPrev, hasNext: store.hasNext) {
+                    store.send(.showSibling(delta: $0))
                 }
-                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
-                .readableWidth(sizeClass)
-                .background(Palette.background)
             }
         }
         .task { store.send(.onAppear) }
-    }
-
-    private func yojiNavButton(_ title: String, icon: String, trailingIcon: Bool,
-                               enabled: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                if !trailingIcon { Image(systemName: icon).font(.system(size: 13, weight: .bold)) }
-                Text(title).font(.kawaii(16, weight: .bold, language: appLanguage))
-                if trailingIcon { Image(systemName: icon).font(.system(size: 13, weight: .bold)) }
-            }
-            .foregroundStyle(enabled ? .white : Palette.inkSoft)
-            .frame(maxWidth: .infinity).padding(.vertical, 13)
-            .background(enabled ? Palette.accent : Palette.card)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(enabled ? .clear : Palette.ink.opacity(0.08), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
     }
 
     private var headerCard: some View {
@@ -728,7 +706,7 @@ struct KanjiCardList: View {
                         gridReading(L.onReading[appLanguage], kanji.onReadings, Palette.sky)
                     }
                     if !kanji.kunReadings.isEmpty {
-                        gridReading(L.kunReading[appLanguage], kanji.kunReadings, Palette.mint)
+                        gridReading(L.kunReading[appLanguage], kanji.kunReadingsForDisplay, Palette.mint)
                     }
                 }
             }
@@ -759,9 +737,11 @@ struct KanjiCardList: View {
 /// `dictGridMode` flag.
 struct GridToggleButton: View {
     @AppStorage("dictGridMode") private var gridMode = false
+    @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
     var body: some View {
         CircleButton(gridMode ? "list.bullet" : "square.grid.2x2", size: 34) {
             withAnimation(.easeInOut(duration: 0.2)) { gridMode.toggle() }
         }
+        .accessibilityLabel(gridMode ? L.showAsList[appLanguage] : L.showAsGrid[appLanguage])
     }
 }

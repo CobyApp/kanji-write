@@ -77,9 +77,9 @@ extension L {
         exam == .kanken ? kankenRealExamSub[language] : jlptRealExamSub[language]
     }
     private static let jlptRealExamSub = L10nText(
-        ko: "문자·어휘 파트를 실제 시험의 문제 구성과 문항 수로", ja: "文字・語彙を本番の大問構成と問題数で",
-        zh: "按正式考试的大题结构和题数练习文字・词汇部分",
-        en: "The vocabulary part, with the real test's sections and question counts")
+        ko: "문자·어휘를 실제 시험과 같은 구성으로", ja: "文字・語彙を本番と同じ構成で",
+        zh: "文字词汇部分，题型题数同正式考试",
+        en: "The vocabulary part, laid out like the real test")
     private static let kankenRealExamSub = L10nText(
         ko: "실제 시험지와 같은 문제 구성·배점·시간. 채점은 끝나고 한 번에",
         ja: "本番と同じ大問構成・配点・時間。採点は最後にまとめて",

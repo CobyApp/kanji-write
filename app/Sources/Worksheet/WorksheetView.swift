@@ -149,9 +149,9 @@ public struct WorksheetView: View {
             }
         }
         // 훈독 (kun).
-        let kun = kanji.kunReadings.joined(separator: "、")
+        let kun = kanji.kunReadingsForDisplay.joined(separator: "、")
         if !kun.isEmpty {
-            let pool = store.queue.map { $0.kunReadings.joined(separator: "、") }
+            let pool = store.queue.map { $0.kunReadingsForDisplay.joined(separator: "、") }
             let options = quizOptions(answer: kun, pool: pool, rng: &rng)
             if options.count >= 2 {
                 candidates.append(StudyQuizSpec(
@@ -396,7 +396,7 @@ public struct WorksheetView: View {
                         readingRow(L.onReading[appLanguage], kanji.onReadings, Palette.sky)
                     }
                     if !kanji.kunReadings.isEmpty {
-                        readingRow(L.kunReading[appLanguage], kanji.kunReadings, Palette.mint)
+                        readingRow(L.kunReading[appLanguage], kanji.kunReadingsForDisplay, Palette.mint)
                     }
                 }
             }
@@ -551,7 +551,7 @@ public struct WorksheetView: View {
                     ForEach(store.sentences) { sentence in
                         HStack(alignment: .top, spacing: 8) {
                             VStack(alignment: .leading, spacing: 4) {
-                                RubyText(sentence.textJa, size: 20)
+                                RubyText(sentence.textJa, size: 20, highlight: store.current?.literal)
                                 if let translation = localizedTranslation(sentence.translations, appLanguage),
                                    !translation.isEmpty {
                                     Text(translation)

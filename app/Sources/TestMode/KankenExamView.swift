@@ -310,7 +310,7 @@ public struct KankenExamView: View {
         let tried = weak.contains { store.state.stat(for: $0) != nil }
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 14) {
-                Image(systemName: "scope")
+                Image(systemName: "scope").accessibilityHidden(true)
                     .font(.system(size: 19, weight: .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 44, height: 44)
                     .background(Palette.surface)

@@ -146,7 +146,7 @@ public struct PracticeFeature {
                 return levelKanji.map { k in
                     PracticeItem(
                         id: k.id, answer: k.literal, glosses: glossesByID[k.id] ?? [:],
-                        onReadings: k.onReadings, kunReadings: k.kunReadings,
+                        onReadings: k.onReadings, kunReadings: k.kunReadingsForDisplay,
                         radical: k.radicalGlyph, strokeOrderKanjiID: k.id)
                 }
             case .yoji:
@@ -315,7 +315,7 @@ public struct PracticeFeature {
                 guard let k = kanji[id: id] else { return nil }
                 return PracticeItem(
                     id: k.id, answer: k.literal, glosses: glosses[k.id] ?? [:],
-                    onReadings: k.onReadings, kunReadings: k.kunReadings,
+                    onReadings: k.onReadings, kunReadings: k.kunReadingsForDisplay,
                     radical: k.radicalGlyph, strokeOrderKanjiID: k.id)
             }
             return .send(.favoriteItemsLoaded(items))

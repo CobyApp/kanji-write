@@ -40,36 +40,12 @@ public struct WordDetailView: View {
         }
         .safeAreaInset(edge: .bottom) {
             if store.siblings.count > 1 {
-                HStack(spacing: 12) {
-                    siblingButton(L.prev[appLanguage], icon: "chevron.left", trailingIcon: false,
-                                  enabled: store.hasPrev) { store.send(.showSibling(delta: -1)) }
-                    siblingButton(L.next[appLanguage], icon: "chevron.right", trailingIcon: true,
-                                  enabled: store.hasNext) { store.send(.showSibling(delta: 1)) }
+                PagerBar(language: appLanguage, hasPrev: store.hasPrev, hasNext: store.hasNext) {
+                    store.send(.showSibling(delta: $0))
                 }
-                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
-                .readableWidth(sizeClass)
-                .background(Palette.background)
             }
         }
         .task { store.send(.onAppear) }
-    }
-
-    private func siblingButton(_ title: String, icon: String, trailingIcon: Bool,
-                               enabled: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                if !trailingIcon { Image(systemName: icon).font(.system(size: 13, weight: .bold)) }
-                Text(title).font(.kawaii(16, weight: .bold, language: appLanguage))
-                if trailingIcon { Image(systemName: icon).font(.system(size: 13, weight: .bold)) }
-            }
-            .foregroundStyle(enabled ? .white : Palette.inkSoft)
-            .frame(maxWidth: .infinity).padding(.vertical, 13)
-            .background(enabled ? Palette.accent : Palette.card)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(enabled ? .clear : Palette.ink.opacity(0.08), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
     }
 
     private var header: some View {
@@ -81,7 +57,7 @@ public struct WordDetailView: View {
                 SpeakButton(store.word.surface)
             }
             Text(store.word.reading)
-                .font(.kawaii(17)).foregroundStyle(Palette.inkSoft)
+                .font(.kawaiiJP(17)).foregroundStyle(Palette.inkSoft)
             if let meaning = wordMeaning(store.word, appLanguage) {
                 Text(meaning)
                     .font(.kawaii(18, weight: .semibold, language: appLanguage))
@@ -114,7 +90,8 @@ public struct WordDetailView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         // Furigana over the example, same as the kanji detail — the
                         // reading aid shouldn't depend on which screen you came from.
-                        RubyText(sentence.textJa, size: 16)
+                        RubyText(sentence.textJa, size: 18, highlight: store.word.surface,
+                                 highlightReading: store.word.reading)
                         if let translation = localizedTranslation(sentence.translations, appLanguage) {
                             Text(translation).font(.kawaii(14, language: appLanguage))
                                 .foregroundStyle(Palette.inkSoft)

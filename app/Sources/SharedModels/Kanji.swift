@@ -70,6 +70,18 @@ public struct Kanji: Equatable, Identifiable, Sendable {
         radical.flatMap(kangxiRadical)
     }
 
+    /// The kun readings as a learner expects to see them. KANJIDIC marks okurigana
+    /// with a dot and affixes with a hyphen (た.べる, -がね); show た(べる), がね.
+    public var kunReadingsForDisplay: [String] {
+        var seen = Set<String>()
+        return kunReadings.compactMap { raw in
+            let parts = raw.replacingOccurrences(of: "-", with: "")
+                .split(separator: ".", maxSplits: 1).map(String.init)
+            let shown = parts.count == 2 ? "\(parts[0])(\(parts[1]))" : parts.first ?? ""
+            return !shown.isEmpty && seen.insert(shown).inserted ? shown : nil
+        }
+    }
+
     /// This kanji's level for the given exam (jlptLevel or kankenLevel).
     public func level(for exam: ExamType) -> ExamLevel? {
         switch exam {

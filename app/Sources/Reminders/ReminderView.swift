@@ -104,17 +104,13 @@ public struct ReminderView: View {
     }
 
     private var resetCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(L.resetProgress[appLanguage], accent: Palette.pink)
-            Button(role: .destructive) { showResetConfirm = true } label: {
-                Text(L.resetProgress[appLanguage])
-                    .font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.pinkDeep)
-                    .frame(maxWidth: .infinity).padding(.vertical, 12)
-                    .background(Palette.surface).clipShape(Capsule())
-                    .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
-            }
-            .buttonStyle(.plain)
+        Button(role: .destructive) { showResetConfirm = true } label: {
+            Text(L.resetProgress[appLanguage])
+                .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.pinkDeep)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .roundedCard()
     }
 }

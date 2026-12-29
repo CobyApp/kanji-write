@@ -36,8 +36,7 @@ public struct KanjiDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top) {
             // 단어장(보관함) toggle — the kanji joins the same collection the Home
-            // 단어장 manages — and the stroke-checked writing canvas, which had
-            // no way in once its button was dropped from this header.
+            // 단어장 manages.
             NavHeader(title: store.kanji.literal, onBack: { dismiss() }) {
                 CircleButton(store.isBookmarked ? "bookmark.fill" : "bookmark", size: 34) {
                     store.send(.toggleBookmark)
@@ -47,41 +46,13 @@ public struct KanjiDetailView: View {
             .background(Palette.background)
         }
         .safeAreaInset(edge: .bottom) {
-            if store.siblings.count > 1 { siblingNav }
+            if store.siblings.count > 1 {
+                PagerBar(language: appLanguage, hasPrev: store.hasPrev, hasNext: store.hasNext) {
+                    store.send(.showSibling(delta: $0))
+                }
+            }
         }
         .task { store.send(.onAppear) }
-    }
-
-    /// Prev/next through the list this kanji was opened from — step to the
-    /// neighbouring kanji without returning to the list.
-    private var siblingNav: some View {
-        HStack(spacing: 12) {
-            siblingButton(L.prev[appLanguage], icon: "chevron.left",
-                          enabled: store.hasPrev) { store.send(.showSibling(delta: -1)) }
-            siblingButton(L.next[appLanguage], icon: "chevron.right", trailingIcon: true,
-                          enabled: store.hasNext) { store.send(.showSibling(delta: 1)) }
-        }
-        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
-        .readableWidth(sizeClass)
-        .background(Palette.background)
-    }
-
-    private func siblingButton(_ title: String, icon: String, trailingIcon: Bool = false,
-                               enabled: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                if !trailingIcon { Image(systemName: icon).font(.system(size: 13, weight: .bold)) }
-                Text(title).font(.kawaii(16, weight: .bold, language: appLanguage))
-                if trailingIcon { Image(systemName: icon).font(.system(size: 13, weight: .bold)) }
-            }
-            .foregroundStyle(enabled ? .white : Palette.inkSoft)
-            .frame(maxWidth: .infinity).padding(.vertical, 13)
-            .background(enabled ? Palette.accent : Palette.card)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(enabled ? .clear : Palette.ink.opacity(0.08), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
     }
 
     private var header: some View {
@@ -118,7 +89,7 @@ public struct KanjiDetailView: View {
                 readingRow(L.onReading[appLanguage], store.kanji.onReadings)
             }
             if !store.kanji.kunReadings.isEmpty {
-                readingRow(L.kunReading[appLanguage], store.kanji.kunReadings)
+                readingRow(L.kunReading[appLanguage], store.kanji.kunReadingsForDisplay)
             }
         }
         .roundedCard()
@@ -142,6 +113,7 @@ public struct KanjiDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(L.strokeOrder[appLanguage], accent: Palette.mint)
             StrokeOrderPlayer(paths: store.strokePaths)
+                .frame(maxWidth: .infinity)
         }
         .roundedCard()
     }
@@ -182,7 +154,7 @@ public struct KanjiDetailView: View {
             ForEach(store.sentences) { sentence in
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        RubyText(sentence.textJa, size: 18)
+                        RubyText(sentence.textJa, size: 18, highlight: store.kanji.literal)
                         if let translation = localizedTranslation(sentence.translations, appLanguage) {
                             Text(translation).font(.kawaii(14, language: appLanguage))
                                 .foregroundStyle(Palette.inkSoft)

@@ -128,7 +128,8 @@ public struct StrokeOrderPlayer: View {
 
             Button(action: play) {
                 Label(L.play[appLanguage], systemImage: "play.circle.fill")
-                    .font(.kawaii(14, weight: .bold)).foregroundStyle(Palette.mint)
+                    .font(.kawaii(14, weight: .bold)).foregroundStyle(Palette.mintDeep)
+                    .frame(minHeight: 44).padding(.horizontal, 12).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }

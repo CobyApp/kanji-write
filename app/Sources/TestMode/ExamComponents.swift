@@ -50,7 +50,8 @@ struct ExamOptionList: View {
                         .stroke(stroke(option), lineWidth: 2))
                     .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                // Not .plain: it fades a disabled label, and with it the answer.
+                .buttonStyle(.bouncy)
                 .disabled(answered)
                 .accessibilityValue(accessibilityState(option))
             }
@@ -106,27 +107,37 @@ struct TypedReadingAnswer: View {
     private var answered: Bool { chosen != nil }
 
     var body: some View {
-        VStack(spacing: 12) {
+        // The submit button lives inside the field: below it, the keyboard —
+        // which is always up here — covered half of it.
+        HStack(spacing: 8) {
             TextField(L.typeReadingPlaceholder[language], text: $typed)
-                .font(.kawaiiJP(24, weight: .bold)).japaneseGlyphs()
-                .multilineTextAlignment(.center)
+                .font(.kawaiiJP(20, weight: .bold)).japaneseGlyphs()
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused($focused)
                 .submitLabel(.done)
                 .onSubmit(submit)
-                .padding(.vertical, 16).padding(.horizontal, 12)
-                .background(Palette.card)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .stroke(borderColor, lineWidth: 2))
+                .padding(.vertical, 18)
                 .disabled(answered)
             if !answered {
-                ExamPrimaryButton(title: submitTitle ?? L.checkAnswer[language], language: language,
-                                  action: submit)
-                    .disabled(ExamKana.normalize(typed).isEmpty)
+                let empty = ExamKana.normalize(typed).isEmpty
+                Button(action: submit) {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(empty ? Palette.inkSoft : .white)
+                        .frame(width: 44, height: 44)
+                        .background(empty ? Palette.surface : Palette.accent, in: Circle())
+                }
+                .buttonStyle(.bouncy)
+                .disabled(empty)
+                .accessibilityLabel(submitTitle ?? L.checkAnswer[language])
             }
         }
+        .padding(.leading, 20).padding(.trailing, 10)
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(borderColor, lineWidth: 2))
         .onAppear { focused = true }
     }
 

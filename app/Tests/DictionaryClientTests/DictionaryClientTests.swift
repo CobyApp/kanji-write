@@ -282,4 +282,76 @@ final class DictionaryClientTests: XCTestCase {
             )
         }
     }
+
+    // MARK: Content a learner relies on
+
+    func testEveryJLPTWordHasATranslatedExample() async throws {
+        let client = DictionaryClient.liveValue
+        for level in ["N5", "N4", "N3", "N2", "N1"] {
+            let words = try await client.jlptVocabulary(level, 3000)
+            XCTAssertFalse(words.isEmpty, level)
+            for word in words.shuffled().prefix(40) {
+                let examples = try await client.sentencesForWord(word.id, 1)
+                let first = try XCTUnwrap(examples.first, "\(level) \(word.surface)")
+                for language in ["ko", "zh", "en"] {
+                    XCTAssertFalse((first.translations[language] ?? "").isEmpty,
+                                   "\(word.surface) \(language)")
+                }
+                XCTAssertFalse([word.meaningKo, word.meaningJa, word.meaningZh, word.meaningEn]
+                    .contains { ($0 ?? "").isEmpty }, word.surface)
+            }
+        }
+    }
+
+    func testExamplesNeverComeFromInsideAnotherWord() async throws {
+        let client = DictionaryClient.liveValue
+        let osu = try await client.searchWords("雄", 20).first { $0.surface == "雄" && $0.reading == "おす" }
+        if let osu {
+            let examples = try await client.sentencesForWord(osu.id, 5)
+            XCTAssertFalse(examples.contains { $0.textJa.contains("英雄") })
+        }
+    }
+
+    func testJLPTPapersUseOnlyJLPTQuestions() async throws {
+        for kind in ["reading", "orthography", "context"] {
+            let questions = try await DictionaryClient.liveValue.examQuestions("N3", kind, 500)
+            XCTAssertFalse(questions.isEmpty, kind)
+            XCTAssertTrue(questions.allSatisfy { $0.level == "N3" }, kind)
+        }
+    }
+
+    func testBeginnerWordsLeadTheLevelList() async throws {
+        let words = try await DictionaryClient.liveValue.quizWords("10級", 200)
+        XCTAssertTrue(words.allSatisfy { $0.surface.count <= 7 })
+        XCTAssertFalse(words.prefix(20).contains { $0.surface == "見せびらかす" })
+    }
+
+    func testSearchPutsTheExactWordFirst() async throws {
+        let hits = try await DictionaryClient.liveValue.searchWords("水", 20)
+        XCTAssertEqual(hits.first?.surface, "水")
+    }
+
+    func testKanjiOpenedFromAWordKeepsItsLevelAndRadical() async throws {
+        let client = DictionaryClient.liveValue
+        let word = try await client.searchWords("お金", 5).first
+        let wordID = try XCTUnwrap(word).id
+        let parts = try await client.kanjiForWord(wordID)
+        let kanji = try XCTUnwrap(parts.first { $0.literal == "金" })
+        XCTAssertEqual(kanji.kankenLevel, "10級")
+        XCTAssertNotNil(kanji.radicalGlyph)
+    }
+
+    func testEnglishGlossJoinsLeadingSensesWithinARow() {
+        XCTAssertEqual(DictionaryClient.shortGloss(["to come near", "to bring near"]),
+                       "to come near; to bring near")
+        XCTAssertEqual(DictionaryClient.shortGloss([]), "")
+        XCTAssertLessThanOrEqual(
+            DictionaryClient.shortGloss(["a", String(repeating: "b", count: 60)]).count, 3)
+    }
+
+    func testKunReadingsDropDictionaryNotation() {
+        let kanji = Kanji(id: 1, literal: "上", strokeCount: 3, grade: nil, jlptLevel: nil,
+                          onReadings: [], kunReadings: ["うえ", "-うえ", "うわ-", "あ.げる", "-あ.げる"])
+        XCTAssertEqual(kanji.kunReadingsForDisplay, ["うえ", "うわ", "あ(げる)"])
+    }
 }

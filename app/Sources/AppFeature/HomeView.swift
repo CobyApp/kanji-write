@@ -134,6 +134,7 @@ struct HomeView: View {
                     .tag(HomeTab.dictionary)
             }
             .tint(Palette.accent)
+            .accessibilityHidden(showPlan || store.showWordbook || showWordReview || !flashcards.isEmpty)
             // The plan editor is a full-screen in-app overlay (same style as
             // settings). In-content buttons respond reliably on Mac Catalyst.
             if showPlan { planOverlay.zIndex(1) }
@@ -339,23 +340,11 @@ struct HomeView: View {
 
     /// A slim home entry that opens the plan editor sheet.
     private var planButton: some View {
-        Button { withAnimation(.easeOut(duration: 0.18)) { showPlan = true } } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "target")
-                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L.studyPlan[appLanguage])
-                        .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
-                    Text("\(targetLevel) · \(L.perDayRate(newPerDay, appLanguage))")
-                        .font(.kawaii(13)).foregroundStyle(Palette.inkSoft)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.inkSoft)
-            }
-            .cardBackground()
+        launcher(icon: "target", title: L.studyPlan[appLanguage],
+                 subtitle: "\(targetLevel) · \(L.perDayRate(newPerDay, appLanguage))", count: nil,
+                 soft: Palette.lavenderSoft, accent: Palette.lavender) {
+            withAnimation(.easeOut(duration: 0.18)) { showPlan = true }
         }
-        .buttonStyle(.bouncy)
     }
 
     /// The full plan editor, shown in the plan sheet. Both fields are live-linked:
@@ -765,7 +754,7 @@ struct HomeView: View {
     private var kanjiFlashcards: [FlashcardItem] {
         bookmarkedKanji.map { kanji in
             let on = kanji.onReadings.isEmpty ? nil : "\(L.onReading[appLanguage]) \(kanji.onReadings.prefix(4).joined(separator: "、"))"
-            let kun = kanji.kunReadings.isEmpty ? nil : "\(L.kunReading[appLanguage]) \(kanji.kunReadings.prefix(4).joined(separator: "、"))"
+            let kun = kanji.kunReadings.isEmpty ? nil : "\(L.kunReading[appLanguage]) \(kanji.kunReadingsForDisplay.prefix(4).joined(separator: "、"))"
             return FlashcardItem(
                 id: kanji.id, front: kanji.literal, frontReading: nil,
                 back: kanjiGloss(store.review.glosses[kanji.id] ?? [:], appLanguage) ?? "",
