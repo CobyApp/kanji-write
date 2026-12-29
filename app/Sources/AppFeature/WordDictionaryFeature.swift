@@ -20,8 +20,18 @@ public struct WordDictionaryFeature {
         /// true = 표현(expression) dictionary (phrases); false = plain 단어 dictionary.
         public var expressions = false
 
-        public init(expressions: Bool = false) {
+        /// Opened as Home's search: also matches kanji, and starts in the field.
+        public let kanji: [Kanji]
+        public let glosses: [Int: [String: String]]
+        public let startsSearching: Bool
+        public var kanjiResults: [Kanji] = []
+
+        public init(expressions: Bool = false, kanji: [Kanji] = [],
+                    glosses: [Int: [String: String]] = [:], startsSearching: Bool = false) {
             self.expressions = expressions
+            self.kanji = kanji
+            self.glosses = glosses
+            self.startsSearching = startsSearching
         }
 
         public var isSearching: Bool {
@@ -46,6 +56,7 @@ public struct WordDictionaryFeature {
         case levelLoaded([WordEntry])
         case searchLoaded(query: String, [WordEntry])
         case wordSelected(WordEntry)   // delegate → parent pushes the word detail
+        case kanjiSelected(Kanji)      // delegate → parent pushes the kanji detail
     }
 
     private enum CancelID { case search }
@@ -78,6 +89,8 @@ public struct WordDictionaryFeature {
 
             case let .searchChanged(text):
                 state.searchText = text
+                state.kanjiResults = state.isSearching
+                    ? matchingKanji(text, in: state.kanji, glosses: state.glosses) : []
                 guard state.isSearching else {
                     state.searchResults = []
                     return .cancel(id: CancelID.search)
@@ -93,7 +106,7 @@ public struct WordDictionaryFeature {
                 state.searchResults = results
                 return .none
 
-            case .wordSelected:
+            case .wordSelected, .kanjiSelected:
                 return .none  // handled by the parent (navigation)
             }
         }
@@ -116,4 +129,13 @@ public struct WordDictionaryFeature {
             await send(.levelLoaded(words))
         }
     }
+}
+
+/// Kanji for a search: the ones typed, in the order typed (学校 → 学, 校), then those
+/// whose reading or meaning matches.
+func matchingKanji(_ query: String, in kanji: [Kanji], glosses: [Int: [String: String]]) -> [Kanji] {
+    let typed = query.compactMap { character in kanji.first { $0.literal == String(character) } }
+    let matched = kanji.filter { searchMatches($0, query, meaning: glosses[$0.id]?.values.joined(separator: " ")) }
+    var seen = Set<Int>()
+    return Array((typed + matched).filter { seen.insert($0.id).inserted }.prefix(30))
 }

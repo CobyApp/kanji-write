@@ -150,7 +150,7 @@ public struct KankenExamView: View {
                     Text(L.realExamStart[appLanguage])
                         .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(Palette.accent)
+                        .background(Palette.ink)
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.bouncy)
@@ -256,7 +256,7 @@ public struct KankenExamView: View {
                     .font(.kawaiiJP(20, weight: .bold)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .frame(width: 44, height: 44)
-                    .background(Palette.surface)
+                    .background(Palette.vivid(tint.soft))
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     // Title + localized name stack vertically and wrap. Keeping
@@ -335,7 +335,7 @@ public struct KankenExamView: View {
                     Text(L.weakMixStart[appLanguage])
                         .font(.kawaii(15, weight: .bold, language: appLanguage)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .background(Palette.accent).clipShape(Capsule())
+                        .background(Palette.ink).clipShape(Capsule())
                 }
                 .buttonStyle(.bouncy)
             }
@@ -680,7 +680,7 @@ public struct KankenExamView: View {
                     Text(L.quizAgain[appLanguage])
                         .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).padding(.vertical, 13)
-                        .background(Palette.accent).clipShape(Capsule())
+                        .background(Palette.ink).clipShape(Capsule())
                 }
                 .buttonStyle(.bouncy)
                 Button { store.send(.exitToHub) } label: {

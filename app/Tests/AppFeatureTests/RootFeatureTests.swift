@@ -36,6 +36,30 @@ final class RootFeatureTests: XCTestCase {
         XCTAssertFalse(store.state.showSettings)
     }
 
+    func testSearchListsTypedKanjiFirst() {
+        let glosses = [1: ["en": "mountain"], 2: ["en": "study"]]
+        XCTAssertEqual(matchingKanji("学山", in: [.yama, .gaku], glosses: glosses).map(\.literal), ["学", "山"])
+        XCTAssertEqual(matchingKanji("mountain", in: [.yama, .gaku], glosses: glosses).map(\.literal), ["山"])
+    }
+
+    func testHomeSearchAndSpeedQuizOpen() async {
+        var initial = RootFeature.State()
+        initial.review.kanji = IdentifiedArray(uniqueElements: [.yama])
+        let store = TestStore(initialState: initial) { RootFeature() }
+        store.exhaustivity = .off
+
+        await store.send(.openSearch)
+        guard case let .wordDictionary(search) = store.state.path.first else {
+            return XCTFail("expected search pushed")
+        }
+        XCTAssertTrue(search.startsSearching)
+        XCTAssertEqual(search.kanji.map(\.literal), ["山"])
+
+        await store.send(.startSpeedQuiz(level: "N5"))
+        guard case let .speed(quiz) = store.state.session else { return XCTFail("expected the speed quiz") }
+        XCTAssertEqual(quiz.level, "N5")
+    }
+
     func testOpenDictionaryPushesBrowse() async {
         var initial = RootFeature.State()
         initial.review.kanji = IdentifiedArray(uniqueElements: [.yama])

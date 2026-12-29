@@ -116,7 +116,7 @@ struct FlashcardView: View {
                 Text(atEnd ? L.done[appLanguage] : L.next[appLanguage])
                     .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(Palette.accent)
+                    .background(Palette.ink)
                     .clipShape(Capsule())
             }
             .buttonStyle(.bouncy)

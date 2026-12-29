@@ -189,12 +189,27 @@ public struct AuroraBackground: View {
 public struct ConfettiView: View {
     let count: Int
     @State private var fall = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(count: Int = 40) { self.count = count }
+    public init(count: Int = 44) { self.count = count }
 
-    // Minimal redesign: no confetti. Kept as a no-op view so completion screens
-    // that overlay it need no change.
-    public var body: some View { EmptyView() }
+    public var body: some View {
+        GeometryReader { geo in
+            ForEach(0..<(reduceMotion ? 0 : count), id: \.self) { i in
+                let x = CGFloat((i * 61) % 100) / 100
+                RoundedRectangle(cornerRadius: 3)
+                    .fill([Palette.accent, .white, Pop.blue.color, Pop.mint.color, Pop.violet.color][i % 5])
+                    .frame(width: 10, height: CGFloat(12 + (i * 7) % 10))
+                    .rotationEffect(.degrees(fall ? Double(200 + (i * 53) % 400) : 0))
+                    .position(x: geo.size.width * x, y: fall ? geo.size.height + 40 : -30)
+                    .animation(.easeIn(duration: 1.6 + Double(i % 7) * 0.2).delay(Double(i % 9) * 0.07),
+                               value: fall)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear { fall = true }
+    }
 }
 
 /// A looping celebratory bounce + wiggle for a badge/emoji on completion screens.

@@ -279,7 +279,7 @@ struct ExamPrimaryButton: View {
             Text(title)
                 .font(.kawaii(16, weight: .bold, language: language)).foregroundStyle(.white)
                 .frame(maxWidth: .infinity).padding(.vertical, 14)
-                .background(Palette.accent).clipShape(Capsule())
+                .background(Palette.ink).clipShape(Capsule())
         }
         .buttonStyle(.bouncy)
     }

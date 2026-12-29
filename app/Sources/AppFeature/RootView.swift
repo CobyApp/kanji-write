@@ -11,10 +11,9 @@ import TestMode
 import Worksheet
 import WritingCanvas
 
-/// The app shell — Home (three tabs: study, exam, dictionaries) at the root. Details (kanji /
+/// The app shell — Home at the root. Details (kanji /
 /// word / dictionary / writing) push onto a single navigation stack; study,
 /// review, and practice open as full-screen sessions; settings is a sheet.
-/// Pushed screens and sessions cover the tab bar.
 public struct RootView: View {
     @Bindable public var store: StoreOf<RootFeature>
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
@@ -175,6 +174,8 @@ private func sessionView(_ store: StoreOf<RootFeature.Session>) -> some View {
         QuizView(store: s)
     case let .kanken(s):
         KankenExamView(store: s)
+    case let .speed(s):
+        SpeedQuizView(store: s)
     }
 }
 
@@ -201,8 +202,6 @@ func pathDestination(_ store: StoreOf<RootFeature.Path>) -> some View {
         YojiDetailView(store: s)
     case let .radicalDictionary(s):
         RadicalReferenceView(store: s)
-    case let .stats(s):
-        StatsView(store: s)
     }
 }
 
@@ -260,10 +259,11 @@ private struct DictionaryPathView: View {
                     LazyVStack(spacing: 10) {
                         ForEach(Array(levels().enumerated()), id: \.element.id) { index, level in
                             let count = kanjiIn(store.kanji, in: level).count
-                            let tint = Palette.tint(index)
                             Button { store.send(.levelSelected(level)) } label: {
                                 HStack(spacing: 14) {
-                                    Circle().fill(tint.accent).frame(width: 10, height: 10)
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(Pop.cycle(index).color).frame(width: 40, height: 40)
+                                        .overlay { PopGlyph("漢", size: 26) }
                                     Text(level.label)
                                         .font(.kawaii(17, weight: .bold)).foregroundStyle(Palette.ink)
                                     Spacer()
@@ -324,7 +324,10 @@ private struct WordDictionaryView: View {
         ZStack {
             Palette.background.ignoresSafeArea()
             if store.isSearching {
-                wordList(store.visibleResults)
+                VStack(spacing: 0) {
+                    if !store.kanjiResults.isEmpty { kanjiStrip }
+                    wordList(store.visibleResults)
+                }
             } else {
                 VStack(spacing: 12) {
                     levelChips
@@ -335,7 +338,7 @@ private struct WordDictionaryView: View {
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top) {
             VStack(spacing: 10) {
-                NavHeader(title: L.wordDictionary[appLanguage],
+                NavHeader(title: (store.startsSearching ? L.search : L.wordDictionary)[appLanguage],
                           onBack: { dismiss() }) { GridToggleButton() }
                 // 단어 / 표현 split into one dictionary — the two draw from the same
                 // data, so this just filters (was two separate Home tiles).
@@ -347,7 +350,9 @@ private struct WordDictionaryView: View {
                 .padding(.horizontal, 16)
                 .readableWidth(sizeClass)
                 SearchField(text: searchBinding,
-                            placeholder: (store.expressions ? L.expressionSearchPrompt : L.wordSearchPrompt)[appLanguage])
+                            placeholder: (store.startsSearching ? L.searchEverything
+                                : store.expressions ? L.expressionSearchPrompt : L.wordSearchPrompt)[appLanguage],
+                            startsFocused: store.startsSearching)
                     .padding(.horizontal, 16)
                     .readableWidth(sizeClass)
             }
@@ -380,6 +385,36 @@ private struct WordDictionaryView: View {
             .padding(.horizontal, 16).padding(.top, 12)
         }
         .scrollIndicators(.hidden)
+        .readableWidth(sizeClass)
+    }
+
+    /// Kanji that match the search, above the words.
+    private var kanjiStrip: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 10) {
+                ForEach(Array(store.kanjiResults.enumerated()), id: \.element.id) { index, kanji in
+                    let meaning = shortKanjiGloss(kanji, store.glosses[kanji.id] ?? [:], appLanguage)
+                    Button { store.send(.kanjiSelected(kanji)) } label: {
+                        VStack(spacing: 2) {
+                            PopGlyph(kanji.literal, size: 60)
+                            Text(meaning)
+                                .font(.kawaii(12, weight: .bold, language: appLanguage))
+                                .foregroundStyle(Palette.ink).lineLimit(1)
+                        }
+                        .padding(.horizontal, 8)
+                        .frame(width: 96, height: 104)
+                        .background(Pop.cycle(index).color)
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    }
+                    .buttonStyle(.bouncy)
+                    .accessibilityLabel("\(kanji.literal), \(meaning)")
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .scrollIndicators(.hidden)
+        .frame(height: 104)
+        .padding(.top, 14)
         .readableWidth(sizeClass)
     }
 
@@ -639,6 +674,17 @@ func kanjiGloss(_ glosses: [String: String], _ language: AppLanguage) -> String?
         if let value = glosses[key], !value.isEmpty { return value }
     }
     return glosses.values.first(where: { !$0.isEmpty })
+}
+
+/// Just the first sense, for a card or tile: "one; one radical (no.1)" → "one".
+/// Chinese often opens with the character itself (乙，第二), which says nothing
+/// under a big 乙, so then the next sense is used.
+func shortKanjiGloss(_ kanji: Kanji, _ glosses: [String: String], _ language: AppLanguage) -> String {
+    let full = kanjiGloss(glosses, language) ?? ""
+    let senses = full.split(whereSeparator: { ";；,、，".contains($0) }).map {
+        $0.trimmingCharacters(in: .whitespaces)
+    }
+    return senses.first { !$0.isEmpty && $0 != kanji.literal } ?? full
 }
 
 /// A scrolling list of kanji cards, reused by search results and every level list.

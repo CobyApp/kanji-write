@@ -180,7 +180,7 @@ public struct PracticeView: View {
                     Text(L.writeTestStart[appLanguage])
                         .font(.kawaii(17, weight: .bold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).padding(.vertical, 15)
-                        .background(Palette.accent).clipShape(Capsule())
+                        .background(Palette.ink).clipShape(Capsule())
                         .shadow(color: Palette.accent.opacity(0.35), radius: 10, y: 5)
                 }
                 .buttonStyle(.bouncy)
@@ -470,7 +470,7 @@ public struct PracticeView: View {
                 Text(store.isLast ? L.writeSeeResult[appLanguage] : L.next[appLanguage])
                     .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(Palette.accent)
+                    .background(Palette.ink)
                     .clipShape(Capsule())
             }
             .buttonStyle(.bouncy)
@@ -582,7 +582,7 @@ public struct PracticeView: View {
                         Text(L.writeRetest[appLanguage])
                             .font(.kawaii(15, weight: .bold)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity).padding(.vertical, 14)
-                            .background(Palette.accent).clipShape(Capsule())
+                            .background(Palette.ink).clipShape(Capsule())
                     }
                     .buttonStyle(.bouncy)
                 }

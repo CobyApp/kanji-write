@@ -84,9 +84,13 @@ public struct SearchField: View {
     @Binding private var text: String
     private let placeholder: String
 
-    public init(text: Binding<String>, placeholder: String) {
+    private let startsFocused: Bool
+    @FocusState private var focused: Bool
+
+    public init(text: Binding<String>, placeholder: String, startsFocused: Bool = false) {
         self._text = text
         self.placeholder = placeholder
+        self.startsFocused = startsFocused
     }
 
     public var body: some View {
@@ -97,6 +101,14 @@ public struct SearchField: View {
                 .font(.kawaii(15, language: appLanguage))
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
+                .focused($focused)
+                .task {
+                    // Focus set during the push animation is dropped. Coming back
+                    // from a result, leave the keyboard down.
+                    guard startsFocused, text.isEmpty else { return }
+                    try? await Task.sleep(for: .milliseconds(450))
+                    focused = true
+                }
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill")
@@ -108,7 +120,8 @@ public struct SearchField: View {
                 .accessibilityLabel(L.clearSearch[appLanguage])
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        // Fixed, so the clear button appearing doesn't make the field jump.
+        .padding(.horizontal, 14).frame(minHeight: 48)
         .background(Palette.card).clipShape(Capsule())
         .overlay(Capsule().stroke(Palette.ink.opacity(0.06), lineWidth: 1))
     }

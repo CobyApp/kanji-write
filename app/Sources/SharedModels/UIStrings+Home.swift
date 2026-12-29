@@ -2,10 +2,6 @@
 
 extension L {
     public static let reviewQuiz = L10nText(ko: "오늘의 복습", ja: "今日の復習", zh: "今日复习", en: "Today's review")
-    public static let reviewQuizSub = L10nText(
-        ko: "배운 한자와 복습할 때가 된 문제", ja: "学んだ漢字と復習時期の問題",
-        zh: "学过的汉字和到期复习的题", en: "What you studied, plus reviews that are due")
-    public static let changeExam = L10nText(ko: "시험 바꾸기", ja: "試験を変更", zh: "切换考试", en: "Switch exam")
 
     // Onboarding
     public static let onboardingWelcome = L10nText(
@@ -41,34 +37,6 @@ extension L {
     public static let back = L10nText(ko: "뒤로", ja: "戻る", zh: "返回", en: "Back")
     public static let speak = L10nText(ko: "소리 듣기", ja: "読み上げ", zh: "朗读", en: "Listen")
     public static let clearSearch = L10nText(ko: "검색어 지우기", ja: "検索語を消す", zh: "清除搜索", en: "Clear search")
-}
-
-extension L {
-    public static let studyStats = L10nText(ko: "학습 기록", ja: "学習記録", zh: "学习记录", en: "Progress")
-    public static let studyStatsSub = L10nText(
-        ko: "하루 학습량과 유형별 실력", ja: "日々の学習量と大問別の実力", zh: "每日学习量与各题型水平",
-        en: "Daily activity and section strength")
-    public static let last14Days = L10nText(ko: "최근 14일", ja: "直近14日", zh: "最近14天", en: "Last 14 days")
-    public static let kanjiLearnedChart = L10nText(ko: "새로 배운 한자", ja: "新しく覚えた漢字", zh: "新学汉字", en: "New kanji")
-    public static let questionsChart = L10nText(ko: "푼 문제", ja: "解いた問題", zh: "做题数", en: "Questions")
-    public static let readiness = L10nText(ko: "시험 준비도", ja: "合格への準備", zh: "备考进度", en: "Exam readiness")
-    public static let coverage = L10nText(ko: "한자 학습", ja: "漢字の学習", zh: "汉字学习", en: "Kanji learned")
-    public static let estimatedScore = L10nText(ko: "예상 정답률", ja: "予想正答率", zh: "预估正确率", en: "Estimated score")
-    public static let estimateNeedsData = L10nText(
-        ko: "유형별로 5문제 이상 풀면 예상 정답률을 보여 드려요",
-        ja: "各大問を5問以上解くと予想正答率を表示します",
-        zh: "每个题型做满5题后显示预估正确率",
-        en: "Answer five questions in a section to see an estimate")
-    public static let byLevel = L10nText(ko: "급수별 진도", ja: "級・レベル別の進み具合", zh: "各级进度", en: "By level")
-    public static let totalLearned = L10nText(ko: "배운 한자", ja: "覚えた漢字", zh: "已学汉字", en: "Kanji learned")
-    public static let totalAnswered = L10nText(ko: "푼 문제", ja: "解いた問題", zh: "做过的题", en: "Answered")
-    public static let overallAccuracy = L10nText(ko: "정답률", ja: "正答率", zh: "正确率", en: "Accuracy")
-}
-
-extension L {
-    public static let noActivityYet = L10nText(
-        ko: "최근 14일 동안의 기록이 아직 없어요", ja: "直近14日の記録はまだありません",
-        zh: "最近14天还没有记录", en: "Nothing recorded in the last 14 days yet")
 }
 
 extension L {
@@ -127,5 +95,55 @@ extension L {
         case .zh: "距合格线还差\(percent)%"
         case .en: "\(percent)% below the pass line"
         }
+    }
+}
+
+// Home and the speed quiz.
+extension L {
+    public static let todaysKanji = L10nText(ko: "오늘의 한자", ja: "今日の漢字", zh: "今日汉字", en: "Today's kanji")
+    public static let nextKanji = L10nText(ko: "다음 한자", ja: "次の漢字", zh: "接下来的汉字", en: "Up next")
+    public static let studyMore = L10nText(ko: "더 공부하기", ja: "もっと学ぶ", zh: "继续学习", en: "Study more")
+    public static let homePractice = L10nText(ko: "실력 키우기", ja: "力をつける", zh: "提升实力", en: "Practice")
+    public static let homeLookUp = L10nText(ko: "찾아보기", ja: "調べる", zh: "查一查", en: "Look it up")
+    public static let bySection = L10nText(ko: "유형별 연습", ja: "形式別練習", zh: "题型练习", en: "By section")
+    public static let mockExams = L10nText(ko: "모의고사", ja: "模擬試験", zh: "模拟考试", en: "Mock exam")
+    public static let writeKanji = L10nText(ko: "손으로 쓰기", ja: "手書き練習", zh: "手写练习", en: "Writing")
+    public static let reviewShort = L10nText(ko: "복습", ja: "復習", zh: "复习", en: "Review")
+    public static let shortKanji = L10nText(ko: "한자", ja: "漢字", zh: "汉字", en: "Kanji")
+    public static let shortWords = L10nText(ko: "단어", ja: "単語", zh: "单词", en: "Words")
+    public static let shortRadicals = L10nText(ko: "부수", ja: "部首", zh: "部首", en: "Radicals")
+    public static let shortIdioms = L10nText(ko: "사자성어", ja: "四字熟語", zh: "四字熟语", en: "Idioms")
+    public static let searchEverything = L10nText(
+        ko: "한자·단어·뜻 검색", ja: "漢字・単語・意味で検索", zh: "搜索汉字·单词·释义", en: "Search kanji, words, meanings")
+
+    public static let speedQuiz = L10nText(ko: "60초 스피드 퀴즈", ja: "60秒スピードクイズ", zh: "60秒快速问答", en: "60-second speed quiz")
+    public static let speedQuizSub = L10nText(
+        ko: "읽는 법, 몇 개나 맞힐까?", ja: "読み方、いくつ当てられる？", zh: "读音能答对几个？", en: "How many readings can you get?")
+    public static let speedRules = L10nText(
+        ko: "단어의 읽는 법을 골라요.\n연속으로 맞히면 점수가 커지고, 틀리면 3초가 줄어요.",
+        ja: "単語の読み方を選びます。\n続けて正解すると得点アップ、間違えると3秒減ります。",
+        zh: "选出单词的读音。\n连续答对得分更高，答错减3秒。",
+        en: "Pick the reading of each word.\nStreaks score more; a miss costs 3 seconds.")
+    public static let speedStart = L10nText(ko: "시작!", ja: "スタート！", zh: "开始！", en: "Go!")
+    public static let speedAgain = L10nText(ko: "한 번 더", ja: "もう一回", zh: "再来一次", en: "Play again")
+    public static let speedNewBest = L10nText(ko: "최고 기록!", ja: "自己ベスト！", zh: "新纪录！", en: "New best!")
+    public static let speedTimeUp = L10nText(ko: "시간 종료!", ja: "タイムアップ！", zh: "时间到！", en: "Time's up!")
+    public static let speedMissed = L10nText(ko: "틀린 단어", ja: "間違えた単語", zh: "答错的单词", en: "Words you missed")
+    public static let speedUnavailable = L10nText(
+        ko: "이 급수에는 아직 낼 문제가 부족해요", ja: "この級はまだ問題が足りません",
+        zh: "这个级别的题目还不够", en: "Not enough words at this level yet")
+
+    public static func speedBest(_ score: Int, _ language: AppLanguage) -> String {
+        L10nText(ko: "최고 \(score)점", ja: "ベスト \(score)点", zh: "最高 \(score)分", en: "Best \(score)")[language]
+    }
+    public static func speedPoints(_ score: Int, _ language: AppLanguage) -> String {
+        L10nText(ko: "\(score)점", ja: "\(score)点", zh: "\(score)分", en: "\(score) pts")[language]
+    }
+    public static func speedCombo(_ combo: Int, _ language: AppLanguage) -> String {
+        L10nText(ko: "\(combo)연속!", ja: "\(combo)連続！", zh: "\(combo)连对！", en: "\(combo) in a row!")[language]
+    }
+    public static func speedSummary(correct: Int, bestCombo: Int, _ language: AppLanguage) -> String {
+        L10nText(ko: "정답 \(correct)개 · 최대 \(bestCombo)연속", ja: "正解 \(correct)問・最大 \(bestCombo)連続",
+                 zh: "答对 \(correct)题 · 最多 \(bestCombo)连对", en: "\(correct) correct · best run \(bestCombo)")[language]
     }
 }

@@ -5,10 +5,9 @@ import SharedModels
 import SwiftUI
 import WidgetKit
 
-/// The three home tabs — 학습 (today's study, plan, review, 단어장), 시험 (exam
-/// practice for the active exam) and 사전 (the dictionaries). Each is one short
-/// screen, so nothing hides at the bottom of a long list. Details push over the
-/// tab bar; sessions cover it; settings and the plan open as overlays.
+/// Home: one page, no tabs. Today's kanji as a deck of colour cards with the study
+/// button under it, then practice and the dictionaries as colour tiles whose
+/// pictures are kanji. Details push over it; sessions, settings and the plan cover it.
 struct HomeView: View {
     @Bindable var store: StoreOf<RootFeature>
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
@@ -18,9 +17,10 @@ struct HomeView: View {
     // Study-plan start position: how many kanji to skip at the front of the level.
     @AppStorage("studyStartIndex") private var studyStartIndex = 0
     @Environment(\.horizontalSizeClass) private var sizeClass
-    private enum HomeTab: Hashable { case study, exam, dictionary }
-    @State private var tab: HomeTab = .study
     @State private var showPlan = false
+    @State private var choosingMock = false
+    @State private var choosingReview = false
+    @AppStorage("speedQuizBest") private var speedBest = 0
     @State private var wordbookTab = 0          // 0: 한자, 1: 단어
     @State private var flashcards: [FlashcardItem] = []   // non-empty → card session shown
     /// The saved words' own spaced-repetition review (built, never reachable).
@@ -122,18 +122,7 @@ struct HomeView: View {
 
     var body: some View {
         ZStack {
-            TabView(selection: $tab) {
-                studyTab
-                    .tabItem { Label(L.sectionStudy[appLanguage], systemImage: "pencil.and.outline") }
-                    .tag(HomeTab.study)
-                examTab
-                    .tabItem { Label(L.tabExam[appLanguage], systemImage: "checklist") }
-                    .tag(HomeTab.exam)
-                dictionaryTab
-                    .tabItem { Label(L.sectionDictionaries[appLanguage], systemImage: "character.book.closed") }
-                    .tag(HomeTab.dictionary)
-            }
-            .tint(Palette.accent)
+            page
             .accessibilityHidden(showPlan || store.showWordbook || showWordReview || !flashcards.isEmpty)
             // The plan editor is a full-screen in-app overlay (same style as
             // settings). In-content buttons respond reliably on Mac Catalyst.
@@ -193,159 +182,230 @@ struct HomeView: View {
         .transition(.scale(scale: 0.97).combined(with: .opacity))
     }
 
-    // MARK: Header
+    // MARK: Page
 
-    /// Every tab's header: its title, the exam + level chip, and settings.
-    private func header(_ title: String) -> some View {
-        // The settings gear lives in the header row and scrolls away with it,
-        // rather than floating pinned over the content. Still a plain in-content
-        // button (not a toolbar item) so it stays reliable on Mac Catalyst.
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title)
-                    .font(.kawaii(24, weight: .bold, language: appLanguage))
-                    .foregroundStyle(Palette.ink)
-                // Which exam you are on used to be visible only inside Settings.
-                // Tapping the chip opens the plan, where exam and level both live.
-                Button { withAnimation(.easeOut(duration: 0.18)) { showPlan = true } } label: {
-                    HStack(spacing: 6) {
-                        Text(examType == .kanken ? "漢検" : "JLPT")
-                            .font(.kawaiiJP(13, weight: .bold)).japaneseGlyphs()
-                            .fixedSize()
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(Palette.accent).clipShape(Capsule())
-                        Text(targetLevel)
-                            .font(.kawaii(14)).monospacedDigit().foregroundStyle(Palette.inkSoft)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.inkSoft)
-                    }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(L.studyPlan[appLanguage]): \(examType == .kanken ? "漢検" : "JLPT") \(targetLevel)")
+    // The sections are AnyViews: this many nested generics in one body overflowed
+    // the device's stack during metadata instantiation (the iPad launch crash).
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                VStack(spacing: 14) { header; searchButton }.padding(.horizontal, margin)
+                deck
+                practiceSection.padding(.horizontal, margin)
+                lookUpSection
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            CircleButton("gearshape") { store.send(.setShowSettings(true)) }
-                .accessibilityLabel(L.settings[appLanguage])
+            .padding(.top, 14).padding(.bottom, 40)
+            .frame(maxWidth: sizeClass == .compact ? .infinity : 900)
+            .frame(maxWidth: .infinity)
         }
+        .scrollIndicators(.hidden)
+        .background(Color.white.ignoresSafeArea())
     }
 
-    /// The Home hero — the one big "start studying today" call to action. A plain
-    /// white card; today's remaining new-kanji count is its only color.
-    private var studyHero: some View {
-        let count = session.newIDs.count
-        return Button { startStudyTapped() } label: {
-            HStack(spacing: 16) {
-                Image(systemName: "pencil.and.outline")
-                    .font(.system(size: 24, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .frame(width: 52, height: 52)
-                    .background(Palette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(L.startStudy[appLanguage])
-                        .font(.kawaii(20, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
-                    Text(count > 0 ? L.newKanjiSub[appLanguage] : L.doneToday[appLanguage])
-                        .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
+    private var margin: CGFloat { sizeClass == .compact ? 20 : 32 }
+
+    /// The exam and level being studied, which open the plan, and settings.
+    private var header: AnyView {
+        AnyView(HStack {
+            Button { withAnimation(.easeOut(duration: 0.18)) { showPlan = true } } label: {
+                HStack(spacing: 8) {
+                    Text("\(examType == .kanken ? "漢検" : "JLPT") \(targetLevel)")
+                        .font(.kawaii(28, weight: .bold, language: .ja)).japaneseGlyphs()
+                        .foregroundStyle(Palette.ink)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 13, weight: .heavy)).foregroundStyle(Palette.ink)
+                        .frame(width: 26, height: 26)
+                        .background(Palette.surface, in: Circle())
                 }
-                Spacer(minLength: 8)
-                if count > 0 {
-                    Text("\(count)")
-                        .font(.kawaii(32, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
-                        .contentTransition(.numericText()).animation(.snappy, value: count)
-                } else {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.accent)
-                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 18).padding(.vertical, 20)
-            .frame(maxWidth: .infinity)
-            .softCard(cornerRadius: 20)
+            .buttonStyle(.bouncy)
+            .accessibilityLabel("\(L.studyPlan[appLanguage]): \(examType == .kanken ? "漢検" : "JLPT") \(targetLevel)")
+            Spacer()
+            CircleButton("gearshape", size: 44) { store.send(.setShowSettings(true)) }
+                .accessibilityLabel(L.settings[appLanguage])
+        })
+    }
+
+    private var searchButton: AnyView {
+        AnyView(Button { store.send(.openSearch) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .bold))
+                Text(L.searchEverything[appLanguage]).font(.kawaii(16, language: appLanguage))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Palette.inkSoft)
+            .padding(.horizontal, 18).frame(minHeight: 50)
+            .background(Palette.surface, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.bouncy))
+    }
+
+    // MARK: Today's kanji
+
+    /// What the deck shows: today's new kanji, or the ones after them once today's
+    /// are done, or the level itself once it is finished.
+    private var deckKanji: [Kanji] {
+        let today = Set(session.newIDs)
+        let new = levelOrder.filter { today.contains($0.id) }
+        if !new.isEmpty { return Array(new.prefix(12)) }
+        let tracked = Set(store.review.records.ids)
+        let ahead = levelOrder.dropFirst(studyStartIndex).filter { !tracked.contains($0.id) }
+        return Array((ahead.isEmpty ? levelOrder : Array(ahead)).prefix(max(1, min(newPerDay, 12))))
+    }
+
+    private var deck: AnyView {
+        let count = session.newIDs.count
+        let kanji = deckKanji
+        return AnyView(VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                sectionTitle(count > 0 ? L.todaysKanji[appLanguage] : L.nextKanji[appLanguage])
+                Text("\(count > 0 ? count : kanji.count)")
+                    .font(.kawaii(22, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
+            }
+            .padding(.horizontal, margin)
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 12) {
+                    ForEach(Array(kanji.enumerated()), id: \.element.id) { index, item in
+                        deckCard(item, pop: Pop.cycle(index), fillsWidth: kanji.count == 1)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .contentMargins(.horizontal, margin, for: .scrollContent)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollIndicators(.hidden)
+            .frame(height: 300)
+            Button { startStudyTapped() } label: {
+                HStack(spacing: 10) {
+                    Text(count > 0 ? L.startStudy[appLanguage] : L.studyMore[appLanguage])
+                        .font(.kawaii(19, weight: .bold, language: appLanguage))
+                    Image(systemName: "arrow.right").font(.system(size: 16, weight: .heavy))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 60)
+                .background(Palette.ink, in: Capsule())
+            }
+            .buttonStyle(.bouncy)
+            .padding(.horizontal, margin)
+        })
+    }
+
+    private func deckCard(_ kanji: Kanji, pop: Pop, fillsWidth: Bool) -> some View {
+        let readings = (kanji.onReadings.prefix(2) + kanji.kunReadingsForDisplay.prefix(2)).joined(separator: "・")
+        let meaning = shortKanjiGloss(kanji, store.review.glosses[kanji.id] ?? [:], appLanguage)
+        return Button { store.send(.kanjiSelected(kanji)) } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Spacer(minLength: 0)
+                Text(meaning)
+                    .font(.kawaii(21, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
+                    .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
+                Text(readings)
+                    .font(.kawaii(15, weight: .bold, language: .ja)).japaneseGlyphs()
+                    .foregroundStyle(Palette.ink.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .padding(20)
+            .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in fillsWidth ? width : 250 }
+            .frame(height: 300, alignment: .bottomLeading)
+            .background(alignment: .top) { PopGlyph(kanji.literal, size: 166).padding(.top, 18) }
+            .background(pop.color)
+            .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         }
         .buttonStyle(.bouncy)
+        .accessibilityLabel("\(kanji.literal), \(meaning), \(readings)")
     }
 
-    // MARK: Tabs
+    // MARK: Practice
 
-    private var studyTab: AnyView {
-        tabPage(L.greeting[appLanguage]) {
-            studyHero
-            planButton
-            launchers {
-                reviewLauncher
-                if store.wrongDue > 0 { wrongNoteLauncher }
-                wordbookButton
-            }
-        }
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.kawaii(22, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    private var examTab: AnyView {
-        tabPage(L.tabExam[appLanguage]) {
-            launchers {
-                kankenButton
-                realExamButton
-                miniMockButton
-                practiceButton
-            }
-        }
-    }
+    /// Everything waiting to be reviewed: studied kanji that are due and notebook
+    /// questions that are.
+    private var reviewCount: Int { session.dueIDs.count + store.wrongDue }
 
-    private var dictionaryTab: AnyView {
-        tabPage(L.sectionDictionaries[appLanguage]) {
-            launchers {
-                dictionaryButton
-                wordDictionaryButton
-                if examType == .kanken { yojiDictionaryButton }
-                radicalButton
-            }
-        }
-    }
-
-    /// One tab: the shared backdrop and header over a single readable column.
-    // Returns AnyView for the same reason as `launcher`: three tabs of nested
-    // generics in one body would overflow the device stack during metadata
-    // instantiation.
-    private func tabPage<C: View>(_ title: String, @ViewBuilder content: () -> C) -> AnyView {
-        AnyView(ZStack {
-            AuroraBackground()
-            FloatingBlobs()
-            ScrollView {
-                VStack(spacing: 14) {
-                    header(title).padding(.bottom, 6)
-                    content()
+    private var practiceSection: AnyView {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: sizeClass == .compact ? 2 : 4)
+        return AnyView(VStack(alignment: .leading, spacing: 14) {
+            sectionTitle(L.homePractice[appLanguage])
+            PopTile("速", title: L.speedQuiz[appLanguage],
+                    subtitle: speedBest > 0 ? L.speedBest(speedBest, appLanguage) : L.speedQuizSub[appLanguage],
+                    pop: .yellow, height: 136) { store.send(.startSpeedQuiz(level: targetLevel)) }
+            LazyVGrid(columns: columns, spacing: 12) {
+                PopTile("問", title: L.bySection[appLanguage], pop: .violet) {
+                    store.send(.startKanken(level: targetExamLevel))
                 }
-                .readableWidth(sizeClass)
-                .padding(.horizontal, sizeClass == .compact ? 22 : 34)
-                .padding(.top, 22)
-                .padding(.bottom, 32)
+                PopTile("試", title: L.mockExams[appLanguage], pop: .coral) { choosingMock = true }
+                .confirmationDialog(L.mockExams[appLanguage], isPresented: $choosingMock, titleVisibility: .visible) {
+                    Button(L.realExam[appLanguage]) {
+                        store.send(.startKankenRealExam(level: targetExamLevel, language: appLanguage))
+                    }
+                    Button(L.mockExam[appLanguage]) {
+                        store.send(.startKankenMock(level: targetExamLevel, perSection: 5, language: appLanguage))
+                    }
+                    Button(L.cancel[appLanguage], role: .cancel) {}
+                } message: {
+                    Text("\(L.realExam[appLanguage]): \(L.realExamSub(examType, appLanguage))\n\(L.mockExam[appLanguage]): \(L.mockExamSub[appLanguage])")
+                }
+                PopTile("復", title: L.reviewShort[appLanguage], pop: .mint,
+                        badge: reviewCount > 0 ? reviewCount : nil) {
+                    if store.wrongDue > 0 { choosingReview = true } else { startReview() }
+                }
+                .confirmationDialog(L.reviewShort[appLanguage], isPresented: $choosingReview, titleVisibility: .visible) {
+                    Button("\(L.reviewWrongNotes[appLanguage]) \(store.wrongDue)") {
+                        store.send(.startWrongNoteReview(level: targetExamLevel, language: appLanguage))
+                    }
+                    Button(L.reviewQuiz[appLanguage]) { startReview() }
+                    Button(L.cancel[appLanguage], role: .cancel) {}
+                }
+                PopTile("書", title: L.writeKanji[appLanguage], pop: .blue) {
+                    store.send(.startPractice(mode: .kanji))
+                }
             }
+        }
+        .tint(Palette.ink))
+    }
+
+    private func startReview() { store.send(.startQuiz(level: targetLevel, planned: session.newIDs)) }
+
+    // MARK: Look it up
+
+    private var lookUpSection: AnyView {
+        let saved = bookmarkedKanji.count + store.wordReview.words.count
+        return AnyView(VStack(alignment: .leading, spacing: 14) {
+            sectionTitle(L.homeLookUp[appLanguage]).padding(.horizontal, margin)
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    lookUpTile("帳", L.wordbook[appLanguage], .pink, badge: saved > 0 ? saved : nil) {
+                        store.send(.setShowWordbook(true))
+                    }
+                    lookUpTile("漢", L.shortKanji[appLanguage], .blue) { store.send(.openDictionary) }
+                    lookUpTile("語", L.shortWords[appLanguage], .mint) { store.send(.openWordDictionary) }
+                    // JLPT has no 四字熟語 question type.
+                    if examType == .kanken {
+                        lookUpTile("四", L.shortIdioms[appLanguage], .coral) { store.send(.openYojiDictionary) }
+                    }
+                    lookUpTile("部", L.shortRadicals[appLanguage], .violet) { store.send(.openRadicalDictionary) }
+                }
+            }
+            .contentMargins(.horizontal, margin, for: .scrollContent)
             .scrollIndicators(.hidden)
         })
     }
 
-    /// A tab's launchers: full-width rows on iPhone, two-up on iPad.
-    private func launchers<C: View>(@ViewBuilder content: () -> C) -> AnyView {
-        if sizeClass == .compact {
-            AnyView(VStack(spacing: 12) { content() })
-        } else {
-            AnyView(LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
-                spacing: 12
-            ) { content() })
-        }
+    private func lookUpTile(_ glyph: String, _ title: String, _ pop: Pop, badge: Int? = nil,
+                            action: @escaping () -> Void) -> some View {
+        PopTile(glyph, title: title, pop: pop, badge: badge, height: 128, action: action)
+            .frame(width: 128)
     }
 
     // MARK: Plan
-
-    /// A slim home entry that opens the plan editor sheet.
-    private var planButton: some View {
-        launcher(icon: "target", title: L.studyPlan[appLanguage],
-                 subtitle: "\(targetLevel) · \(L.perDayRate(newPerDay, appLanguage))", count: nil,
-                 soft: Palette.lavenderSoft, accent: Palette.lavender) {
-            withAnimation(.easeOut(duration: 0.18)) { showPlan = true }
-        }
-    }
 
     /// The full plan editor, shown in the plan sheet. Both fields are live-linked:
     /// change the daily count and the goal date follows; change the goal date and
@@ -450,157 +510,6 @@ struct HomeView: View {
                 .font(.kawaii(13)).foregroundStyle(Palette.inkSoft)
         }
         .cardBackground()
-    }
-
-    // MARK: Study-mode launchers
-
-    /// 오늘의 복습 — the spaced-repetition quiz over what was studied plus the
-    /// questions whose review is due. It was built but had no way in.
-    private var reviewLauncher: some View {
-        launcher(icon: "arrow.triangle.2.circlepath", title: L.reviewQuiz[appLanguage],
-                 subtitle: L.reviewQuizSub[appLanguage],
-                 count: session.dueIDs.isEmpty ? nil : session.dueIDs.count,
-                 soft: Palette.mintSoft, accent: Palette.mint) {
-            store.send(.startQuiz(level: targetLevel, planned: session.newIDs))
-        }
-    }
-
-    /// 오답 복습 — shown only while notebook entries are due.
-    private var wrongNoteLauncher: some View {
-        launcher(icon: "exclamationmark.bubble.fill", title: L.reviewWrongNotes[appLanguage],
-                 subtitle: L.reviewWrongNotesSub[appLanguage], count: store.wrongDue,
-                 soft: Palette.pinkSoft, accent: Palette.pinkDeep) {
-            store.send(.startWrongNoteReview(level: targetExamLevel, language: appLanguage))
-        }
-    }
-
-    private var dictionaryButton: some View {
-        launcher(icon: "character.book.closed", title: L.kanjiDictionary[appLanguage],
-                 subtitle: L.searchPrompt[appLanguage], count: nil,
-                 soft: Palette.skySoft, accent: Palette.sky) { store.send(.openDictionary) }
-    }
-
-    /// The exam-question hub launcher — real-exam-shaped practice by section,
-    /// titled for the active exam (JLPT 문제 / 칸켄 문제).
-    private var kankenButton: some View {
-        let title = examType == .kanken ? L.kankenHub[appLanguage] : L.jlptHub[appLanguage]
-        return launcher(icon: "checklist", title: title,
-                        subtitle: L.kankenHubSubtitle[appLanguage], count: nil,
-                        soft: Palette.lavenderSoft, accent: Palette.lavender) {
-            store.send(.startKanken(level: targetExamLevel))
-        }
-    }
-
-    /// 사자성어 사전 — 四字熟語 browse. 漢검 전용 (JLPT엔 사자성어 유형이 없음).
-    private var yojiDictionaryButton: some View {
-        launcher(icon: "quote.bubble", title: L.yojiDictionary[appLanguage],
-                 subtitle: L.yojiDictionarySub[appLanguage], count: nil,
-                 soft: Palette.grapeSoft, accent: Palette.grape) {
-            store.send(.openYojiDictionary)
-        }
-    }
-
-    /// 부수 사전 — browse the 214 radicals and the kanji that use each.
-    private var radicalButton: some View {
-        launcher(icon: "square.grid.3x3.topleft.filled", title: L.radicalDictionary[appLanguage],
-                 subtitle: L.radicalDictionarySub[appLanguage], count: nil,
-                 soft: Palette.lavenderSoft, accent: Palette.lavender) {
-            store.send(.openRadicalDictionary)
-        }
-    }
-
-    private var wordDictionaryButton: some View {
-        // Every launcher gets its own hue so no two tiles clash (pink · lavender ·
-        // sky · mint · teal · coral · butter · grape across the full set).
-        launcher(icon: "text.book.closed", title: L.wordDictionary[appLanguage],
-                 subtitle: L.wordSearchPrompt[appLanguage], count: nil,
-                 soft: Palette.mintSoft, accent: Palette.mint) { store.send(.openWordDictionary) }
-    }
-
-    /// 실전 모의고사 — the level's paper in real format (漢検 級, or the JLPT
-    /// 文字・語彙 part), opened on its briefing.
-    private var realExamButton: some View {
-        launcher(icon: "pencil.and.list.clipboard", title: L.realExam[appLanguage],
-                 subtitle: L.realExamSub(examType, appLanguage), count: nil,
-                 soft: Palette.coralSoft, accent: Palette.coral) {
-            store.send(.startKankenRealExam(level: targetExamLevel, language: appLanguage))
-        }
-    }
-
-    /// 미니 모의고사 — every section in a short sitting (5 per section).
-    private var miniMockButton: some View {
-        launcher(icon: "doc.text.fill", title: L.mockExam[appLanguage],
-                 subtitle: L.mockExamSub[appLanguage], count: nil,
-                 soft: Palette.lavenderSoft, accent: Palette.lavender) {
-            store.send(.startKankenMock(level: targetExamLevel, perSection: 5, language: appLanguage))
-        }
-    }
-
-    /// 쓰기 테스트 — free handwriting practice. Available on every device (iPhone
-    /// included), not just iPad.
-    private var practiceButton: some View {
-        launcher(icon: "paintbrush.pointed.fill", title: L.startPractice[appLanguage],
-                 subtitle: L.practiceSub[appLanguage], count: nil,
-                 soft: Palette.butterSoft, accent: Palette.butter) {
-            store.send(.startPractice(mode: .kanji))
-        }
-    }
-
-    /// The 단어장 (saved collection) — opens the bulk-manage overlay for the
-    /// bookmarked kanji + saved words. Count badge = total saved items.
-    private var wordbookButton: some View {
-        let total = bookmarkedKanji.count + store.wordReview.words.count
-        return launcher(icon: "bookmark.fill", title: L.wordbook[appLanguage],
-                        subtitle: "\(L.kanji[appLanguage]) \(bookmarkedKanji.count) · \(L.words[appLanguage]) \(store.wordReview.words.count)",
-                        count: total > 0 ? total : nil,
-                        soft: Palette.tealSoft, accent: Palette.teal) {
-            store.send(.setShowWordbook(true))
-        }
-    }
-
-    // Returns AnyView so the launcher tiles don't deepen the enclosing grid's
-    // concrete view type. Without the erasure, the iPad layout (tabPage →
-    // launchers → LazyVGrid → these tiles) nests generics deeply enough
-    // that the Swift runtime overflows the stack instantiating the type metadata
-    // on device (it survives the simulator's larger stack). See the 2026-10-17
-    // iPad launch-crash fix.
-    private func launcher(
-        icon: String, title: String, subtitle: String, count: Int?,
-        soft: Color, accent: Color, dimmed: Bool = false, action: @escaping () -> Void
-    ) -> AnyView {
-        // A white card with a soft-tinted icon well: the per-launcher pastel gives
-        // each entry a friendly, scannable identity while the card stays clean and
-        // the accent is reserved for the actionable count.
-        AnyView(Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: icon)
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(Palette.readableText(accent))
-                    .frame(width: 44, height: 44)
-                    .background(soft)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.kawaii(17, weight: .bold, language: appLanguage))
-                        .foregroundStyle(Palette.ink)
-                    Text(subtitle).font(.kawaii(13)).foregroundStyle(Palette.inkSoft)
-                }
-                Spacer(minLength: 8)
-                if let count {
-                    Text("\(count)").font(.kawaii(20, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(Palette.accent)
-                        .contentTransition(.numericText())
-                        .animation(.snappy, value: count)
-                } else {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.inkSoft)
-                }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .softCard()
-            .opacity(dimmed ? 0.5 : 1)
-        }
-        .buttonStyle(.bouncy))
     }
 
     // MARK: 단어장 (bulk manage saved kanji + words)
@@ -717,7 +626,7 @@ struct HomeView: View {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity).padding(.vertical, 11)
-            .background(Palette.accent).clipShape(Capsule())
+            .background(Palette.ink).clipShape(Capsule())
         }
         .buttonStyle(.bouncy)
         .disabled(wordbookTab == 0 ? bookmarkedKanji.isEmpty : store.wordReview.words.isEmpty)

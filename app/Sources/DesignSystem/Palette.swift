@@ -92,6 +92,14 @@ public enum Palette {
         (grapeSoft, grapeDeep),
     ]
 
+    /// The full-strength colour of a pastel well, for tiles that hold a kanji. Ink
+    /// reads on all of them.
+    public static func vivid(_ soft: Color) -> Color {
+        let pairs = [(pinkSoft, pink), (mintSoft, mint), (lavenderSoft, lavender), (butterSoft, butter),
+                     (skySoft, sky), (coralSoft, coral), (tealSoft, teal), (grapeSoft, grape)]
+        return pairs.first { $0.0 == soft }?.1 ?? soft
+    }
+
     /// Stable tint for a given index so the same row always gets the same color.
     public static func tint(_ index: Int) -> (soft: Color, accent: Color) {
         rotation[((index % rotation.count) + rotation.count) % rotation.count]

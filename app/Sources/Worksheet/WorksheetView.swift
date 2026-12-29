@@ -235,7 +235,7 @@ public struct WorksheetView: View {
         if !store.hasLoaded {
             loadingCard
         } else if store.isFinished {
-            finishedCard
+            finishedCard.overlay { ConfettiView() }
         } else if store.queue.isEmpty {
             emptyCard
         } else if let kanji = store.current {
@@ -581,7 +581,6 @@ public struct WorksheetView: View {
     private var navButtons: some View {
         let finishing = card >= lastCard && store.isLast
         let nextLabel = finishing ? L.done[appLanguage] : L.next[appLanguage]
-        let nextColors = [Palette.accent, Palette.accent]
         return HStack(spacing: 12) {
             Button(action: goBack) {
                 HStack(spacing: 4) {
@@ -600,7 +599,7 @@ public struct WorksheetView: View {
                 Text(nextLabel)
                     .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(nextColors[0])
+                    .background(Palette.ink)
                     .clipShape(Capsule())
             }
             .buttonStyle(.bouncy)
@@ -611,25 +610,25 @@ public struct WorksheetView: View {
 
     private var finishedCard: some View {
         VStack(spacing: 12) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 48)).foregroundStyle(Palette.accent)
+            PopGlyph("了", size: 150)
             Text(L.doneToday[appLanguage])
-                .font(.kawaii(18, weight: .bold)).foregroundStyle(Palette.ink)
+                .font(.kawaii(26, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center)
             // Studying ahead finishes tomorrow's batch — "see you tomorrow"
             // would be wrong there.
             Text(store.pullAhead ? L.doneTodayPullAhead[appLanguage] : L.seeTomorrow[appLanguage])
-                .font(.kawaii(14)).foregroundStyle(Palette.inkSoft)
+                .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink.opacity(0.75))
             Button { store.send(.closeTapped) } label: {
                 Text(L.done[appLanguage])
                     .font(.kawaii(16, weight: .bold)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(Palette.accent).clipShape(Capsule())
+                    .background(Palette.ink).clipShape(Capsule())
             }
             .buttonStyle(.plain)
             .padding(.top, 8)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 32).padding(.horizontal, 20)
-        .roundedCard()
+        .background(Pop.mint.color, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         .padding(16)
     }
 

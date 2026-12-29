@@ -92,7 +92,7 @@ struct OnboardingView: View {
                                 .font(.kawaii(18, weight: .bold, language: appLanguage))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity).padding(.vertical, 16)
-                                .background(Palette.accent).clipShape(Capsule())
+                                .background(Palette.ink).clipShape(Capsule())
                         }
                         .buttonStyle(.bouncy)
                         Text(L.onboardingLater[appLanguage])

@@ -76,20 +76,16 @@ public struct PastelTile: View {
     }
 
     public var body: some View {
-        // A soft pastel well with a dark ink glyph — the colour makes the tile
-        // inviting, the ink keeps the character crisp and readable.
-        let corner = min(16, size * 0.26)
+        // A block of colour with a dark ink glyph in the textbook face: this is the
+        // shape being learned, so it stays crisp.
+        let corner = min(28, size * 0.26)
         return Text(glyph)
             .font(.kawaiiJP(fontSize, weight: .bold))
             .japaneseGlyphs()
             .foregroundStyle(Palette.ink)
             .opticalKanjiCenter(fontSize)
             .frame(width: size, height: size)
-            .background(soft)
-            .overlay(
-                RoundedRectangle(cornerRadius: corner, style: .continuous)
-                    .stroke(accent.opacity(0.22), lineWidth: 1)
-            )
+            .background(Palette.vivid(soft))
             .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
     }
 }

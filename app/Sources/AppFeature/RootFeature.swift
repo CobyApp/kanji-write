@@ -26,7 +26,6 @@ public struct RootFeature {
         case yojiDictionary(YojiDictionaryFeature)
         case yojiDetail(YojiDetailFeature)
         case radicalDictionary(RadicalReferenceFeature)
-        case stats(StatsFeature)
     }
 
     /// A full-screen study session launched from Home.
@@ -36,6 +35,7 @@ public struct RootFeature {
         case practice(PracticeFeature)
         case quiz(QuizFeature)
         case kanken(KankenExamFeature)
+        case speed(SpeedQuizFeature)
     }
 
     @ObservableState
@@ -79,10 +79,11 @@ public struct RootFeature {
         case levelSelected(KanjiLevel)
         case openDictionary
         case openWordDictionary
+        /// The word dictionary with its field focused, matching kanji too.
+        case openSearch
         case openExpressionDictionary
         case openYojiDictionary
         case openRadicalDictionary
-        case openStats(level: ExamLevel)
         /// mykanji://review | study | notebook — from a notification or widget.
         case openLink(URL)
         case bookmarksAppeared
@@ -94,6 +95,7 @@ public struct RootFeature {
         case startPractice(mode: PracticeFeature.State.Mode, favorites: Bool = false)
         case startQuiz(level: String, planned: [Int])
         case startKanken(level: ExamLevel)
+        case startSpeedQuiz(level: String)
         // Mock papers launch straight from Home, bypassing the section hub.
         case startKankenRealExam(level: ExamLevel, language: AppLanguage)
         case startKankenMock(level: ExamLevel, perSection: Int, language: AppLanguage)
@@ -153,6 +155,15 @@ public struct RootFeature {
                 state.path.append(.wordDictionary(WordDictionaryFeature.State()))
                 return .none
 
+            case .openSearch:
+                state.path.append(.wordDictionary(WordDictionaryFeature.State(
+                    kanji: state.review.kanji.elements, glosses: state.review.glosses, startsSearching: true)))
+                return .none
+
+            case let .path(.element(id: _, action: .wordDictionary(.kanjiSelected(kanji)))):
+                state.path.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
+                return .none
+
             case .openExpressionDictionary:
                 state.path.append(.wordDictionary(WordDictionaryFeature.State(expressions: true)))
                 return .none
@@ -191,13 +202,6 @@ public struct RootFeature {
                 case "notebook": return .send(.startWrongNoteReview(level: level, language: language))
                 default: return .send(.startQuiz(level: level.rawValue, planned: []))
                 }
-
-            case let .openStats(level):
-                state.path.append(.stats(StatsFeature.State(
-                    exam: level.exam, level: level,
-                    kanji: state.review.kanji.elements, records: state.review.records.elements,
-                    today: state.review.today)))
-                return .none
 
             // Word dictionary → drill into a selected word's detail, carrying the
             // visible list for prev/next.
@@ -289,6 +293,13 @@ public struct RootFeature {
             case let .startKanken(level):
                 state.sessionPath.removeAll()
                 state.session = .kanken(KankenExamFeature.State(level: level))
+                return .none
+            case let .startSpeedQuiz(level):
+                state.sessionPath.removeAll()
+                state.session = .speed(SpeedQuizFeature.State(level: level))
+                return .none
+            case let .session(.presented(.speed(.wordTapped(word)))):
+                state.sessionPath.append(.word(WordDetailFeature.State(word: word)))
                 return .none
             // Straight into a mock paper (official format / quick mini), skipping
             // the hub — the mock menus now live on Home.
