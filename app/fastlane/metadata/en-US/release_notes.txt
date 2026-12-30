@@ -1,13 +1,11 @@
-Learn kanji with pictures.
+A picture for every kanji, and a simpler app.
 
-• Picture kanji: 118 hand-drawn pictures that turn into kanji, each with a one-line story
-• Picture sums: 122 kanji shown as the pictures they are built from
-• Final recall: today's kanji once more at the end, until you get them all
-• Widgets: a new kanji every hour, with its picture and story
-• Apple Watch: picture cards, a picture quiz, a reading quiz and a watch face complication
-• New Home: everything on one colorful page
-• 60-second speed quiz: build a streak and beat your best score
-• One search for kanji, words and meanings
-• JLPT full practice exams, and 21,000+ questions with explanations
-• An example sentence for every JLPT word and kanji
-• Many word meanings corrected, and a new app icon
+• 2,383 pictures: every JLPT and jōyō kanji now has its own drawing and one-line story
+• All-new dictionary: about 19,400 words people really use, each with an example sentence
+• 1,501 four-character idioms, rewritten with examples
+• Quiz notifications: answer from the notification, and a miss comes back 30 minutes later
+• Stroke-by-stroke writing: trace, start from the dots, then write from memory
+• Write kanji inside real sentences
+• Mock exams: check each answer as you go, or mark everything at the end
+• Simpler screens: features few people need are gone, so studying starts faster
+• Clearer meanings for every kanji, and many question fixes

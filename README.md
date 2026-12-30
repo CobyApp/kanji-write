@@ -1,8 +1,8 @@
 # 마이칸지 · マイカンジ · MyKanji
 
 A study app for the Japanese Kanji Aptitude Test (漢検), built for iPhone and
-iPad. You write each character by hand on the screen and compare it against the
-answer, rather than reading it and moving on.
+iPad, and for the JLPT. Every kanji is tied to a picture, the words people
+actually use and an example sentence, then checked with exam-style questions.
 
 - **Support** — https://cobyapp.github.io/kanji-write/
 - **Privacy Policy** — https://cobyapp.github.io/kanji-write/privacy.html
@@ -14,13 +14,14 @@ Every number below comes from the built database, not from an estimate:
 | | |
 |---|---|
 | Kanji | 6,053 across all twelve 漢検 levels (10級…1級, including 準2級 / 準1級) |
-| Words | 43,138 |
-| Four-character idioms (四字熟語) | 398 |
-| Example sentences | 6,602 |
+| Words | 19,409, chosen for how often they are used and tested |
+| Four-character idioms (四字熟語) | 1,501 |
+| Example sentences | 19,400 |
+| Picture mnemonics | 2,383 — one for every JLPT and 常用 kanji |
 | Stroke-order records | 71,836 |
-| Practice questions | 18,617 — every 漢検 読み・書き取り and 同音・同訓異字 question is set in an example sentence, as the real paper is; 準1級 95%, 1級 88% reading/writing coverage |
+| Practice questions | 21,038 — every 漢検 読み・書き取り and 同音・同訓異字 question is set in an example sentence, as the real paper is; 準1級 95%, 1級 88% reading/writing coverage |
 | 漢検 mock papers | Every 級 in its official layout — 大問 order, question counts, points, time limit and pass mark from the 2026年度 papers |
-| JLPT vocabulary levels | 6,129 words tagged N5〜N1 |
+| JLPT vocabulary levels | 6,156 words tagged N5〜N1 |
 | Languages | Korean, Japanese, English, Simplified Chinese — including every gloss and sentence translation |
 
 Everything is bundled, so the app runs with no network and no account. Study
@@ -84,7 +85,7 @@ its support page.
 
 | Source | Used for | Licence |
 |---|---|---|
-| [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) · [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) | readings, meanings, vocabulary | [EDRDG](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0) |
+| [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) · [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) | readings, kanji metadata | [EDRDG](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0) |
 | [KanjiVG](https://kanjivg.tagaini.net/) | stroke order | CC BY-SA 3.0 |
 | [Tatoeba](https://tatoeba.org/) | example sentences | CC BY 2.0 FR |
 | [Unihan](https://www.unicode.org/charts/unihan.html) | character metadata | [Unicode](https://www.unicode.org/license.txt) |
