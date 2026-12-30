@@ -72,7 +72,7 @@ App Store **최종 심사 제출은 수동**으로 남긴다. deploy는 TestFlig
 아카이브는 **서명 없이** 만들고 권한(entitlements)만 붙인 뒤, 내보낼 때 배포용 인증서로 서명한다.
 평소처럼 아카이브하면 매번 새 러너라 실행할 때마다 개발용 인증서가 하나씩 생겨, 계정 한도가 차면
 빌드가 멈춘다. 서명 뒤에는 App Group·iCloud 권한이 남아 있는지 검사하고, 없으면 실패시킨다.
-Mac 빌드는 번들 ID도 확인한다. Xcode 26은 따로 막지 않으면 앞에 `maccatalyst.`를 붙여, App Store Connect가 앱을 찾지 못한다.
+Mac 빌드는 서명 전에 번들 ID도 되돌린다. Xcode 26.6은 빌드 설정과 상관없이 앞에 `maccatalyst.`를 붙여, App Store Connect가 앱을 찾지 못한다.
 
 ## 러너에 대한 주의 — Xcode 26+
 

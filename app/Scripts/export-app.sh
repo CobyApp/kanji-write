@@ -21,15 +21,19 @@ mkdir -p "$OUT"
 
 xcodebuild archive -workspace KanjiWrite.xcworkspace -scheme KanjiApp -configuration Release \
   -destination "$DESTINATION" -archivePath "$ARCHIVE" \
-  CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO \
-  DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER=NO -quiet ${DERIVED_DATA:+-derivedDataPath "$DERIVED_DATA"}
+  CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO -quiet ${DERIVED_DATA:+-derivedDataPath "$DERIVED_DATA"}
 
 APP=$ARCHIVE/Products/Applications/KanjiApp.app
-# Xcode 26 names a Catalyst build maccatalyst.<bundle id> unless told not to (above),
-# and App Store Connect knows no such app.
-INFO=$APP/Info.plist; [ -f "$INFO" ] || INFO=$APP/Contents/Info.plist
-ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$INFO")
-[ "$ID" = com.cobyapp.kanjiwrite ] || { echo "error: the app was built as $ID"; exit 1; }
+# Xcode 26.6 names Catalyst bundles maccatalyst.<bundle id> whatever the build
+# settings say, and App Store Connect knows no such app. Nothing is signed yet, so
+# put the real names back.
+if [ "$PLATFORM" = mac ]; then
+  find "$APP" -name Info.plist | while read -r plist; do
+    id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$plist" 2>/dev/null) || continue
+    /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier ${id#maccatalyst.}" "$plist"
+  done
+  /usr/libexec/PlistBuddy -c "Set :ApplicationProperties:CFBundleIdentifier com.cobyapp.kanjiwrite" "$ARCHIVE/Info.plist"
+fi
 sign() { # bundle, entitlements file
   local info=$1/Info.plist id
   [ -f "$info" ] || info=$1/Contents/Info.plist
@@ -72,6 +76,8 @@ else
 fi
 SIGNED=$(find "$CHECK/app" -maxdepth 4 -name KanjiApp.app | head -1)
 codesign --verify --deep --strict "$SIGNED"
+ID=$(codesign -dvv "$SIGNED" 2>&1 | sed -n 's/^Identifier=//p')
+[ "$ID" = com.cobyapp.kanjiwrite ] || { echo "error: the app is signed as $ID"; exit 1; }
 need() { # bundle, right…
   local bundle=$1 rights right; shift
   rights=$(codesign -d --entitlements - --xml "$bundle" 2>/dev/null)
