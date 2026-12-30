@@ -1,0 +1,14 @@
+# Questions not shown: the word they ask about has no place in a study app for all ages.
+# One prompt per line, exactly as in the question files (a line break inside it is written \n).
+その小説は港町に生きた<u>娼婦</u>の半生を描いている。
+その小説は港町に生きた<u>ショウ</u>婦の半生を描いている。
+駅の壁に書かれた<u>卑猥</u>な落書きが消された。
+駅の壁に書かれた卑<u>ワイ</u>な落書きが消された。
+<u>猥褻</u>な画像を販売した疑いで男が逮捕された。
+猥<u>セツ</u>な画像を販売した疑いで男が逮捕された。
+<u>□通　強□</u>
+姦通（かんつう）　—　<u>姦</u>しい
+公共の場でのミダラな振る舞いは慎むべきだ。
+青少年へのインコウを禁じる条例が定められた。
+教師が<u>淫行</u>の疑いで逮捕された。
+その小説には<u>淫</u>らな描写が多い。

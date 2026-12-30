@@ -10,8 +10,8 @@ snapshots, so it can be reloaded into the shipped database in place:
 
 * the question banks (every *_questions.jsonl, same order as build_db),
 * the 四字熟語 and 対義語・類義語 tables,
-* the example sentences: this project's own, and its corrections to Tatoeba's,
-* the JLPT vocabulary levels on `word`.
+* the dictionary: every word, its meanings and its example sentence
+  (sources/dictionary), with the JLPT vocabulary levels.
 
 Then it runs the same content gates build_db does for those tables.
 
@@ -21,6 +21,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sqlite3
 import tempfile
@@ -31,16 +32,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from kanjipipe.build_db import RESOURCE_DIR  # noqa: E402
-from kanjipipe.ingest.example_sentences import load_examples  # noqa: E402
+from kanjipipe.ingest.dictionary import (  # noqa: E402
+    load_dictionary, load_yojijukugo, parse_entries, parse_kanji_words)
 from kanjipipe.ingest.jlpt_questions import parse_jlpt_questions  # noqa: E402
 from kanjipipe.ingest.jlpt_vocab import parse_jlpt_vocab  # noqa: E402
 from kanjipipe.ingest.kanjivg_parts import parse_kanjivg_parts  # noqa: E402
-from kanjipipe.ingest.word_glosses import parse_word_gloss_fixes  # noqa: E402
 from kanjipipe.similar import load_similar  # noqa: E402
 from kanjipipe.loader import (  # noqa: E402
-    drop_final_stops, fix_word_glosses,
-    load_jlpt_questions, load_kanji_parts, load_radical_reference, load_taigirui,
-    load_word_jlpt_levels, load_yojijukugo)
+    drop_final_stops, load_jlpt_questions, load_kanji_parts, load_radical_reference,
+    load_taigirui, rate_sentences)
 from kanjipipe.validate import (  # noqa: E402
     question_defects, radical_reference_defects, starved_sections)
 
@@ -115,7 +115,6 @@ def main() -> int:
             with_parts = load_kanji_parts(conn, parse_kanjivg_parts(args.kanjivg))
             print(f"kanji with a radical form: {with_parts}")
         print(f"look-alike pairs: {load_similar(conn)}")
-        tagged = load_word_jlpt_levels(conn, parse_jlpt_vocab(args.jlpt_vocab))
 
         # KANJIDIC writes powers of ten as "10**8" and has a few senses that are
         # bare punctuation ("?", "-"); show them the way a reader expects.
@@ -127,13 +126,18 @@ def main() -> int:
         conn.execute("DELETE FROM gloss WHERE lang = 'en' AND text IN ('?', '-')")
 
         ensure_sentence_columns(conn)
-        print(f"examples: {load_examples(conn, ROOT / 'sources')}")
-
-        fixes = parse_word_gloss_fixes(ROOT / "sources/curated/word_gloss_fixes.tsv")
-        unmatched = fix_word_glosses(conn, fixes)
-        print(f"word meanings corrected: {len(fixes) - len(unmatched)}")
-        for line in unmatched:
-            print(f"  no such entry: {line}")
+        dictionary = ROOT / "sources/dictionary"
+        meanings = [line.split("\t") for line in
+                    (dictionary / "kanji_meanings.tsv").read_text("utf-8").splitlines()
+                    if line and not line.startswith("#")]
+        ids = dict(conn.execute("SELECT literal, id FROM kanji"))
+        for literal, *texts in meanings:
+            for lang, text in zip(("ja", "zh"), texts, strict=True):
+                conn.execute("DELETE FROM gloss WHERE kanji_id = ? AND lang = ?", (ids[literal], lang))
+                conn.execute("INSERT INTO gloss (kanji_id, lang, text) VALUES (?, ?, ?)", (ids[literal], lang, text))
+        print(f"kanji meanings rewritten: {len(meanings)}")
+        print(f"dictionary: {load_dictionary(conn, parse_kanji_words(dictionary / 'kanji_words.tsv'), parse_entries(dictionary), parse_jlpt_vocab(args.jlpt_vocab))}")
+        rate_sentences(conn)
         print(f"final stops dropped from meanings: {drop_final_stops(conn)}")
 
         conn.execute("DELETE FROM jlpt_question")
@@ -142,8 +146,16 @@ def main() -> int:
             if path.exists():
                 load_jlpt_questions(conn, parse_jlpt_questions(path))
 
-        conn.execute("DELETE FROM yojijukugo")
-        load_yojijukugo(conn, RESOURCE_DIR / "yojijukugo.source.json")
+        # Removed after loading, so every other question keeps its id.
+        blocked = [line.replace("\\n", "\n") for line in
+                   (ROOT / "sources/curated/question_blocklist.txt").read_text("utf-8").splitlines()
+                   if line and not line.startswith("#")]
+        dropped = sum(conn.execute("DELETE FROM jlpt_question WHERE prompt = ?", (text,)).rowcount
+                      for text in blocked)
+        print(f"questions dropped: {dropped} of {len(blocked)} listed")
+
+        load_yojijukugo(conn, json.loads(
+            (RESOURCE_DIR / "yojijukugo.source.json").read_text("utf-8")))
         conn.execute("DELETE FROM taigirui")
         load_taigirui(conn, RESOURCE_DIR / "taigirui.source.json")
         ensure_radical_reference_table(conn)
@@ -154,6 +166,7 @@ def main() -> int:
         questions = conn.execute("SELECT COUNT(*) FROM jlpt_question").fetchone()[0]
         yoji = conn.execute("SELECT COUNT(*) FROM yojijukugo").fetchone()[0]
         pairs = conn.execute("SELECT COUNT(*) FROM taigirui").fetchone()[0]
+        tagged = conn.execute("SELECT COUNT(*) FROM word WHERE jlpt_level IS NOT NULL").fetchone()[0]
         print(f"words tagged with a JLPT level: {tagged}")
         print(f"questions: {questions}  四字熟語: {yoji}  対義・類義: {pairs}")
 

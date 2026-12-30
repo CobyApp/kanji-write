@@ -65,6 +65,8 @@ scratch/
 # Authored example sentences (word → sentence + ko/zh/en); contextualize_questions.py
 # rewrites the generated banks around these. Tatoeba pull is an intermediate, not tracked.
 !data-pipeline/sources/context_sentences.jsonl
+# The hand-written dictionary: words, meanings and examples (kanjipipe/ingest/dictionary.py).
+!data-pipeline/sources/dictionary/
 
 # fastlane / CI build output
 app/build/

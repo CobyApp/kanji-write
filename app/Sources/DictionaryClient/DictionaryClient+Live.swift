@@ -120,10 +120,10 @@ extension DictionaryClient: DependencyKey {
                 // NOTE: N+1 by design; limit is small (≤12 words / ≤3 sentences) on a
                 // local read-only DB. Replace with a JOIN + aggregation if limits grow.
                 let rows = try Row.fetchAll(db, sql: """
-                    SELECT w.id, w.surface, w.reading_kana FROM word w
-                    JOIN word_kanji wk ON wk.word_id = w.id
-                    WHERE wk.kanji_id = ?
-                    ORDER BY \(Self.jlptOrderSQL), w.is_common DESC, w.id
+                    SELECT w.id, w.surface, w.reading_kana FROM kanji_word kw
+                    JOIN word w ON w.id = kw.word_id
+                    WHERE kw.kanji_id = ?
+                    ORDER BY kw.rank
                     LIMIT ?
                     """, arguments: [kanjiID, limit])
                 return try rows.map { try Self.wordEntry(db, $0) }
@@ -152,10 +152,13 @@ extension DictionaryClient: DependencyKey {
                 // NOTE: N+1 by design; limit is small (≤12 words / ≤3 sentences) on a
                 // local read-only DB. Replace with a JOIN + aggregation if limits grow.
                 let rows = try Row.fetchAll(db, sql: """
-                    SELECT s.id, s.text_ja FROM sentence s
-                    JOIN sentence_kanji sk ON sk.sentence_id = s.id
-                    WHERE sk.kanji_id = ?
-                    ORDER BY \(Self.exampleOrderSQL), s.id
+                    -- The examples of the words listed above them, in that order.
+                    SELECT s.id, s.text_ja FROM kanji_word kw
+                    JOIN sentence_word sw ON sw.word_id = kw.word_id
+                    JOIN sentence s ON s.id = sw.sentence_id
+                    WHERE kw.kanji_id = ?
+                    GROUP BY s.id
+                    ORDER BY MIN(kw.rank)
                     LIMIT ?
                     """, arguments: [kanjiID, limit])
                 return try rows.map { row in
@@ -234,10 +237,17 @@ extension DictionaryClient: DependencyKey {
         word: { wordID in
             let queue = try openBundledDatabase()
             return try await queue.read { db -> WordEntry? in
-                guard let row = try Row.fetchOne(
+                if let row = try Row.fetchOne(
                     db, sql: "SELECT id, surface, reading_kana FROM word WHERE id = ?",
-                    arguments: [wordID]) else { return nil }
-                return try Self.wordEntry(db, row)
+                    arguments: [wordID]) { return try Self.wordEntry(db, row) }
+                // A word the dictionary no longer lists but a wordbook still holds.
+                return try Row.fetchOne(
+                    db, sql: "SELECT * FROM retired_word WHERE id = ?", arguments: [wordID]
+                ).map { row in
+                    WordEntry(id: row["id"], surface: row["surface"], reading: row["reading_kana"],
+                              meaningEn: row["en"] ?? "", meaningKo: row["ko"],
+                              meaningJa: row["ja"], meaningZh: row["zh"])
+                }
             }
         },
         sentencesForWord: { wordID, limit in
@@ -269,13 +279,17 @@ extension DictionaryClient: DependencyKey {
             let queue = try openBundledDatabase()
             return try await queue.read { db -> [Kanji] in
                 let surface = try String.fetchOne(
-                    db, sql: "SELECT surface FROM word WHERE id = ?", arguments: [wordID]) ?? ""
+                    db, sql: """
+                        SELECT surface FROM word WHERE id = ?1
+                        UNION ALL SELECT surface FROM retired_word WHERE id = ?1
+                        """, arguments: [wordID]) ?? ""
+                let characters = Array(Set(surface.map(String.init)))
                 let rows = try Row.fetchAll(db, sql: """
                     SELECT k.id, k.literal, k.stroke_count, k.grade, k.jlpt_level,
                            k.kanken_level, k.radical
-                    FROM kanji k JOIN word_kanji wk ON wk.kanji_id = k.id
-                    WHERE wk.word_id = ?
-                    """, arguments: [wordID])
+                    FROM kanji k
+                    WHERE k.literal IN (\(characters.map { _ in "?" }.joined(separator: ",")))
+                    """, arguments: StatementArguments(characters))
                 let kanji = try rows.map { row -> Kanji in
                     let id: Int = row["id"]
                     let readingRows = try Row.fetchAll(db, sql: """
@@ -491,7 +505,8 @@ extension DictionaryClient: DependencyKey {
             return try await queue.read { db -> [Yojijukugo] in
                 let rows = try Row.fetchAll(db, sql: """
                     SELECT id, yoji, reading, meaning_ja, meaning_ko,
-                           meaning_zh, meaning_en, kanken_level
+                           meaning_zh, meaning_en, kanken_level,
+                           example_ja, example_ko, example_zh, example_en
                     FROM yojijukugo
                     WHERE \(Self.kankenRankSQL) <= ?
                     ORDER BY RANDOM() LIMIT ?
@@ -504,7 +519,8 @@ extension DictionaryClient: DependencyKey {
             return try await queue.read { db -> [Yojijukugo] in
                 let rows = try Row.fetchAll(db, sql: """
                     SELECT id, yoji, reading, meaning_ja, meaning_ko,
-                           meaning_zh, meaning_en, kanken_level
+                           meaning_zh, meaning_en, kanken_level,
+                           example_ja, example_ko, example_zh, example_en
                     FROM yojijukugo
                     ORDER BY \(Self.kankenRankSQL), id
                     """)
@@ -549,7 +565,8 @@ extension DictionaryClient: DependencyKey {
             return try await queue.read { db -> [Yojijukugo] in
                 let rows = try Row.fetchAll(db, sql: """
                     SELECT id, yoji, reading, meaning_ja, meaning_ko,
-                           meaning_zh, meaning_en, kanken_level
+                           meaning_zh, meaning_en, kanken_level,
+                           example_ja, example_ko, example_zh, example_en
                     FROM yojijukugo
                     WHERE yoji LIKE ? OR reading LIKE ? OR meaning_ja LIKE ?
                        OR meaning_ko LIKE ? OR meaning_zh LIKE ? OR meaning_en LIKE ?
@@ -663,7 +680,7 @@ extension DictionaryClient: DependencyKey {
                 let rows = try Row.fetchAll(db, sql: """
                     SELECT id, surface, reading_kana FROM word
                     WHERE jlpt_level = ?
-                    ORDER BY id
+                    ORDER BY reading_kana, id
                     LIMIT ?
                     """, arguments: [level, limit])
                 return try rows.map { try Self.wordEntry(db, $0) }
@@ -759,10 +776,16 @@ extension DictionaryClient: DependencyKey {
     }
 
     private static func makeYoji(_ row: Row) -> Yojijukugo {
-        Yojijukugo(id: row["id"], yoji: row["yoji"], reading: row["reading"],
-                   meaningJa: row["meaning_ja"], meaningKo: row["meaning_ko"],
-                   meaningZh: row["meaning_zh"], meaningEn: row["meaning_en"],
-                   level: row["kanken_level"])
+        let example = (row["example_ja"] as String?).map { text in
+            ExampleSentence(id: row["id"], textJa: text, translations: [
+                "ko": row["example_ko"] as String?, "zh": row["example_zh"], "en": row["example_en"],
+            ].compactMapValues { $0 })
+        }
+        return Yojijukugo(
+            id: row["id"], yoji: row["yoji"], reading: row["reading"],
+            meaningJa: row["meaning_ja"], meaningKo: row["meaning_ko"],
+            meaningZh: row["meaning_zh"], meaningEn: row["meaning_en"],
+            level: row["kanken_level"], example: example)
     }
 
     static func resolvedKankenMemberships(

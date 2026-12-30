@@ -303,6 +303,57 @@ final class DictionaryClientTests: XCTestCase {
         }
     }
 
+    func testKanjiPageListsUsefulWordsEachWithAnExample() async throws {
+        let client = DictionaryClient.liveValue
+        let everyday = try await client.allKanji().filter { $0.jlptLevel != nil }
+        for kanji in everyday.shuffled().prefix(150) {
+            let words = try await client.words(kanji.id, 12)
+            XCTAssertLessThanOrEqual(words.count, 8, kanji.literal)
+            for word in words {
+                XCTAssertTrue(word.surface.contains(kanji.literal), "\(kanji.literal) \(word.surface)")
+                XCTAssertFalse([word.meaningKo, word.meaningJa, word.meaningZh, word.meaningEn]
+                    .contains { ($0 ?? "").isEmpty }, word.surface)
+                let examples = try await client.sentencesForWord(word.id, 1)
+                XCTAssertFalse(examples.isEmpty, word.surface)
+            }
+            // The first example on the page is about the first word on the page.
+            if let first = words.first {
+                let own = try await client.sentencesForWord(first.id, 1)
+                let shown = try await client.sentences(kanji.id, 1)
+                XCTAssertEqual(shown.map(\.id), own.map(\.id), kanji.literal)
+            }
+        }
+        let distance = try XCTUnwrap(everyday.first { $0.literal == "距" })
+        let words = try await client.words(distance.id, 12)
+        XCTAssertEqual(words.first?.surface, "距離")
+        XCTAssertFalse(words.contains { $0.surface == "中距離核戦力" })
+    }
+
+    func testAWordSavedBeforeTheDictionaryWasRewrittenStillOpens() async throws {
+        // 中距離核戦力 was a word up to 1.7.1 and is no longer listed anywhere.
+        let client = DictionaryClient.liveValue
+        let listed = try await client.searchWords("中距離核戦力", 5)
+        XCTAssertFalse(listed.contains { $0.surface == "中距離核戦力" })
+        let found = try await client.word(22349)
+        let saved = try XCTUnwrap(found)
+        XCTAssertEqual(saved.surface, "中距離核戦力")
+        XCTAssertNotNil(saved.meaningKo)
+        let kanji = try await client.kanjiForWord(saved.id)
+        XCTAssertFalse(kanji.isEmpty)
+    }
+
+    func testEveryIdiomHasItsMeaningsAndAnExample() async throws {
+        for idiom in try await DictionaryClient.liveValue.allYojijukugo() {
+            for language in [AppLanguage.ko, .ja, .zh, .en] {
+                XCTAssertFalse((idiom.meaning(language) ?? "").isEmpty, idiom.yoji)
+            }
+            XCTAssertNotEqual(idiom.meaningZh, idiom.yoji)
+            let example = try XCTUnwrap(idiom.example, idiom.yoji)
+            XCTAssertTrue(example.textJa.contains(idiom.yoji), idiom.yoji)
+            XCTAssertEqual(Set(example.translations.keys), ["ko", "zh", "en"], idiom.yoji)
+        }
+    }
+
     func testExamplesNeverComeFromInsideAnotherWord() async throws {
         let client = DictionaryClient.liveValue
         let osu = try await client.searchWords("雄", 20).first { $0.surface == "雄" && $0.reading == "おす" }
