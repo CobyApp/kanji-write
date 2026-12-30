@@ -1,5 +1,6 @@
 A picture for every kanji, and a simpler app.
 
+• iCloud sync: start on iPhone and continue on iPad. Your progress, wordbook and study plan stay together
 • 2,383 pictures: every JLPT and jōyō kanji now has its own drawing and one-line story
 • All-new dictionary: about 19,400 words people really use, each with an example sentence
 • 1,501 four-character idioms, rewritten with examples
