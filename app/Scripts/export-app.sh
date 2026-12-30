@@ -1,7 +1,8 @@
 #!/bin/bash
 # Archives the app and exports it signed for the App Store.
 #   Scripts/export-app.sh <ios|mac> <build number> <output dir> [xcodebuild authentication flags…]
-# Leaves the .ipa or .pkg in <output dir>/<ios|mac>.
+# Leaves the .ipa or .pkg in <output dir>/<ios|mac>. With authentication flags the
+# Mac app is uploaded to App Store Connect too.
 #
 # Letting Xcode sign the archive costs a new development certificate on every CI
 # run until the account has no room for more, and on the Mac also a registered
@@ -85,3 +86,11 @@ else
 fi
 codesign -dvv "$SIGNED" 2>&1 | grep -E "Authority|TeamIdentifier"
 rm -rf "$CHECK"
+
+# A Catalyst package names itself maccatalyst.<bundle id>, which altool (and so
+# fastlane) can't match to the app. Xcode's own upload can.
+if [ "$PLATFORM" = mac ] && [ $# -gt 0 ]; then
+  /usr/libexec/PlistBuddy -c "Set :destination upload" "$OUT/export.plist"
+  xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$OUT/mac-upload" \
+    -exportOptionsPlist "$OUT/export.plist" -allowProvisioningUpdates "$@"
+fi

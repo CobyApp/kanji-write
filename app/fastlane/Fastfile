@@ -81,13 +81,12 @@ platform :ios do
        "-authenticationKeyID", key_id,
        "-authenticationKeyIssuerID", issuer_id,
        "-authenticationKeyPath", key_path)
-    package = Dir[File.join(out, platform, mac ? "*.pkg" : "*.ipa")].first
+    next if mac # the script has uploaded it
 
     upload_to_testflight(
       api_key: api_key,
       app_identifier: APP_IDENTIFIER,
-      app_platform: mac ? "osx" : "ios",
-      **(mac ? { pkg: package } : { ipa: package }),
+      ipa: Dir[File.join(out, "ios", "*.ipa")].first,
       skip_waiting_for_build_processing: true # don't hold the runner while Apple processes
     )
   end

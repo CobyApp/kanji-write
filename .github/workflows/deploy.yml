@@ -16,7 +16,7 @@ on:
         options: [ios, mac]
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy-${{ github.ref }}-${{ inputs.platform }}
   cancel-in-progress: false
 
 jobs:
