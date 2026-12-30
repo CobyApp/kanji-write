@@ -1,0 +1,1689 @@
+# Part 18
+@=18sad
+c 24 34 9 ink
+c 84 34 9 ink
+l ink 9 M32 84 C42 62 66 62 76 84
+@=18worry
+c 24 34 9 ink
+c 84 34 9 ink
+l ink 9 M26 74 C34 60 42 60 50 74 C58 88 68 88 80 70
+@=18bubble
+r 4 8 100 68 26 white
+p white M24 66 L22 104 L58 70 Z
+@=18flame
+p orange M54 2 C60 26 100 50 96 78 C92 102 74 108 54 108 C34 108 14 100 12 78 C10 54 44 40 54 2 Z
+p yellow M54 50 C60 64 78 72 76 86 C74 98 66 102 54 102 C42 102 34 98 32 86 C32 74 48 66 54 50 Z
+@=18flower
+c 54 22 21 pink
+c 86 45 21 pink
+c 74 82 21 pink
+c 34 82 21 pink
+c 22 45 21 pink
+c 54 56 20 yellow
+@=18girl
+p ink M14 70 C6 20 24 2 54 2 C84 2 102 20 94 70 Z
+c 54 34 26 skin
+p ink M26 28 C32 6 76 6 82 28 C66 26 60 22 54 16 C48 22 40 26 26 28 Z
+p coral M54 56 C72 56 78 64 94 109 L14 109 C30 64 36 56 54 56 Z
+
+@貼 sky
+r 11 40 34 56 8 orange
+r 16 52 24 28 4 cream
+p white M20 40 L24 24 L32 24 L36 40 Z
+r 23 12 10 14 3 red
+p sky M28 56 C34 64 35 72 28 72 C21 72 22 64 28 56 Z
+p cream M52 22 L98 18 L101 90 L55 94 Z
+c 77 56 17 yellow
+l yellow 5 M77 29 L77 35 M77 77 L77 84 M55 57 L57 57 M97 55 L98 55
+r 48 16 18 9 1 pink
+r 87 14 18 9 1 pink
+r 49 88 18 9 1 pink
+r 90 84 18 9 1 pink
+f 77 56 1.2
+@須 yellow
+l green 9 M14 26 L22 36 L38 18
+l green 9 M14 54 L22 64 L38 46
+l green 9 M14 82 L22 92 L38 74
+r 58 86 24 23 4 blue
+c 70 66 25 skin
+p red M42 52 C42 18 58 10 70 10 C84 10 98 20 98 52 Z
+r 40 48 60 9 4 coral
+l white 6 M58 18 L56 44 M82 18 L84 44
+l ink 3 M48 58 L64 91 M92 58 L76 91
+f 70 70 1.3
+@傲 violet
+u slim 6 18 26 91
+c 40 40 10 green
+c 50 24 10 green
+c 66 17 10 green
+c 83 24 10 green
+c 94 40 10 green
+c 97 58 10 green
+c 36 58 10 green
+c 67 58 34 green
+c 40 40 5 gold
+c 50 24 5 gold
+c 66 17 5 gold
+c 83 24 5 gold
+c 94 40 5 gold
+c 97 58 5 gold
+c 36 58 5 gold
+e 67 88 19 20 blue
+r 59 46 16 36 8 blue
+c 67 46 14 blue
+p orange M62 52 L72 52 L67 60 Z
+p gold M56 34 L54 20 L62 27 L67 16 L72 27 L80 20 L78 34 Z
+f 67 44 0.9
+@嗅 mint
+r 22 58 6 51 2 leaf
+p leaf M26 92 C32 78 42 78 48 82 C44 94 36 96 26 92 Z
+u 18flower 6 28 38 38
+e 40 30 12 24 bark
+e 98 30 12 24 bark
+c 69 48 33 brown
+e 69 66 24 19 cream
+e 69 56 15 11 ink
+e 64 52 4 2.5 white
+c 55 38 4 ink
+c 83 38 4 ink
+l ink 3 M69 66 L69 74 M60 73 C63 79 67 79 69 74 C71 79 75 79 78 73
+p brown M48 109 C48 88 56 82 69 82 C82 82 90 88 90 109 Z
+l white 4 M46 62 C42 58 50 54 46 48 M42 78 C36 74 42 70 38 66
+@塞 sky
+p leaf M-2 109 C4 50 24 8 54 8 C84 8 104 50 111 109 Z
+p ink M20 104 C18 54 34 34 54 34 C74 34 90 54 88 104 Z
+c 54 70 30 stone
+p grey M30 88 C40 96 68 96 78 88 C72 102 36 102 30 88 Z
+c 42 54 4 white
+f 54 68 1.7
+r 12 88 86 10 2 white
+p red M18 88 L28 88 L22 98 L12 98 Z
+p red M40 88 L50 88 L44 98 L34 98 Z
+p red M62 88 L72 88 L66 98 L56 98 Z
+p red M84 88 L94 88 L88 98 L78 98 Z
+r 16 98 7 11 0 bark
+r 86 98 7 11 0 bark
+@塡 cream
+p brown M2 100 C10 62 20 48 28 48 C36 48 42 70 48 100 Z
+l bark 6 M28 14 L28 48
+r 18 10 20 7 3 bark
+p grey M18 44 L38 44 L38 60 L28 70 L18 60 Z
+r 50 22 44 80 10 sky
+r 50 46 44 56 10 orange
+r 50 46 44 20 0 yellow
+r 50 64 44 18 0 coral
+r 47 16 50 10 4 blue
+p yellow M50 48 C60 32 84 32 94 48 Z
+r 0 100 109 9 0 leaf
+f 72 76 1.5
+@嫉 lime
+u 18girl 2 24 44 85
+u 18sad 14 42 20 16
+c 72 46 17 skin
+p brown M53 44 C54 22 90 22 91 44 C80 38 64 38 53 44 Z
+p blue M52 109 C52 74 60 66 72 66 C84 66 92 74 92 109 Z
+p gold M88 60 L104 60 L96 88 Z
+c 96 52 10 pink
+c 96 36 10 white
+c 96 20 10 coral
+c 96 9 4 red
+f 72 48 1.1
+@彙 pink
+p green M10 34 L22 10 L88 10 L100 34 Z
+p white M32 34 L37 10 L54 10 L54 34 Z
+p white M77 34 L72 10 L88 10 L100 34 Z
+l bark 5 M18 34 L18 70 M92 34 L92 70
+c 40 52 12 red
+c 68 52 12 red
+c 28 68 12 red
+c 82 68 12 red
+c 54 64 17 red
+l bark 3 M54 48 L56 40 M40 42 L42 37 M68 42 L70 37
+p leaf M56 44 C60 36 68 38 70 40 C68 46 62 48 56 44 Z
+r 8 76 92 28 4 brown
+r 8 86 92 4 0 bark
+f 54 62 1.2
+@慄 navy
+p pale M22 22 C34 22 36 34 34 60 L28 54 L23 60 L17 54 L11 60 C8 34 10 22 22 22 Z
+c 18 36 2.5 ink
+c 27 36 2.5 ink
+e 22 45 3 4 ink
+p brown M68 16 C74 30 98 40 98 66 C98 90 82 98 68 98 C52 98 38 90 38 66 C38 40 62 30 68 16 Z
+p gold M42 82 C52 74 84 74 94 82 C88 94 78 98 68 98 C58 98 48 94 42 82 Z
+u 18worry 54 48 28 24
+l sky 4 M36 36 C30 42 40 46 34 52 M102 34 C96 40 106 46 100 52 M34 80 C28 86 38 90 32 96 M103 80 C97 86 107 90 101 96
+p sky M88 44 C93 51 93 57 88 57 C83 57 83 51 88 44 Z
+@楷 coral
+r 20 6 12 60 5 gold
+r 18 60 16 12 2 bark
+p white M17 72 L35 72 C38 84 30 88 26 100 C22 88 14 84 17 72 Z
+p ink M19 86 L33 86 C31 92 28 94 26 102 C24 94 21 92 19 86 Z
+r 44 12 56 86 3 white
+l blush 3 M72 14 L72 96 M46 41 L98 41 M46 69 L98 69
+l ink 7 M52 27 L66 27 M78 27 L92 27 M52 55 L66 55 M78 55 L92 55
+f 72 84 1.3
+@毀 mint
+p blue M12 48 L20 40 L28 52 L38 38 L52 50 C58 70 52 96 42 98 L20 98 C8 94 4 68 12 48 Z
+p white M9 62 L55 62 L56 72 L8 72 Z
+l ink 4 M36 40 L30 58 L42 70 L32 84
+u 18sad 12 76 18 14
+p blue M18 32 L30 20 L34 34 Z
+p blue M42 28 L52 34 L42 40 Z
+p blue M6 34 L14 24 L14 38 Z
+l bark 9 M98 98 L72 36
+p grey M52 32 L82 14 L92 30 L62 50 Z
+l coral 5 M50 14 L56 22 M66 4 L68 14 M38 12 L42 18
+@溺 sky
+r 0 50 109 59 0 blue
+l white 6 M4 24 C10 16 18 32 26 24 M4 40 C10 32 18 48 26 40
+c 66 56 32 white
+p red M50 28 C58 24 74 24 82 28 L76 42 C70 39 62 39 56 42 Z
+p red M94 40 C98 50 98 62 94 72 L80 66 C83 60 83 52 80 46 Z
+p red M38 40 C34 50 34 62 38 72 L52 66 C49 60 49 52 52 46 Z
+c 66 54 18 skin
+p brown M47 52 C46 28 86 28 85 52 C76 44 56 44 47 52 Z
+f 66 56 1.2
+p navy M0 78 C16 66 28 90 44 78 C60 66 74 90 88 78 C98 72 104 74 109 78 L109 109 L0 109 Z
+l white 5 M10 94 C22 84 34 104 46 94 C58 84 72 104 88 94
+@煎 cream
+r 88 48 24 8 3 bark
+r 12 48 76 20 10 ink
+r 6 42 88 9 4 grey
+r 20 22 60 24 9 gold
+e 50 23 30 9 yellow
+l stone 4 M26 14 C20 10 30 6 26 1 M50 12 C44 8 54 4 50 -1 M74 14 C68 10 78 6 74 1
+u 18flame 10 70 20 34
+u 18flame 32 72 20 34
+u 18flame 55 72 20 34
+u 18flame 78 70 20 34
+f 50 36 1.2
+@睦 pink
+r 0 84 109 9 4 bark
+p leaf M88 84 C90 72 102 70 108 74 C106 84 98 88 88 84 Z
+p blue M18 84 C4 58 14 30 34 30 C56 30 62 58 54 84 Z
+p coral M54 84 C46 58 54 30 74 30 C96 30 104 58 90 84 Z
+e 34 70 13 15 pale
+e 74 70 13 15 blush
+p orange M30 52 L38 52 L34 59 Z
+p orange M70 52 L78 52 L74 59 Z
+c 27 46 3 ink
+c 41 46 3 ink
+c 67 46 3 ink
+c 81 46 3 ink
+u heart 42 4 24 24
+l orange 4 M28 84 L28 92 M40 84 L40 92 M68 84 L68 92 M80 84 L80 92
+@窟 brown
+p ink M12 109 C10 40 20 18 54 16 C88 18 100 40 97 109 Z
+p brown M24 14 L40 14 L31 44 Z
+p brown M46 8 L62 8 L54 34 Z
+p brown M70 14 L86 14 L78 44 Z
+c 50 74 26 gold
+c 38 54 8 bark
+c 62 54 8 bark
+c 50 66 18 bark
+e 50 74 9 7 cream
+p bark M30 109 C30 88 38 82 50 82 C62 82 70 88 70 109 Z
+l bark 8 M66 92 L80 86
+r 74 84 14 20 3 yellow
+l grey 3 M76 84 C76 74 86 74 86 84
+f 50 68 1
+@羨 violet
+c 30 26 14 white
+c 48 16 15 white
+c 66 16 15 white
+c 82 26 14 white
+c 78 38 12 white
+c 34 38 12 white
+e 18 34 10 5 stone
+e 92 34 10 5 stone
+e 56 36 19 17 pale
+c 49 32 3 ink
+c 63 32 3 ink
+l ink 3 M48 42 C52 46 60 46 64 42
+p sky M44 46 C50 56 50 62 44 62 C38 62 38 56 44 46 Z
+p sky M26 64 C32 73 32 80 26 80 C20 80 20 73 26 64 Z
+r 32 96 64 7 3 white
+r 40 76 48 20 3 yellow
+r 40 84 48 5 0 coral
+p white M38 78 C38 66 90 66 90 78 C84 84 80 76 74 82 C68 86 64 76 58 82 C50 86 46 78 38 78 Z
+c 64 62 7 red
+@腎 cream
+l coral 6 M40 52 C50 56 50 70 48 104 M70 52 C60 56 60 70 62 104
+p red M34 14 C54 14 52 34 44 44 C40 50 44 58 44 66 C44 82 26 82 16 66 C6 48 12 14 34 14 Z
+p red M76 14 C56 14 58 34 66 44 C70 50 66 58 66 66 C66 82 84 82 94 66 C104 48 98 14 76 14 Z
+e 22 34 4 9 pink
+e 88 34 4 9 pink
+f 27 50 1.1
+f 83 50 1.1
+@腫 yellow
+c 70 30 20 pink
+c 70 26 11 coral
+c 54 62 36 skin
+p brown M18 60 C16 34 32 26 46 28 C46 40 32 46 18 60 Z
+p cream M50 38 L88 24 L92 34 L54 48 Z
+r 66 30 9 10 1 pale
+l red 4 M54 10 L50 4 M70 6 L70 -1 M88 12 L93 6
+u 18worry 38 58 32 26
+p sky M86 62 C92 71 92 78 86 78 C80 78 80 71 86 62 Z
+@腺 mint
+p white M6 58 C22 32 72 32 92 58 C72 82 22 82 6 58 Z
+c 48 56 19 blue
+c 48 56 10 ink
+c 42 49 4 white
+l ink 5 M6 58 C22 32 72 32 92 58
+c 74 20 9 coral
+c 87 16 9 coral
+c 95 28 9 coral
+c 82 30 10 coral
+l coral 5 M80 34 L76 46 M90 34 L86 50
+p blue M78 66 C88 82 94 88 92 96 C90 106 66 106 64 96 C62 88 70 82 78 66 Z
+f 78 92 1.1
+@蓋 coral
+r 24 46 62 58 12 pale
+c 38 90 10 yellow
+c 58 92 10 green
+c 76 88 9 violet
+c 46 74 9 orange
+c 66 74 10 yellow
+r 22 42 66 8 3 white
+p blue M14 34 C18 16 90 16 94 34 Z
+r 12 30 85 7 3 navy
+c 54 12 8 navy
+f 54 26 1
+l white 4 M8 40 L4 46 M101 40 L105 46
+@蜂 sky
+r 84 78 7 31 2 leaf
+u 18flower 66 40 42 44
+e 34 28 12 20 white
+e 54 26 12 20 white
+p ink M14 48 L2 56 L14 62 Z
+e 42 55 32 23 yellow
+r 20 38 8 34 3 ink
+r 34 33 9 44 3 ink
+l ink 3 M60 38 C62 28 66 24 72 26 M66 42 C70 32 76 30 80 34
+f 59 55 1.2
+@裾 violet
+c 66 20 15 skin
+p ink M50 22 C48 0 84 0 82 22 C74 14 58 14 50 22 Z
+p red M54 34 L80 34 L84 58 L100 92 L34 92 L50 58 Z
+r 50 54 34 7 2 gold
+p gold M34 86 L100 86 L104 100 L30 100 Z
+c 42 93 3 white
+c 54 93 3 white
+c 67 93 3 white
+c 80 93 3 white
+c 92 93 3 white
+l grey 4 M12 26 L28 84
+l blue 3 M12 26 C2 40 24 60 8 76 C4 88 20 98 32 96
+f 66 23 1
+@詣 lime
+p stone M58 109 L66 56 L84 56 L92 109 Z
+r 54 34 8 64 1 red
+r 88 34 8 64 1 red
+r 48 36 54 7 1 red
+p red M42 14 C56 22 94 22 108 14 L104 28 L46 28 Z
+r 40 11 69 6 2 ink
+u tree 40 62 14 34
+u tree 96 62 14 34
+c 28 38 14 skin
+p ink M13 38 C14 16 42 16 43 38 C34 30 22 30 13 38 Z
+p blue M12 100 L16 60 C18 52 38 52 40 60 L44 100 Z
+p skin M36 60 L48 52 L50 66 L38 74 Z
+r 14 98 10 9 2 bark
+r 30 98 10 9 2 bark
+f 28 41 0.9
+@詮 pink
+u 18bubble 4 12 42 36
+c 16 26 3 blue
+c 25 26 3 blue
+c 34 26 3 blue
+c 24 66 15 skin
+p brown M8 64 C10 44 38 44 40 64 C30 56 18 56 8 64 Z
+p green M6 109 C8 86 16 82 24 82 C34 82 40 86 42 109 Z
+l bark 10 M82 74 L100 100
+c 70 48 29 navy
+c 70 48 23 sky
+p green M54 60 C52 40 66 32 88 34 C88 54 76 64 54 60 Z
+l lime 3 M52 64 L82 40 M66 53 L66 42 M70 50 L80 52
+f 24 67 1
+@賂 violet
+r 0 90 109 19 0 bark
+p green M10 86 C2 60 16 48 22 40 L36 40 C44 48 56 62 46 86 C40 92 16 92 10 86 Z
+r 18 34 22 8 3 gold
+p green M20 34 L16 22 L29 28 L42 22 L38 34 Z
+c 29 66 11 gold
+c 29 66 6 yellow
+c 50 88 7 gold
+c 60 92 6 yellow
+p orange M50 12 L68 26 L52 44 Z
+p orange M100 12 L84 26 L98 44 Z
+p orange M48 42 C52 24 98 24 102 42 C100 60 84 74 75 76 C66 74 50 60 48 42 Z
+p white M48 44 C58 44 70 56 75 76 C66 74 50 60 48 44 Z
+p white M102 44 C92 44 80 56 75 76 C84 74 100 60 102 44 Z
+e 75 73 6 4 ink
+p orange M56 109 C56 84 64 76 75 78 C88 78 96 86 96 109 Z
+l orange 9 M62 92 L44 74
+l ink 4 M58 46 L68 44 M92 46 L82 44
+c 64 50 3 ink
+c 86 50 3 ink
+@遜 mint
+r 0 94 109 15 0 leaf
+r 22 56 11 42 3 navy
+r 35 56 11 42 3 navy
+p red M20 62 C18 38 40 26 66 40 L62 60 C50 58 48 64 46 66 Z
+c 72 58 15 skin
+p ink M60 44 C72 34 90 44 88 60 C80 58 72 52 60 44 Z
+l skin 7 M54 58 L56 74
+l ink 3 M66 65 C68 68 71 68 73 66
+r 82 78 24 18 2 cream
+p gold M86 48 L104 48 C104 62 100 68 95 68 C90 68 86 62 86 48 Z
+r 92 66 6 8 0 gold
+r 87 73 16 5 2 gold
+f 95 57 0.7
+@遡 green
+p blue M8 -2 L74 -2 C78 30 62 50 74 76 L109 90 L109 109 L0 109 C10 70 2 40 8 -2 Z
+l sky 5 M20 6 C16 30 24 50 16 76 M60 4 C62 14 58 24 56 32 M20 96 C40 86 60 104 96 98
+p red M46 70 L52 92 C44 90 40 86 38 80 C34 82 28 82 22 76 Z
+p red M54 40 L38 36 L42 56 Z
+p coral M40 80 C36 50 52 28 82 20 C86 50 70 78 40 80 Z
+p white M42 80 C62 70 78 48 82 20 C88 52 70 80 42 80 Z
+f 65 44 1.1
+c 28 54 4 white
+c 36 24 3 white
+c 24 66 3 white
+c 88 74 9 stone
+c 98 82 10 grey
+@隙 yellow
+r 0 0 54 109 0 bark
+r 80 0 29 109 0 bark
+r -4 12 26 18 2 brown
+r 26 12 26 18 2 brown
+r -4 34 44 18 2 brown
+r 44 34 8 18 2 brown
+r -4 56 26 18 2 brown
+r 26 56 26 18 2 brown
+r -4 78 44 18 2 brown
+r 44 78 8 18 2 brown
+r 82 12 30 18 2 brown
+r 82 34 12 18 2 brown
+r 98 34 16 18 2 brown
+r 82 56 30 18 2 brown
+r 82 78 12 18 2 brown
+r 98 78 16 18 2 brown
+c 67 53 12 orange
+l orange 5 M67 28 L67 33 M67 73 L67 78
+f 67 53 1.1
+@頓 sky
+r 8 66 46 38 3 coral
+r 8 66 46 9 0 red
+c 31 88 8 yellow
+p red M8 66 L2 46 L12 42 L16 64 Z
+l grey 5 M30 66 L48 60 L34 54 L54 50 L44 42 L60 44
+c 74 50 22 skin
+p violet M52 42 C56 20 88 14 98 40 C84 34 68 34 52 42 Z
+p yellow M62 32 L62 10 L74 26 Z
+p yellow M74 26 L90 8 L90 32 Z
+c 62 9 5 red
+c 90 7 5 red
+c 74 54 4 red
+l white 5 M44 26 L38 16 M100 66 L107 72 M66 82 L64 92 M88 80 L94 88
+f 74 50 1.5
+@瑠 cream
+l gold 6 M10 6 C14 40 34 40 54 44 C74 40 94 40 98 6
+c 16 25 5 pale
+c 92 25 5 pale
+c 31 37 5 pale
+c 77 37 5 pale
+p gold M54 38 L92 58 L82 92 L54 106 L26 92 L16 58 Z
+p blue M54 45 L84 61 L76 87 L54 98 L32 87 L24 61 Z
+p navy M54 98 L76 87 L84 61 L66 78 L42 78 L24 61 L32 87 Z
+c 40 60 2 gold
+c 68 58 2.5 gold
+c 58 88 2.5 gold
+c 38 82 2 gold
+c 74 72 2 gold
+f 54 65 1.5
+@瘍 lime
+l pink 13 M56 0 L54 24
+p pink M46 20 C48 34 60 30 74 28 C100 26 104 58 90 78 C76 98 44 100 30 90 C24 86 20 92 20 106 L6 106 C4 82 18 72 32 72 C48 70 46 50 46 20 Z
+p blush M56 40 C74 30 90 38 86 58 C80 78 60 86 44 82 C60 74 58 56 56 40 Z
+e 78 60 12 10 red
+e 78 60 7 5 coral
+l cream 11 M56 88 L80 78
+r 63 78 10 10 2 white
+u 18worry 54 40 20 18
+@箋 coral
+r 18 14 74 90 3 cream
+l leaf 5 M28 18 L28 46 M80 18 L80 46
+p green M28 28 C34 22 42 24 46 30 C38 35 32 34 28 28 Z
+p green M28 38 C34 35 40 38 44 44 C36 47 32 44 28 38 Z
+p green M80 28 C74 22 66 24 62 30 C70 35 76 34 80 28 Z
+p green M80 38 C74 35 68 38 64 44 C72 47 76 44 80 38 Z
+l blush 3 M26 58 L84 58 M26 71 L84 71 M26 84 L76 84 M26 96 L60 96
+c 54 32 10 yellow
+f 54 32 0.9
+p yellow M76 96 L96 50 L105 54 L85 100 Z
+p skin M76 96 L85 100 L74 108 Z
+@綻 yellow
+r 12 34 24 6 2 bark
+r 15 40 18 28 0 blue
+r 12 68 24 6 2 bark
+l navy 2 M15 48 L33 45 M15 56 L33 53 M15 64 L33 61
+l blue 3 M32 60 C44 66 36 90 50 88 C60 86 60 76 66 80
+c 54 18 9 brown
+c 86 18 9 brown
+c 70 32 23 brown
+e 70 40 11 8 cream
+e 46 66 9 12 brown
+e 95 66 9 12 brown
+e 70 80 26 26 brown
+p white M58 66 C64 60 72 74 80 68 C86 74 80 80 84 88 C78 94 72 84 64 92 C58 86 64 78 58 66 Z
+l ink 2.5 M54 70 L62 72 M54 84 L63 84 M79 74 L87 72 M80 86 L88 88
+f 70 34 1.4
+@蔑 mint
+r 0 94 109 15 0 leaf
+p grey M34 14 L54 28 L36 42 Z
+p grey M94 14 L74 28 L92 42 Z
+p grey M36 109 C34 80 44 70 64 70 C84 70 94 80 92 109 Z
+e 64 48 32 28 grey
+e 53 46 8 8 yellow
+e 77 46 8 8 yellow
+c 48 50 3.5 ink
+c 72 50 3.5 ink
+r 42 32 48 13 6 stone
+p pink M61 56 L69 56 L65 61 Z
+l ink 3 M56 68 C62 62 68 62 74 68
+l pink 3 M22 98 C32 104 36 98 34 92
+c 9 74 9 white
+c 27 74 9 white
+c 9 74 5 pink
+c 27 74 5 pink
+p white M6 86 C6 74 30 74 30 86 C30 96 28 102 18 102 C8 102 6 96 6 86 Z
+f 18 85 0.9
+@蜜 sky
+p gold M24 36 C6 60 12 104 36 104 L74 104 C98 104 102 60 86 36 Z
+r 20 26 70 14 5 coral
+p yellow M24 40 L86 40 L88 56 C86 66 78 66 77 56 C76 78 64 78 63 58 C62 52 54 52 53 60 C52 72 42 72 41 60 C40 54 34 54 32 58 C30 64 22 62 22 54 Z
+l bark 5 M54 28 L74 -2
+e 88 20 7 5 yellow
+e 86 14 5 6 white
+r 87 16 3 9 0 ink
+f 54 86 1.6
+@貌 pink
+c 68 46 38 violet
+c 68 46 31 pale
+r 63 82 10 18 2 violet
+r 46 96 44 9 4 violet
+c 68 46 16 skin
+p ink M50 50 C46 20 90 20 86 50 C84 40 74 38 68 32 C62 38 52 40 50 50 Z
+p red M46 72 C50 62 60 62 68 62 C78 62 86 64 90 72 C80 80 56 80 46 72 Z
+c 86 32 4 red
+f 68 47 1.1
+r 12 26 9 66 3 coral
+l coral 4 M20 32 L32 32 M20 42 L32 42 M20 52 L32 52 M20 62 L32 62 M20 72 L32 72 M20 82 L32 82
+@辣 cream
+p red M18 26 C36 24 40 44 38 62 C36 82 24 96 8 100 C16 84 10 70 9 52 C8 36 10 28 18 26 Z
+p leaf M12 30 C14 20 30 20 34 32 C28 34 20 34 12 30 Z
+l leaf 5 M22 22 C22 14 28 12 32 10
+l white 4 M18 40 C16 52 17 60 18 68
+u 18flame 46 0 18 32
+u 18flame 63 -6 20 38
+u 18flame 82 0 18 32
+c 73 62 32 coral
+c 60 54 4 ink
+c 86 54 4 ink
+l red 4 M52 44 L64 48 M94 44 L82 48
+e 73 74 13 10 ink
+p pink M66 74 L80 74 L80 90 C80 98 66 98 66 90 Z
+p sky M46 54 C51 62 51 68 46 68 C41 68 41 62 46 54 Z
+p sky M102 58 C107 66 107 72 102 72 C97 72 97 66 102 58 Z
+@餅 coral
+r 10 88 88 8 2 bark
+p brown M22 96 L86 96 L80 109 L28 109 Z
+e 54 74 42 17 white
+e 54 48 31 15 white
+e 54 82 38 7 pale
+e 54 56 27 5 pale
+c 54 24 13 orange
+p leaf M54 14 C58 4 70 2 78 6 C74 16 64 18 54 14 Z
+r 52 8 4 7 1 bark
+f 54 70 1.6
+@餌 lime
+l bark 10 M0 98 L109 90
+p brown M4 70 L56 70 C54 90 44 96 30 96 C16 96 6 90 4 70 Z
+c 18 60 11 yellow
+c 42 60 11 yellow
+p orange M12 54 L24 54 L22 40 L18 50 L13 42 Z
+p orange M36 54 L48 54 L48 42 L42 50 L37 40 Z
+c 14 61 2 ink
+c 23 61 2 ink
+c 38 61 2 ink
+c 47 61 2 ink
+p blue M66 90 C56 60 60 22 80 20 C102 20 104 60 94 90 Z
+e 80 72 11 16 pale
+p orange M64 34 L50 40 L66 44 Z
+l red 5 M44 30 C48 36 50 32 52 40 C54 46 58 40 60 46
+p navy M94 50 C106 58 104 76 96 80 Z
+f 78 34 0.9
+@嘲 sky
+r 0 96 109 13 0 green
+r 64 44 8 58 2 bark
+r 32 58 72 8 2 bark
+p red M50 56 L86 56 L90 88 L46 88 Z
+c 68 42 17 cream
+p gold M46 32 L90 32 L80 26 L76 10 L60 10 L56 26 Z
+u 18worry 58 38 20 17
+l gold 4 M34 58 L28 68 M34 66 L30 74 M102 58 L107 68
+e 30 46 15 11 ink
+c 18 34 11 ink
+p ink M40 44 L56 52 L42 56 Z
+p orange M10 28 L-2 24 L10 34 Z
+p orange M10 35 L0 44 L12 40 Z
+c 17 31 3 white
+l bark 3 M28 56 L28 62 M34 56 L34 62
+l white 4 M6 14 L10 20 M20 8 L20 15 M34 14 L30 20
+@憧 navy
+u star 40 2 56 54
+f 68 32 1.6
+u heart 8 30 26 26
+c 26 68 4 pink
+c 34 78 3 pink
+c 66 80 16 skin
+p brown M49 76 C50 54 82 54 83 76 C74 68 58 68 49 76 Z
+p coral M44 109 C46 98 56 95 66 95 C78 95 86 98 88 109 Z
+l coral 8 M50 104 L40 84
+l coral 8 M82 104 L92 84
+c 40 82 5 skin
+c 92 82 5 skin
+f 66 81 1.1
+c 14 14 2 white
+c 98 66 2 white
+c 18 92 2 white
+@憬 pink
+r 0 66 109 43 0 blue
+c 60 40 24 yellow
+l yellow 5 M60 6 L60 10 M32 18 L36 22 M88 18 L84 22
+p gold M42 74 C50 56 94 56 104 74 Z
+l bark 6 M90 64 C94 54 94 48 90 42
+p leaf M90 44 C84 34 76 36 72 44 C78 43 84 43 90 44 Z
+p leaf M90 44 C90 30 100 28 107 36 C100 36 94 40 90 44 Z
+p leaf M90 44 C99 44 106 50 105 60 C99 54 94 50 90 44 Z
+l white 4 M48 86 C54 80 60 92 66 86 M78 96 C84 90 90 102 96 96
+p green M0 109 L0 88 C16 82 36 90 42 109 Z
+c 22 42 13 brown
+p red M10 92 C8 64 14 56 22 56 C32 56 36 64 34 92 Z
+f 58 38 1.4
+@摯 mint
+r 34 16 44 42 3 coral
+r 30 14 52 13 3 red
+r 51 14 10 44 0 yellow
+p yellow M56 14 C44 -4 30 6 56 14 C82 6 68 -4 56 14 Z
+f 56 40 1.7
+p skin M8 74 C24 56 46 52 54 62 L54 92 C36 98 18 96 8 90 Z
+p skin M100 74 C84 56 62 52 54 62 L54 92 C72 98 90 96 100 90 Z
+l coral 3 M18 78 L46 70 M20 86 L46 80 M90 78 L62 70 M88 86 L62 80
+r -2 70 14 28 3 blue
+r 97 70 14 28 3 blue
+u heart 6 22 18 18
+u heart 88 22 18 18
+@潰 cream
+r 0 92 109 17 0 gold
+p gold M50 94 L52 62 L60 44 L76 56 L96 48 L98 94 Z
+r 72 28 18 30 0 orange
+p gold M62 58 L54 30 L68 24 L76 54 Z
+p red M88 26 L108 14 L88 6 Z
+l bark 4 M88 8 L86 30
+p orange M66 94 C66 76 82 76 82 94 Z
+u 18sad 62 58 24 16
+c 98 86 7 orange
+c 50 38 4 gold
+p blue M0 20 C26 14 54 32 52 54 C46 44 34 44 34 56 C36 76 50 90 66 98 L0 109 Z
+l white 5 M4 36 C14 36 22 46 22 60 C22 76 32 88 44 96
+c 54 60 4 white
+c 48 68 3 white
+c 58 48 3 white
+@璃 violet
+l bark 5 M54 0 L54 18
+p sky M20 62 C12 30 30 14 54 14 C78 14 96 30 88 62 C84 72 24 72 20 62 Z
+e 54 66 32 6 white
+l white 5 M29 44 C29 34 35 26 43 24
+e 64 32 9 6 red
+p red M70 32 L82 25 L82 39 Z
+c 60 31 1.5 ink
+l navy 3 M54 66 L54 82
+r 44 80 20 27 2 yellow
+p pink M44 96 L64 88 L64 107 L44 107 Z
+f 54 50 1.7
+l white 4 M96 60 L104 64 M96 74 L102 80 M12 60 L4 64 M12 74 L6 80
+@畿 green
+c 54 54 48 lime
+r 48 60 14 49 0 cream
+r 0 82 109 10 0 cream
+p red M22 34 C38 30 46 18 54 6 C62 18 70 30 88 34 L82 42 L28 42 Z
+r 32 40 46 28 0 cream
+r 36 42 7 26 0 red
+r 67 42 7 26 0 red
+r 24 66 62 7 2 stone
+f 55 54 1.2
+u house 2 42 22 26
+u house 87 42 22 26
+u house 80 78 24 26
+r 16 74 28 30 2 bark
+l lime 4 M21 80 L39 80 M21 89 L39 89 M21 98 L39 98
+@稽 violet
+r 10 86 26 8 2 bark
+r 15 54 16 32 2 cream
+u 18flame 14 26 18 28
+p brown M44 40 C44 20 52 10 50 6 L68 14 L88 6 C88 12 98 22 98 42 L94 84 L48 84 Z
+c 59 36 13 white
+c 83 36 13 white
+c 59 38 5 ink
+c 83 38 5 ink
+l gold 3 M46 36 C46 20 72 20 72 36 C72 20 97 20 97 36 C97 54 72 54 72 36 C72 54 46 54 46 36
+p orange M66 48 L76 48 L71 58 Z
+p cream M46 70 L98 70 L98 98 L46 98 Z
+r 40 67 9 34 4 gold
+r 95 67 9 34 4 gold
+l stone 3 M56 78 L88 78 M56 86 L88 86 M56 93 L76 93
+@箸 yellow
+l red 6 M106 2 L52 46
+l red 6 M108 20 L56 58
+r 28 34 34 26 5 white
+r 26 26 38 14 6 coral
+l blush 3 M36 28 L32 38 M46 28 L42 38 M56 28 L52 38
+r 40 26 9 34 0 leaf
+p white M22 70 C34 60 74 60 88 70 Z
+p blue M12 70 L98 70 C96 92 80 102 72 102 L38 102 C28 102 14 92 12 70 Z
+l white 4 M20 78 L90 78
+r 40 100 30 6 2 navy
+f 55 88 1.6
+@罵 cream
+p red M54 -2 L64 8 L80 -2 L82 10 L102 8 L92 20 L106 30 L86 32 L74 38 L54 34 L34 40 L26 32 L4 32 L16 20 L6 6 L28 10 L34 -2 L46 8 Z
+l white 5 M34 12 L44 18 L34 24 M74 12 L64 18 L74 24
+p bark M64 42 C92 40 104 66 102 109 L78 109 Z
+p brown M58 109 L58 82 L72 48 C88 52 94 76 92 109 Z
+p brown M66 52 L72 36 L80 54 Z
+p brown M78 52 C76 74 62 82 50 80 L20 78 C10 78 8 66 16 62 L50 50 C62 46 74 46 78 52 Z
+p brown M56 76 C50 94 36 100 24 98 C16 96 18 88 26 88 L44 78 Z
+p red M24 78 L52 79 L42 86 L26 90 C20 88 20 82 24 78 Z
+r 26 76 6 5 1 white
+r 35 76 6 5 1 white
+l ink 4 M46 54 L58 58
+c 54 62 3.5 ink
+c 17 68 2.2 bark
+l orange 4 M8 82 L0 80 M10 92 L2 96 M14 100 L10 106
+@膝 sky
+r 0 96 109 13 0 leaf
+l skin 26 M24 44 L74 44 L66 88
+r -4 26 46 36 8 navy
+p red M52 86 L80 88 L80 102 L38 102 C38 94 44 90 52 88 Z
+r 38 98 44 5 2 white
+c 76 42 18 skin
+r 61 32 32 18 7 pink
+r 71 34 12 14 2 cream
+f 77 41 1.1
+l orange 4 M84 12 L82 18 M100 20 L95 25 M106 40 L100 40
+@蔽 lime
+r 4 8 101 8 4 bark
+c 72 48 23 skin
+p brown M48 44 C50 14 94 14 96 44 C84 34 64 34 48 44 Z
+p blue M50 109 C48 82 60 72 74 72 C90 72 96 82 98 109 Z
+p violet M10 14 L66 14 C62 44 70 70 64 100 L8 100 C14 70 8 44 10 14 Z
+l white 3 M24 18 C22 44 28 70 22 96 M40 18 C38 44 44 70 38 96 M54 18 C52 44 58 70 52 96
+c 15 14 4 gold
+c 32 14 4 gold
+c 48 14 4 gold
+c 63 14 4 gold
+e 82 50 4 5 ink
+l ink 3 M74 62 C80 66 84 64 88 60
+c 89 60 4 pink
+e 65 66 7 5 skin
+r 22 98 14 8 3 red
+r 44 98 14 8 3 red
+@誰 violet
+r 42 8 60 92 3 bark
+r 47 13 50 82 0 yellow
+l brown 3 M72 13 L72 95 M47 40 L97 40 M47 68 L97 68
+p ink M56 90 C50 60 54 34 72 30 C92 30 96 60 88 90 Z
+p ink M58 38 L46 44 L58 50 Z
+c 66 44 5 white
+c 80 44 5 white
+c 66 44 2 ink
+c 80 44 2 ink
+c 22 62 15 skin
+p red M6 60 C8 38 36 38 38 60 C28 52 16 52 6 60 Z
+p green M4 109 C6 86 14 80 22 80 C32 80 38 86 40 109 Z
+c 18 63 2 ink
+c 28 63 2 ink
+c 24 70 3 ink
+l white 4 M12 32 L10 22 M23 30 L23 18 M33 32 L37 22
+@賭 green
+c 24 26 13 gold
+c 24 26 8 yellow
+e 26 92 18 7 gold
+e 26 84 18 7 yellow
+e 26 76 18 7 gold
+e 26 68 18 7 yellow
+p white M54 18 L88 10 L98 42 L64 50 Z
+c 65 24 4 red
+c 86 36 4 red
+c 76 30 4 red
+r 52 56 44 44 7 cream
+c 61 65 4 ink
+c 87 65 4 ink
+c 61 91 4 ink
+c 87 91 4 ink
+f 74 78 1.4
+@踪 sky
+p white M0 40 C30 28 80 30 109 44 L109 109 L0 109 Z
+r 70 40 9 16 1 bark
+p leaf M75 0 L98 46 L52 46 Z
+e 82 34 4 11 pale
+e 92 34 4 11 pale
+e 87 52 12 11 pale
+f 87 52 0.9
+e 22 94 9 6 blue
+e 40 82 8 5.5 blue
+e 24 72 7 5 blue
+e 44 64 6.5 4.5 blue
+e 34 54 5.5 3.5 blue
+e 56 54 5 3 blue
+c 12 86 2.5 blue
+c 20 84 2.5 blue
+c 28 85 2.5 blue
+c 33 74 2.2 blue
+c 40 73 2.2 blue
+c 47 74 2.2 blue
+c 18 65 2 blue
+c 24 64 2 blue
+c 30 65 2 blue
+@駒 lime
+r 0 96 109 13 0 leaf
+p bark M92 54 C106 58 106 78 98 90 C92 82 94 70 86 64 Z
+r 40 66 9 34 2 orange
+r 54 70 9 30 2 orange
+r 74 70 9 30 2 orange
+r 85 64 9 36 2 orange
+r 38 48 58 30 14 orange
+p orange M36 70 L26 40 L46 26 L62 54 Z
+p orange M34 22 L40 8 L47 24 Z
+p bark M42 18 C58 20 66 36 66 52 L54 50 C52 38 48 32 40 28 Z
+p orange M44 24 C48 40 38 48 30 48 L14 54 C6 54 4 44 10 38 L30 22 Z
+e 12 46 7 8 skin
+f 28 36 1
+r 39 94 11 6 1 bark
+r 53 94 11 6 1 bark
+r 73 94 11 6 1 bark
+r 84 94 11 6 1 bark
+c 74 60 5 cream
+c 84 54 4 cream
+@緻 coral
+c 66 56 40 brown
+c 66 56 34 cream
+c 66 38 9 pink
+c 83 51 9 pink
+c 77 71 9 pink
+c 55 71 9 pink
+c 49 51 9 pink
+c 66 55 11 yellow
+l red 1.5 M61 34 L71 42 M71 34 L61 42 M78 47 L88 55 M88 47 L78 55 M72 67 L82 75 M82 67 L72 75 M50 67 L60 75 M60 67 L50 75 M44 47 L54 55 M54 47 L44 55
+l leaf 2 M42 32 L48 38 M48 32 L42 38 M84 32 L90 38 M90 32 L84 38 M36 60 L42 66 M42 60 L36 66 M90 60 L96 66 M96 60 L90 66 M63 82 L69 88 M69 82 L63 88
+r 60 6 12 10 2 gold
+f 66 55 1
+l grey 4 M14 14 L20 74
+l blue 2.5 M14 16 C0 34 24 58 10 78 C6 92 28 100 40 90
+@膳 pink
+r 8 70 94 9 3 red
+p red M18 78 L30 78 L26 100 L14 100 Z
+p red M80 78 L92 78 L96 100 L84 100 Z
+p white M12 50 C16 34 42 34 46 50 Z
+p blue M10 48 L48 48 C46 62 40 70 29 70 C18 70 12 62 10 48 Z
+p navy M64 52 L98 52 C98 64 92 70 81 70 C70 70 64 64 64 52 Z
+e 81 52 17 4 gold
+e 70 28 26 7 white
+p sky M50 26 C58 14 76 14 84 26 L96 18 L94 34 L84 28 C74 36 58 36 50 26 Z
+c 58 25 2 ink
+l white 3 M22 30 C18 24 28 20 24 12 M36 30 C32 24 42 20 38 12
+l bark 3 M44 88 L76 86 M44 94 L76 94
+f 29 57 1.1
+@諦 yellow
+p leaf M46 -2 L109 -2 L109 16 C90 24 66 22 46 10 Z
+l bark 5 M76 6 L76 22
+c 62 26 8 violet
+c 76 26 8 violet
+c 90 26 8 violet
+c 69 38 8 violet
+c 83 38 8 violet
+c 76 50 8 violet
+r 0 96 109 13 0 green
+p orange M56 98 C76 104 92 92 88 74 C100 82 98 104 76 106 L54 106 Z
+p white M88 74 C96 76 98 84 94 90 C88 86 86 80 88 74 Z
+p orange M16 102 C14 78 24 70 36 70 C50 70 60 82 58 102 Z
+p orange M12 34 L28 44 L14 56 Z
+p orange M60 34 L44 44 L58 56 Z
+p orange M10 54 C14 40 58 40 62 54 C60 68 46 76 36 78 C26 76 12 68 10 54 Z
+p white M10 54 C20 54 32 62 36 78 C26 76 12 68 10 54 Z
+p white M62 54 C52 54 40 62 36 78 C46 76 60 68 62 54 Z
+l ink 3 M20 54 C22 58 27 58 29 54 M43 54 C45 58 50 58 52 54
+e 36 76 4 3 ink
+p sky M68 64 C62 60 62 70 70 68 L78 70 L72 66 Z
+@諧 navy
+e 54 94 52 10 leaf
+c 14 52 7 lime
+c 30 52 7 lime
+e 22 66 18 15 lime
+e 22 86 16 12 lime
+c 46 38 8 green
+c 64 38 8 green
+e 55 54 20 17 green
+e 55 80 20 17 green
+c 80 52 7 coral
+c 96 52 7 coral
+e 88 66 18 15 coral
+e 88 86 16 12 coral
+c 14 52 3 ink
+c 30 52 3 ink
+c 46 38 3.5 ink
+c 64 38 3.5 ink
+c 80 52 3 ink
+c 96 52 3 ink
+e 22 69 7 6 red
+e 55 58 8 7 red
+e 88 69 7 6 red
+c 24 28 5 yellow
+l yellow 3 M28 28 L28 10 L36 14
+c 82 26 5 yellow
+l yellow 3 M86 26 L86 8 L94 12
+c 52 20 4 pink
+l pink 3 M55 20 L55 6
+@謎 mint
+r 12 12 86 86 6 cream
+l violet 6 M12 34 L34 34 L34 56 M12 78 L30 78 M34 12 L34 20 M52 12 L52 34 L78 34 M96 52 L78 52 L78 72 M52 98 L52 78 L34 78 M78 98 L78 90 M52 52 L52 64 L34 64
+l violet 6 M12 26 L12 92 M20 98 L98 98 L98 12 L12 12
+u star 60 52 34 34
+e 22 22 6 6 grey
+c 17 16 4 pink
+c 28 16 4 pink
+f 22 23 0.7
+l red 3 M42 24 L42 26 M42 42 L42 44 M60 44 L62 44 M66 48 L66 50
+@醒 yellow
+c 24 24 9 red
+c 42 24 9 red
+c 32 46 20 red
+c 32 46 15 white
+l ink 3 M32 36 L32 47 L40 50
+l red 5 M20 62 L16 70 M44 62 L48 70
+l orange 4 M6 30 L2 24 M54 16 L60 12 M56 32 L62 30
+r 4 72 8 34 3 bark
+r 8 84 98 16 4 bark
+r 14 72 88 18 8 blue
+c 76 48 17 skin
+p brown M58 46 C60 22 92 22 94 46 C82 38 70 38 58 46 Z
+r 62 64 30 18 8 green
+l green 9 M64 70 L52 50
+l green 9 M90 70 L102 50
+c 51 46 5 skin
+c 103 46 5 skin
+f 76 49 1.2
+@錦 navy
+r 8 20 11 78 3 gold
+r 22 20 11 78 3 yellow
+r 36 20 8 78 3 orange
+p red M52 20 L100 20 L100 88 C92 102 84 84 76 94 C68 104 60 86 52 96 Z
+r 46 8 60 16 8 coral
+c 104 16 7 gold
+c 104 16 3 red
+p gold M64 34 L72 44 L64 54 L56 44 Z
+p gold M88 34 L96 44 L88 54 L80 44 Z
+p gold M64 66 L72 76 L64 86 L56 76 Z
+p gold M88 62 L96 72 L88 82 L80 72 Z
+c 76 58 12 pink
+c 64 44 3 white
+c 88 44 3 white
+c 64 76 3 white
+c 88 72 3 white
+f 76 57 1.1
+@錮 cream
+r 14 32 24 30 10 stone
+r 20 38 12 24 6 cream
+r 8 52 36 34 5 gold
+c 26 66 5 ink
+r 24 68 4 11 1 ink
+l stone 5 M74 4 L74 14
+p stone M54 40 C54 6 94 6 94 40 Z
+p sky M58 40 C58 14 90 14 90 40 L90 90 L58 90 Z
+e 74 66 14 15 yellow
+p orange M70 66 L78 66 L74 72 Z
+c 68 60 2.5 ink
+c 80 60 2.5 ink
+l ink 2 M64 55 L70 54 M84 55 L78 54
+l stone 3 M54 38 L54 92 M94 38 L94 92 M64 20 L64 92 M84 20 L84 92
+r 50 88 48 8 3 stone
+r 52 38 44 4 2 stone
+l bark 4 M58 82 L90 82
+@頰 mint
+c 26 22 11 brown
+c 82 22 11 brown
+c 26 22 6 pink
+c 82 22 6 pink
+p gold M54 12 C80 12 86 32 88 46 C108 54 106 92 80 92 C70 96 38 96 28 92 C2 92 0 54 20 46 C22 32 28 12 54 12 Z
+e 54 66 22 24 cream
+c 24 70 15 pink
+c 84 70 15 pink
+c 42 44 5 ink
+c 66 44 5 ink
+c 44 42 1.7 white
+c 68 42 1.7 white
+e 54 56 5 3.5 red
+l ink 3 M54 60 L54 65 M46 65 C48 71 53 71 54 65 C55 71 60 71 62 65
+p bark M54 78 C64 80 66 96 54 102 C42 96 44 80 54 78 Z
+e 38 90 9 6 gold
+e 70 90 9 6 gold
+@骸 brown
+p lime M0 0 L109 0 L109 12 C70 18 40 6 0 14 Z
+l cream 7 M44 46 C62 36 82 44 90 60 C96 72 100 84 88 92
+l cream 5 M56 44 C50 56 54 66 60 70 M68 43 C62 56 66 68 72 72 M80 48 C74 58 76 68 82 72
+l cream 5 M50 48 L46 92 L38 92 M84 54 L78 98 L70 98
+p cream M8 34 C10 20 32 18 44 28 C52 36 50 50 42 52 L30 52 L28 60 L10 60 C4 52 4 42 8 34 Z
+l ink 2.5 M10 50 L30 50
+c 32 36 5 ink
+c 14 38 2 ink
+c 10 86 5 bark
+c 22 98 3 bark
+c 100 34 4 bark
+c 60 100 3 bark
+p cream M10 78 C4 72 14 68 16 74 L28 80 C36 76 38 86 30 86 C28 94 20 90 24 85 L14 80 Z
+@麺 coral
+l leaf 4 M18 100 C16 70 18 50 20 20
+e 20 16 5 8 gold
+e 12 26 5 8 gold
+e 28 26 5 8 gold
+e 12 41 5 8 gold
+e 28 41 5 8 gold
+e 12 56 5 8 gold
+e 28 56 5 8 gold
+l bark 4 M44 24 L109 12 M44 32 L109 22
+l yellow 5 M56 26 C54 40 60 48 56 66 M65 24 C63 40 69 48 65 66 M74 22 C72 40 78 48 74 66 M83 20 C81 40 87 48 83 66
+e 70 66 32 8 gold
+c 92 62 6 white
+c 92 62 3 orange
+p white M36 66 L104 66 C102 88 92 100 84 100 L56 100 C48 100 38 88 36 66 Z
+l red 4 M40 74 L100 74
+f 70 85 1.5
+@戴 violet
+c 54 62 30 skin
+p brown M22 62 C16 40 34 30 54 30 C76 30 92 40 86 62 C80 52 72 46 54 46 C38 46 28 52 22 62 Z
+p gold M20 42 L14 8 L34 24 L54 2 L74 24 L94 8 L88 42 C70 48 38 48 20 42 Z
+c 14 8 4 red
+c 54 4 4 red
+c 94 8 4 red
+c 54 32 5 blue
+c 36 33 4 green
+c 72 33 4 green
+p red M18 109 C22 94 38 90 54 90 C70 90 88 94 92 109 Z
+r 34 88 42 9 4 white
+f 54 65 1.7
+@曖 violet
+c 28 44 26 grey
+p stone M50 96 L50 60 L42 60 L70 34 L98 60 L90 60 L90 96 Z
+r 58 62 9 12 1 cream
+r 74 62 9 12 1 cream
+f 28 42 1.5
+u cloud -14 50 66 34
+u cloud 52 64 70 44
+u cloud 48 6 60 34
+u cloud -6 76 76 40
+@瞭 sky
+c 92 18 9 yellow
+p blue M0 70 L109 70 L109 109 L0 109 Z
+p red M62 78 L100 78 L92 94 L70 94 Z
+r 79 32 4 46 1 bark
+p white M84 34 L84 72 L104 72 Z
+p yellow M78 40 L78 72 L58 72 Z
+c 26 60 19 skin
+p brown M6 58 C8 32 42 32 46 58 C36 48 18 48 6 58 Z
+p coral M2 109 C4 86 16 80 26 80 C38 80 48 86 50 109 Z
+r 14 52 15 13 4 ink
+r 30 52 15 13 4 ink
+e 44 58 4 7 navy
+l skin 8 M44 86 L42 68
+l ink 3 M22 71 C26 75 30 75 34 71
+l white 4 M54 50 L62 46 M56 58 L64 58
+l white 4 M58 102 C64 96 70 108 76 102 C82 96 88 108 94 102
+@瞳 pink
+p white M2 56 C24 12 86 12 107 56 C86 98 24 98 2 56 Z
+c 55 55 34 brown
+c 55 55 22 ink
+l ink 6 M2 56 C24 12 86 12 107 56
+l ink 5 M16 28 L10 20 M34 16 L31 6 M55 12 L55 2 M76 16 L79 6 M94 28 L100 20
+c 55 54 12 skin
+p red M44 52 C44 38 66 38 66 52 C60 47 50 47 44 52 Z
+p yellow M42 72 C44 66 66 66 68 72 C62 78 48 78 42 72 Z
+c 34 38 5 white
+f 55 55 0.8
+@臆 cream
+r 0 92 109 17 0 lime
+e 90 90 12 8 green
+e 56 92 11 8 green
+p leaf M14 90 C14 46 40 32 62 32 C86 32 106 50 106 90 Z
+p lime M66 40 L78 50 L74 62 L60 62 L56 50 Z
+p lime M92 58 L83 54 L79 68 L86 80 L99 80 Z
+e 38 76 21 17 ink
+e 36 79 16 13 green
+c 30 74 3.4 white
+c 42 74 3.4 white
+c 30 75 1.9 ink
+c 42 75 1.9 ink
+l ink 2 M30 84 C32 81 34 81 35 84 C37 87 39 87 41 84
+l blue 4 M8 48 C4 54 12 56 8 62 M20 36 C16 42 24 44 20 50
+p orange M12 12 C24 4 38 8 42 20 C30 28 18 24 12 12 Z
+l bark 2 M12 12 L34 18
+@鍋 violet
+e 54 48 40 12 cream
+p leaf M20 48 C16 30 30 22 38 32 C46 24 52 36 46 50 Z
+c 58 40 11 orange
+c 58 40 6 coral
+r 68 26 17 24 3 white
+c 88 46 7 brown
+r 4 56 100 9 4 bark
+p red M12 50 L96 50 C98 76 92 90 78 90 L30 90 C16 90 10 76 12 50 Z
+r 8 46 92 8 4 coral
+r 28 96 52 13 3 stone
+p blue M34 98 L40 88 L46 98 Z
+p blue M48 98 L54 88 L60 98 Z
+p blue M62 98 L68 88 L74 98 Z
+l white 4 M36 18 C32 12 42 8 38 0 M56 20 C52 14 62 10 58 2 M76 18 C72 12 82 8 78 0
+f 54 68 1.8
+@鍵 violet
+r 46 14 54 95 4 brown
+r 54 22 38 32 3 bark
+r 54 84 38 25 3 bark
+c 72 68 9 gold
+c 72 66 3.5 ink
+r 70 66 4 8 1 ink
+c 26 30 20 gold
+c 26 14 4 violet
+r 21 48 10 50 2 gold
+r 28 76 14 7 1 gold
+r 28 88 12 7 1 gold
+f 26 32 1.4
+l yellow 4 M4 8 L8 13 M46 6 L42 11
+@闇 navy
+r 14 12 82 97 3 ink
+p brown M8 6 L30 16 L30 109 L8 109 Z
+p brown M101 6 L79 16 L79 109 L101 109 Z
+l bark 4 M12 40 L28 44 M12 74 L28 76 M97 40 L81 44 M97 74 L81 76
+c 26 60 3 gold
+c 83 60 3 gold
+e 43 52 8 9 yellow
+e 66 52 8 9 yellow
+c 44 53 4 ink
+c 65 53 4 ink
+l yellow 3 M46 70 C50 75 59 75 63 70
+c 42 88 2.5 yellow
+c 49 88 2.5 yellow
+c 62 96 2 yellow
+c 68 96 2 yellow
+@璧 pink
+p red M8 84 C26 76 82 76 101 84 L106 104 C80 109 28 109 3 104 Z
+c 8 84 5 gold
+c 101 84 5 gold
+c 54 48 40 green
+c 54 48 35 lime
+c 54 48 30 green
+c 54 40 11 pink
+l white 4 M24 38 C26 30 32 24 38 20
+f 54 63 1.6
+l white 4 M96 10 L96 22 M90 16 L102 16
+l white 3 M12 14 L12 22 M8 18 L16 18
+@藍 cream
+l bark 6 M4 16 L105 16
+p white M34 14 L76 14 L76 48 L34 48 Z
+p blue M34 36 C44 30 56 42 66 34 L76 38 L76 66 L34 66 Z
+p green M14 18 C4 28 6 42 16 48 C26 40 24 26 14 18 Z
+p green M94 18 C84 28 86 42 96 48 C106 40 104 26 94 18 Z
+p bark M12 60 L97 60 L90 104 L19 104 Z
+e 54 60 43 9 navy
+r 34 50 42 10 0 navy
+l gold 3 M15 74 L94 74 M18 94 L91 94
+f 54 84 1.5
+@藤 mint
+r 0 8 109 8 2 brown
+r 8 0 7 109 2 bark
+l leaf 5 M20 14 C36 22 60 4 100 16
+p green M30 16 C20 20 18 30 22 34 C32 32 36 24 30 16 Z
+p green M66 14 C58 20 58 30 62 34 C72 30 74 20 66 14 Z
+e 38 34 15 11 violet
+e 38 48 12 11 violet
+e 38 62 9 10 violet
+c 38 74 6 violet
+c 38 83 3.5 violet
+e 82 32 16 12 violet
+e 82 48 14 12 violet
+e 82 64 11 12 violet
+c 82 78 8 violet
+c 82 90 5 violet
+c 82 98 3 violet
+c 30 30 3 white
+c 46 44 3 white
+c 74 26 3 white
+c 91 60 3 white
+c 78 76 2.5 white
+f 82 46 1.2
+@鎌 sky
+r 0 96 109 13 0 brown
+l gold 5 M16 98 C16 70 12 50 10 30 M26 98 L26 24 M36 98 C36 70 40 50 44 32
+e 9 28 5 10 yellow
+e 26 20 5 11 yellow
+e 45 30 5 10 yellow
+e 17 42 4 8 yellow
+e 36 44 4 8 yellow
+r 10 62 32 14 5 red
+f 26 68 1.1
+l bark 9 M98 104 L76 62
+p white M70 66 C100 52 100 22 56 14 C80 28 80 46 64 56 Z
+p grey M70 66 C100 52 100 22 56 14 C90 26 92 48 67 61 Z
+l white 4 M50 46 L56 48 M50 60 L57 60
+@韓 mint
+c 26 26 15 orange
+r 14 52 24 6 3 bark
+p brown M12 60 L40 60 C50 74 46 98 38 104 L14 104 C6 98 2 74 12 60 Z
+l bark 3 M6 78 L46 78
+p red M54 62 L92 62 C102 80 106 94 106 109 L42 109 C42 94 46 80 54 62 Z
+p yellow M56 44 L90 44 L104 66 L92 72 L88 64 L58 64 L54 72 L42 66 Z
+l blue 5 M74 48 L68 58 L70 80 M74 58 L80 78
+c 73 28 18 skin
+p ink M54 30 C52 2 94 2 92 30 C88 20 80 16 73 12 C66 16 58 20 54 30 Z
+c 73 8 4 red
+f 73 30 1.2
+@顎 yellow
+r 0 98 109 11 0 leaf
+p green M100 44 C104 60 104 88 96 98 L66 98 L58 74 Z
+p green M106 60 C104 30 92 20 76 20 C66 20 64 30 54 32 L10 32 C2 34 2 46 10 48 L70 54 Z
+p lime M80 70 L30 72 C12 72 6 80 10 88 C16 98 50 98 80 96 C92 92 92 76 80 70 Z
+p red M70 52 L48 51 L44 72 L80 70 Z
+p white M12 47 L20 48 L16 57 Z
+p white M24 48 L32 49 L28 58 Z
+p white M36 49 L44 50 L40 59 Z
+p white M16 75 L24 74 L20 64 Z
+p white M29 74 L37 73 L33 63 Z
+c 76 26 10 lime
+c 76 26 6 white
+c 74 26 3.5 ink
+c 12 37 2 ink
+l ink 3 M62 80 C66 84 72 84 76 78
+c 78 73 4 pink
+@艶 cream
+p violet M66 34 C88 24 106 44 98 70 C90 98 52 110 26 98 C8 90 10 70 26 68 C46 66 46 44 66 34 Z
+p navy M98 70 C90 98 52 110 26 98 C18 94 14 88 14 82 C40 96 82 90 98 58 Z
+p leaf M60 38 C66 24 80 22 92 32 C88 40 94 46 92 54 C84 48 80 44 74 42 C70 50 66 50 60 52 C62 46 58 44 60 38 Z
+l leaf 8 M80 30 L92 10
+l white 7 M56 58 C52 68 46 74 38 78
+c 30 80 3.5 white
+f 72 68 1.5
+p gold M24 14 L28 28 L42 32 L28 36 L24 50 L20 36 L6 32 L20 28 Z
+p gold M52 6 L54 13 L61 15 L54 17 L52 24 L50 17 L43 15 L50 13 Z
+@蹴 lime
+r 0 96 109 13 0 leaf
+c 34 20 15 skin
+p ink M19 22 C18 2 48 2 50 20 C40 16 30 16 19 22 Z
+p red M24 36 L44 34 L50 64 L26 66 Z
+l red 8 M28 42 L10 54
+l red 8 M42 40 L58 32
+l navy 11 M32 66 L30 92
+l navy 11 M44 64 L68 72
+r 22 92 20 7 3 bark
+p bark M66 62 L78 58 L82 76 L74 80 Z
+c 88 46 17 white
+p ink M88 38 L95 43 L92 51 L84 51 L81 43 Z
+l ink 3 M88 38 L88 30 M95 43 L103 40 M92 51 L97 59 M84 51 L79 59 M81 43 L73 40
+l orange 4 M84 86 L96 94 M88 76 L102 80 M80 24 L76 16
+f 35 22 1
+@麓 sky
+p stone M-10 90 L54 6 L119 90 Z
+p white M54 6 L74 32 L64 28 L55 38 L46 28 L34 32 Z
+r 0 78 109 31 0 leaf
+u tree -2 44 30 46
+u tree 20 50 26 40
+u tree 84 44 30 46
+e 62 78 17 10 brown
+r 48 82 5 20 1 brown
+r 57 84 5 18 1 brown
+r 68 84 5 18 1 brown
+r 75 80 5 22 1 brown
+l brown 9 M50 76 L46 62
+e 42 56 11 9 brown
+l bark 3 M42 48 L36 36 M39 42 L32 40 M48 48 L54 38 M51 43 L58 42
+c 72 74 2 cream
+c 66 78 2 cream
+c 62 73 2 cream
+f 42 57 0.8
+@鶴 coral
+c 82 24 17 yellow
+r 0 94 109 15 0 blue
+l white 3 M8 102 L28 102 M82 104 L100 104
+l ink 4 M50 76 L50 98 M62 76 L62 98
+p white M20 62 C36 42 74 44 90 60 C84 80 44 90 20 62 Z
+p ink M72 58 C88 52 104 60 106 76 C92 80 78 76 72 58 Z
+l white 11 M34 62 C20 52 22 38 34 28
+l ink 8 M27 50 C24 42 28 36 32 32
+c 36 24 12 white
+p red M27 16 C30 6 44 8 46 17 Z
+p gold M24 22 L4 28 L25 30 Z
+f 36 25 0.7
+@籠 cream
+e 24 14 14 6 green
+e 84 14 14 6 green
+l bark 6 M20 56 C20 -4 90 -4 90 56
+p green M36 62 C30 30 40 24 54 24 C70 24 80 32 74 62 Z
+p orange M38 30 L36 14 L48 26 Z
+p orange M72 30 L74 14 L62 26 Z
+e 55 48 14 9 lime
+c 50 47 1.6 ink
+c 60 47 1.6 ink
+c 45 36 4 ink
+c 65 36 4 ink
+c 46 35 1.3 white
+c 66 35 1.3 white
+l ink 2.5 M49 52 C52 55 58 55 61 52
+r 10 54 90 11 5 bark
+p brown M14 64 L96 64 L88 104 L22 104 Z
+l gold 5 M18 74 L30 74 M42 74 L54 74 M66 74 L78 74 M30 84 L42 84 M54 84 L66 84 M78 84 L88 84 M22 94 L32 94 M44 94 L56 94 M68 94 L80 94
+@鬱 violet
+r 0 92 109 17 0 navy
+r 14 40 7 54 1 ink
+p navy M18 0 L42 50 L-6 50 Z
+p navy M18 26 L44 80 L-8 80 Z
+r 88 40 7 54 1 ink
+p navy M91 0 L115 50 L67 50 Z
+p navy M91 26 L117 80 L65 80 Z
+p stone M34 38 C22 36 24 20 36 22 C40 8 66 6 72 20 C86 18 88 36 76 38 Z
+l blue 4 M38 44 L35 52 M50 44 L47 52 M62 44 L59 52 M74 44 L71 52
+c 54 70 15 skin
+p brown M38 70 C38 48 70 48 70 70 C62 62 46 62 38 70 Z
+p coral M32 109 C34 92 42 86 54 86 C66 86 74 92 76 109 Z
+u 18sad 45 68 18 13
+@乃 sky
+r 0 88 109 21 0 lime
+l white 5 M20 58 C22 34 32 26 42 26
+p white M40 18 L52 26 L40 34 Z
+e 16 78 10 13 cream
+c 13 76 1.6 brown
+c 19 82 1.6 brown
+c 40 74 11 yellow
+e 40 85 9 6 yellow
+p orange M46 74 L53 77 L46 80 Z
+c 43 71 1.8 ink
+p white M62 62 C70 74 84 66 94 58 C106 72 98 92 80 92 C64 92 56 78 62 62 Z
+c 68 50 14 white
+c 64 35 5 red
+c 71 34 5 red
+p orange M56 48 L47 53 L57 56 Z
+c 56 60 4 red
+l orange 3 M76 92 L76 100 M86 92 L86 100
+f 69 50 0.9
+@之 lime
+k 2 18 cream
+k 3 18 cream
+c 90 22 10 yellow
+u tree 6 70 26 38
+u tree 84 44 22 36
+c 54 24 11 white
+p white M42 34 C48 28 66 28 74 26 C74 42 64 48 54 46 C48 46 42 42 42 34 Z
+p orange M45 22 L34 26 L45 29 Z
+l orange 4 M52 46 L50 53 M61 45 L62 52
+c 26 58 2.5 stone
+c 52 72 2.5 stone
+c 78 86 2.5 stone
+f 53 23 0.7
+@也 yellow
+r 75 48 9 36 2 bark
+r 56 4 48 48 8 white
+c 80 28 18 red
+c 80 28 10 white
+c 34 52 21 skin
+p ink M13 52 C12 20 57 20 55 52 C47 40 22 40 13 52 Z
+p blue M4 109 C6 84 16 76 34 76 C52 76 62 86 66 109 Z
+l blue 11 M54 90 L76 80
+c 79 75 7 skin
+l green 5 M8 24 L12 30 M22 12 L25 18 M42 12 L41 18
+f 35 55 1.5
+@勺 coral
+p blue M6 78 L82 78 C80 98 70 106 58 106 L30 106 C18 106 8 98 6 78 Z
+e 44 78 38 8 gold
+l grey 8 M90 6 C100 16 82 34 70 52
+c 90 6 5 bark
+p grey M20 42 L76 42 C76 60 64 68 48 68 C32 68 20 60 20 42 Z
+e 48 42 28 7 yellow
+c 40 41 3 green
+c 54 43 3 orange
+p gold M26 60 C32 68 32 74 26 74 C20 74 20 68 26 60 Z
+f 48 56 1.3
+l white 4 M34 28 C30 22 40 18 36 12 M52 28 C48 22 58 18 54 12
+@巳 sky
+r 0 98 109 11 0 leaf
+k 1 17 green
+k 2 17 green
+k 3 17 green
+c 30 40 3 yellow
+c 30 56 3 yellow
+c 30 72 3 yellow
+c 48 88 3 yellow
+c 64 89 3 yellow
+c 78 88 3 yellow
+c 30 22 16 green
+l red 3 M14 28 L4 32 M8 30 L4 26
+f 29 21 1.2
+@丑 lime
+p cream M28 30 C10 30 4 18 10 4 C16 16 26 16 38 20 Z
+p cream M80 30 C98 30 104 18 98 4 C92 16 82 16 70 20 Z
+e 14 46 14 8 brown
+e 94 46 14 8 brown
+p brown M28 22 C40 14 68 14 80 22 L84 60 L76 86 L32 86 L24 60 Z
+p white M46 18 L62 18 L66 56 L42 56 Z
+e 54 82 31 20 pink
+e 43 80 4 5 bark
+e 65 80 4 5 bark
+c 38 50 5 ink
+c 70 50 5 ink
+c 40 48 1.7 white
+c 72 48 1.7 white
+l ink 3 M46 92 C50 96 58 96 62 92
+l gold 4 M46 97 C46 109 62 109 62 97
+@允 violet
+r 12 50 84 58 3 white
+l grey 4 M20 60 L36 60 M20 70 L32 70 M76 60 L88 60 M80 70 L88 70
+l green 11 M40 82 L52 96 L80 68
+c 54 14 12 brown
+r 48 20 12 20 3 brown
+r 32 36 44 14 4 red
+r 34 50 40 4 1 green
+f 54 43 1.1
+l yellow 4 M20 28 L26 34 M88 28 L82 34 M14 42 L22 44 M94 42 L86 44
+@匁 mint
+r 50 14 8 80 2 gold
+r 32 92 44 9 3 bark
+r 10 22 88 7 3 gold
+c 54 16 9 red
+l bark 2.5 M20 26 L8 60 M20 26 L34 60 M88 26 L74 60 M88 26 L102 60
+p stone M2 60 L40 60 C38 74 4 74 2 60 Z
+p stone M69 60 L107 60 C105 74 71 74 69 60 Z
+c 20 50 11 yellow
+c 20 50 4 mint
+e 88 51 15 9 white
+f 88 51 0.9
+@巴 mint
+c 54 50 46 bark
+c 54 50 40 white
+c 54 33 11 orange
+p orange M54 22 C72 18 88 34 88 54 C82 42 72 38 62 41 Z
+c 69 58 11 blue
+p blue M78 64 C73 82 51 87 33 77 C47 78 55 72 58 61 Z
+c 39 58 11 green
+p green M30 64 C17 50 23 29 40 19 C33 30 35 40 42 48 Z
+r 14 88 14 21 3 red
+r 80 88 14 21 3 red
+c 54 6 2.5 gold
+c 10 50 2.5 gold
+c 98 50 2.5 gold
+f 54 33 0.9
+l brown 6 M2 2 L22 18
+c 24 20 5 cream
+@卯 pink
+r 0 96 109 13 0 green
+p white M36 56 C20 34 22 8 32 4 C44 6 50 30 48 54 Z
+p white M62 54 C60 30 68 6 80 4 C90 10 88 34 74 56 Z
+p blush M37 46 C30 32 29 18 33 14 C40 18 43 32 43 46 Z
+p blush M67 46 C67 32 72 18 78 14 C81 20 79 34 73 46 Z
+e 54 68 31 26 white
+c 34 76 6 blush
+c 74 76 6 blush
+p orange M54 109 L44 90 L64 90 Z
+l leaf 4 M50 90 L46 84 M58 90 L62 84
+e 38 100 10 7 white
+e 70 100 10 7 white
+f 54 66 1.9
+@只 mint
+r 6 60 97 9 3 bark
+k 4 9 bark
+k 5 9 bark
+e 54 58 38 5 white
+p pale M22 56 C20 8 88 8 86 56 Z
+c 54 7 5 grey
+p coral M38 42 L70 42 L64 56 L44 56 Z
+p pink M34 42 C32 26 42 20 54 20 C66 20 76 26 74 42 Z
+c 54 17 5 red
+l white 4 M29 44 C30 34 34 26 40 21
+f 54 34 1.2
+@叶 sky
+r 0 98 109 11 0 leaf
+l green 5 M74 44 L74 100
+p green M74 96 C62 96 54 88 52 78 C64 78 72 84 74 96 Z
+c 74 38 20 white
+c 74 38 5 brown
+l pale 3 M74 38 L74 22 M74 38 L60 30 M74 38 L88 30 M74 38 L60 48 M74 38 L88 48
+c 98 16 4 white
+c 90 6 3 white
+c 104 34 3 white
+c 24 46 21 skin
+p coral M3 46 C2 18 44 16 45 40 C34 34 14 36 3 46 Z
+p violet M2 109 C4 82 12 70 24 70 C38 70 44 84 46 109 Z
+c 28 47 2.3 ink
+c 40 47 2.3 ink
+e 40 57 4 4 red
+c 32 55 4 pink
+u star 84 60 20 20
+@弘 yellow
+p sky M0 0 L109 0 L109 58 L0 58 Z
+p green M0 58 C30 50 80 50 109 58 L109 80 L0 80 Z
+p lime M0 72 C40 62 70 66 109 76 L109 92 L0 92 Z
+l leaf 3 M4 82 L105 86 M2 68 L40 62 M66 62 L108 70
+p coral M34 6 C58 6 62 32 48 46 L20 46 C6 32 10 6 34 6 Z
+p white M34 6 C44 10 44 36 38 46 L30 46 C24 36 24 10 34 6 Z
+l bark 2 M24 46 L29 60 M44 46 L39 60
+r 27 58 14 11 2 brown
+u house 82 50 9 9
+u tree 94 50 7 11
+u house 58 80 8 8
+c 90 16 8 white
+c 98 18 6 white
+c 82 19 6 white
+f 34 28 1.5
+@丞 lime
+p brown M0 90 L36 90 L40 109 L0 109 Z
+p brown M74 90 L109 90 L109 109 L70 109 Z
+p bark M34 90 L76 90 L72 109 L38 109 Z
+c 16 48 13 skin
+p ink M3 48 C4 28 28 28 29 48 C22 42 12 42 3 48 Z
+p red M4 90 L6 66 C8 60 24 60 26 66 L28 90 Z
+c 93 48 13 skin
+p brown M80 48 C81 28 105 28 106 48 C98 42 88 42 80 48 Z
+p blue M81 90 L83 66 C85 60 101 60 103 66 L105 90 Z
+c 54 42 15 skin
+p gold M39 42 C40 18 68 18 69 42 C62 34 46 34 39 42 Z
+p white M42 90 L44 62 C46 57 62 57 64 62 L66 90 Z
+l white 7 M46 64 L36 56
+l white 7 M62 64 L73 56
+l red 7 M22 68 L32 58
+l blue 7 M86 68 L77 58
+c 34 56 5 skin
+c 75 56 5 skin
+f 54 44 1.2
+f 16 50 0.8
+f 93 50 0.8
+@亘 pink
+c 54 46 22 yellow
+p blue M0 88 L109 88 L109 109 L0 109 Z
+p green M0 74 L22 74 L28 109 L0 109 Z
+p green M109 74 L88 74 L82 109 L109 109 Z
+p red M4 72 C34 54 76 54 105 72 L105 82 C76 66 34 66 4 82 Z
+l bark 4 M20 66 L20 50 M37 60 L37 44 M71 60 L71 44 M88 66 L88 50
+l bark 4 M12 54 C36 40 72 40 97 54
+l white 4 M38 96 C44 90 50 102 56 96 C62 90 66 102 72 96
+u cloud 6 6 30 18
+u cloud 76 14 28 16
+f 54 34 1.2
+@亥 sky
+r 0 94 109 15 0 green
+p bark M22 34 L16 8 L42 22 Z
+p bark M86 34 L92 8 L66 22 Z
+p brown M54 16 C84 16 98 40 96 66 C94 92 76 104 54 104 C32 104 14 92 12 66 C10 40 24 16 54 16 Z
+p bark M46 18 L50 8 L54 16 L58 8 L62 18 L58 42 L50 42 Z
+e 54 72 24 18 pink
+e 46 70 4.5 6 bark
+e 62 70 4.5 6 bark
+p white M30 82 C24 78 24 68 28 62 C32 68 34 74 38 80 Z
+p white M78 82 C84 78 84 68 80 62 C76 68 74 74 70 80 Z
+c 34 50 4.5 ink
+c 74 50 4.5 ink
+c 36 48 1.5 white
+c 76 48 1.5 white
+l ink 3 M44 84 C50 89 58 89 64 84
+@亦 yellow
+r 0 96 109 13 0 white
+p navy M40 98 C16 98 12 70 16 44 C20 16 60 16 64 44 C68 70 64 98 40 98 Z
+e 40 72 17 24 white
+e 40 40 17 14 white
+r 16 52 48 10 5 red
+r 46 56 10 24 4 red
+p orange M34 44 L46 44 L40 52 Z
+p navy M86 98 C72 98 68 82 71 68 C73 52 98 52 100 68 C103 82 100 98 86 98 Z
+e 86 84 9 13 white
+e 86 66 10 8 white
+r 71 73 29 7 3 red
+r 89 75 7 15 3 red
+p orange M82 69 L90 69 L86 74 Z
+e 30 99 9 4 orange
+e 50 99 9 4 orange
+e 80 99 6 3 orange
+e 92 99 6 3 orange
+c 34 37 2.6 ink
+c 46 37 2.6 ink
+c 82 64 2 ink
+c 90 64 2 ink
+@伊 green
+u slim 6 22 28 87
+c 12 14 7 white
+c 20 9 8 white
+c 28 14 7 white
+r 10 14 20 11 2 white
+p gold M38 22 C56 8 86 8 104 22 L98 34 L44 34 Z
+p yellow M43 32 L99 32 L72 104 Z
+c 58 44 7 red
+c 84 44 7 red
+c 72 84 6 red
+c 71 36 4 white
+p leaf M64 74 C68 66 76 66 80 72 C76 78 70 80 64 74 Z
+f 71 58 1.7
+@伍 cream
+r 0 92 109 17 0 lime
+l bark 4 M12 92 L12 6
+p coral M14 8 L36 16 L14 26 Z
+r 16 60 17 32 7 red
+r 34 60 17 32 7 orange
+r 52 60 17 32 7 green
+r 70 60 17 32 7 blue
+r 88 60 17 32 7 violet
+c 24 50 9 skin
+c 42 50 9 skin
+c 60 50 9 skin
+c 78 50 9 skin
+c 96 50 9 skin
+p red M15 48 C15 34 34 34 34 48 Z
+p orange M33 48 C33 34 52 34 52 48 Z
+p green M51 48 C51 34 70 34 70 48 Z
+p blue M69 48 C69 34 88 34 88 48 Z
+p violet M87 48 C87 34 106 34 106 48 Z
+f 24 52 0.6
+f 42 52 0.6
+f 60 52 0.6
+f 78 52 0.6
+f 96 52 0.6
+@凪 coral
+c 54 34 20 yellow
+r 0 54 109 55 0 blue
+r 38 58 32 5 2 yellow
+r 42 68 24 4 2 yellow
+r 46 77 16 4 2 yellow
+r 4 64 22 3 1 sky
+r 80 62 24 3 1 sky
+r 10 98 90 3 1 sky
+r 82 80 20 3 1 sky
+p white M8 82 C14 72 40 74 52 80 L66 74 C64 90 50 96 32 96 C16 96 8 92 8 82 Z
+c 20 72 11 white
+p orange M10 72 L0 76 L11 78 Z
+l ink 2.5 M13 70 C14 73 18 73 19 70 M22 70 C23 73 27 73 28 70
+p stone M30 84 C40 78 52 80 60 80 C54 90 38 92 30 84 Z
+f 54 34 1.4
+@匡 pink
+p coral M4 24 L84 6 L102 84 L22 102 Z
+r 14 16 76 76 4 bark
+r 22 24 60 60 2 sky
+c 52 54 16 skin
+p gold M36 44 L34 26 L44 34 L52 24 L60 34 L70 26 L68 44 Z
+p red M30 84 C32 74 42 70 52 70 C62 70 72 74 74 84 Z
+p white M42 60 C46 57 58 57 62 60 C62 72 42 72 42 60 Z
+f 52 53 1.1
+p skin M109 60 L92 58 C84 56 82 64 90 66 L84 70 C82 76 88 78 92 77 L109 82 Z
+r 101 57 10 28 2 blue
+l bark 3 M44 16 L52 6 L60 16
+c 52 5 3 gold
+@圭 navy
+r 14 92 82 12 4 bark
+r 22 84 66 10 3 brown
+p green M54 4 L80 28 L80 86 L28 86 L28 28 Z
+p lime M54 12 L73 30 L73 80 L35 80 L35 30 Z
+p green M35 50 L73 50 L73 55 L35 55 Z
+l white 5 M42 34 L42 44
+f 54 66 1.5
+u star 6 18 14 14
+u star 88 12 16 16
+u star 88 52 12 12
+u star 8 58 12 12
+@庄 sky
+r 0 74 109 35 0 leaf
+p gold M8 50 L38 12 L72 12 L102 50 Z
+r 20 48 70 32 0 cream
+r 48 56 16 24 1 bark
+r 28 56 12 10 1 brown
+r 72 56 12 10 1 brown
+l brown 3 M36 24 L30 40 M48 22 L46 40 M62 22 L64 40 M74 24 L80 40
+r 44 6 22 8 3 brown
+l lime 5 M6 88 L103 88 M2 98 L107 98
+c 14 80 7 orange
+c 97 80 7 orange
+f 56 68 0.9
+@旭 pink
+c 72 50 27 yellow
+l yellow 6 M72 12 L72 6 M44 22 L40 18 M100 22 L104 18
+p leaf M30 109 C50 66 80 60 109 80 L109 109 Z
+p green M-4 109 C6 72 44 66 72 109 Z
+p white M14 74 C6 62 12 50 20 46 L38 46 C44 58 38 78 28 80 C20 80 16 78 14 74 Z
+c 30 38 10 white
+p orange M38 34 L50 28 L42 38 Z
+p orange M38 40 L48 44 L36 45 Z
+c 24 26 4 red
+c 31 25 4 red
+c 37 48 3 red
+c 32 36 2 ink
+p red M14 72 C2 68 2 50 10 46 C10 56 16 60 20 64 Z
+l orange 3 M22 80 L22 86 M30 80 L30 86
+f 74 48 1.5
+@汐 navy
+c 68 38 28 yellow
+c 54 28 24 navy
+f 78 50 0.9
+c 20 12 2 white
+c 48 24 2 white
+c 98 14 2 white
+p blue M0 66 C10 54 22 66 30 72 C46 82 60 70 76 76 C90 80 100 76 109 72 L109 109 L0 109 Z
+l sky 5 M6 80 C16 72 26 88 38 84 M54 88 C66 80 78 94 92 86
+p gold M0 100 C36 92 72 98 109 92 L109 109 L0 109 Z
+e 28 96 11 7 coral
+l coral 3 M18 92 L12 86 M38 92 L44 86
+c 12 85 3.5 coral
+c 44 85 3.5 coral
+c 24 95 1.5 ink
+c 32 95 1.5 ink
+p sky M16 26 C21 34 21 40 16 40 C11 40 11 34 16 26 Z
+p sky M26 44 C31 52 31 58 26 58 C21 58 21 52 26 44 Z

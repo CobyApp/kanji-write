@@ -12,8 +12,12 @@ vertical strokes. Sources are `pictures/*.art`, one drawing per `@`:
     l colour width d...     stroked path
     k n width colour        thick line along the kanji's own n-th stroke
     f x y scale             little face (eyes and smile)
+    u name x y w h          a prop, or another kanji's drawing, fitted into a box
 
-`stories.tsv` holds the one-line story per kanji: kanji, en, ko, ja, zh.
+A prop is `@=name`: something drawn once in its own 109x109 square and used in
+many pictures (a wave for 氵, a person for 亻). It is not a picture itself.
+
+`stories.tsv` (and `stories-*.tsv`) holds the one-line story per kanji: kanji, en, ko, ja, zh.
 
 `builds.txt` lists kanji that are put together from drawn ones (明 = 日 + 月).
 
@@ -33,7 +37,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "pictures"
 RESOURCES = ROOT.parent / "app" / "Sources"
 DB = RESOURCES / "DictionaryClient" / "Resources" / "kanji.sqlite"
-OUT = RESOURCES / "PictureArt" / "Resources" / "pictures.json"
+OUT = RESOURCES / "PictureArt" / "Resources" / "pictures.dat"
+INDEX = OUT.with_name("pictures-index.json")
 
 COLOURS = {
     "sky": "8AC2FF", "pink": "FF93BA", "yellow": "FFD94F", "mint": "78DEB5",
@@ -100,6 +105,19 @@ def face(x: float, y: float, s: float) -> list[dict]:
     ]
 
 
+def fitted(shape: dict, x: float, y: float, w: float, h: float) -> dict:
+    """The shape moved from the whole square into a box."""
+    if "k" in shape:
+        raise ValueError("a drawing with k strokes cannot be used inside another")
+    a, b = w / 109, h / 109
+    out = dict(shape, d=re.sub(
+        r"(-?[\d.]+),(-?[\d.]+)",
+        lambda m: f"{n(x + float(m[1]) * a)},{n(y + float(m[2]) * b)}", shape["d"]))
+    if "w" in shape:
+        out["w"] = round(max(shape["w"] * (abs(a * b) ** 0.5), 0.8), 1)
+    return out
+
+
 def parse(strokes) -> dict[str, dict]:
     art: dict[str, dict] = {}
     for path in sorted(SOURCES.glob("*.art")):
@@ -113,7 +131,7 @@ def parse(strokes) -> dict[str, dict]:
                     kanji = t[0][1:]
                     if kanji in art:
                         raise ValueError("drawn twice")
-                    art[kanji] = {"bg": COLOURS[t[1]], "shapes": []}
+                    art[kanji] = {"bg": "" if kanji.startswith("=") else COLOURS[t[1]], "shapes": []}
                     continue
                 shapes = art[kanji]["shapes"]
                 if t[0] == "c":
@@ -130,6 +148,11 @@ def parse(strokes) -> dict[str, dict]:
                 elif t[0] == "k":
                     shapes.append({"k": int(t[1]) - 1, "s": COLOURS[t[3]], "w": float(t[2])})
                     strokes(kanji)[int(t[1]) - 1]
+                elif t[0] == "u":
+                    used = art.get("=" + t[1]) or art.get(t[1])
+                    if not used:
+                        raise ValueError(f"{t[1]} is not drawn yet (files are read in name order)")
+                    shapes.extend(fitted(s, *map(float, t[2:6])) for s in used["shapes"])
                 elif t[0] == "f":
                     shapes.extend(face(*map(float, t[1:4])))
                 else:
@@ -139,10 +162,20 @@ def parse(strokes) -> dict[str, dict]:
     return art
 
 
+def pictures(art: dict) -> dict:
+    return {k: v for k, v in art.items() if not k.startswith("=")}
+
+
 def stories() -> dict[str, dict[str, str]]:
-    with (SOURCES / "stories.tsv").open() as f:
-        return {r["kanji"]: {k: r[k].strip() for k in ("en", "ko", "ja", "zh")}
-                for r in csv.DictReader(f, delimiter="\t")}
+    """`stories.tsv` and any `stories-*.tsv` beside it, all with the same columns."""
+    out: dict[str, dict[str, str]] = {}
+    for path in sorted(SOURCES.glob("stories*.tsv")):
+        with path.open() as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r["kanji"] in out:
+                    sys.exit(f"{path.name}: {r['kanji']} has two stories")
+                out[r["kanji"]] = {k: (r[k] or "").strip() for k in ("en", "ko", "ja", "zh")}
+    return out
 
 
 # Strokes a kanji has when it is squeezed into a side or a top (水 as 氵).
@@ -205,7 +238,8 @@ def main() -> None:
                 "WHERE k.literal = ? ORDER BY ordinal", (k,))]
         return cache[k]
 
-    art = parse(strokes)
+    everything = parse(strokes)
+    art = pictures(everything)
     if args.sheet:
         sheet(art, strokes, [k for k in art if not args.only or k in args.only], args.sheet)
         return
@@ -216,10 +250,21 @@ def main() -> None:
         sys.exit(f"story missing a language: {''.join(empty)}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     made = builds(art, lambda k: len(strokes(k)))
-    OUT.write_text(json.dumps(
-        {"pictures": {k: {**art[k], "strokes": strokes(k), "story": text[k]} for k in art}, "builds": made},
-        ensure_ascii=False, separators=(",", ":"), sort_keys=True))
-    print(f"{len(art)} pictures, {len(made)} builds, {OUT.stat().st_size // 1024} KB")
+    # One JSON object per picture, back to back, and where each one starts: the
+    # widget and the Watch then read the one they show, not thousands.
+    body, index = bytearray(), {}
+    for k in sorted(art):
+        entry = json.dumps({**art[k], "strokes": strokes(k), "story": text[k]},
+                           ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+        index[k] = [len(body), len(entry)]
+        body += entry
+    OUT.write_bytes(bytes(body))
+    # The first hundred or so, all simple everyday kanji: wrong choices for anyone.
+    basics = sorted({line.split()[0][1:] for n in "1234" for path in SOURCES.glob(f"{n}-*.art")
+                     for line in path.read_text().splitlines() if line.startswith("@")} & set(art))
+    INDEX.write_text(json.dumps({"pictures": index, "builds": made, "basics": "".join(basics)},
+                                ensure_ascii=False, separators=(",", ":"), sort_keys=True))
+    print(f"{len(art)} pictures, {len(made)} builds, {len(body) // 1024} KB")
 
 
 if __name__ == "__main__":

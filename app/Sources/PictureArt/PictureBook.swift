@@ -29,25 +29,63 @@ public struct KanjiPicture: Decodable, Sendable {
     public func story(_ language: AppLanguage) -> String { story[language.glossKey] ?? story["en"] ?? "" }
 }
 
+/// The drawings on disk. Only the one asked for is read, so the widget and the
+/// Watch stay small however many there are.
+public struct PictureShelf: Sequence, Sendable {
+    /// Where each picture starts in the file, and its length.
+    fileprivate let places: [String: [Int]]
+    fileprivate let data: Data
+
+    public var keys: Dictionary<String, [Int]>.Keys { places.keys }
+    public var count: Int { places.count }
+    /// Whether there is one, without reading it.
+    public func has(_ kanji: String) -> Bool { places[kanji] != nil }
+
+    public subscript(kanji: String) -> KanjiPicture? {
+        guard let place = places[kanji], place.count == 2, place[0] + place[1] <= data.count else { return nil }
+        return try? JSONDecoder().decode(KanjiPicture.self, from: data.subdata(in: place[0]..<place[0] + place[1]))
+    }
+
+    public func makeIterator() -> AnyIterator<(String, KanjiPicture)> {
+        var rest = places.keys.sorted()[...]
+        return AnyIterator {
+            while let next = rest.popFirst() {
+                if let picture = self[next] { return (next, picture) }
+            }
+            return nil
+        }
+    }
+}
+
 /// Every picture, and the kanji put together from pictures (明 = 日 + 月).
-public struct PictureBook: Decodable, Sendable {
-    public let pictures: [String: KanjiPicture]
+public struct PictureBook: Sendable {
+    public let pictures: PictureShelf
     public let builds: [String: String]
+    /// Simple everyday kanji, safe to show at any level.
+    public let basics: [String]
+
+    private struct Index: Decodable {
+        let pictures: [String: [Int]]
+        let builds: [String: String]
+        let basics: String
+    }
 
     public static let shared: PictureBook = {
-        guard let url = Bundle.module.url(forResource: "pictures", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let book = try? JSONDecoder().decode(PictureBook.self, from: data)
-        else { return PictureBook(pictures: [:], builds: [:]) }
-        return book
+        guard let indexURL = Bundle.module.url(forResource: "pictures-index", withExtension: "json"),
+              let url = Bundle.module.url(forResource: "pictures", withExtension: "dat"),
+              let index = (try? Data(contentsOf: indexURL)).flatMap({ try? JSONDecoder().decode(Index.self, from: $0) }),
+              let data = try? Data(contentsOf: url, options: .mappedIfSafe)
+        else { return PictureBook(pictures: PictureShelf(places: [:], data: Data()), builds: [:], basics: []) }
+        return PictureBook(pictures: PictureShelf(places: index.pictures, data: data), builds: index.builds,
+                           basics: index.basics.map(String.init))
     }()
 
-    /// The kanji with a picture, in a fixed order.
-    public var drawn: [String] { pictures.keys.sorted() }
-
-    /// Picture → kanji questions, four drawn kanji to choose from.
-    public func questions(_ count: Int, _ language: AppLanguage, using rng: inout some RandomNumberGenerator) -> [StudyQuestion] {
-        let pool = drawn
+    /// Picture → kanji questions, four drawn kanji to choose from. They come from the
+    /// kanji being studied, filled up with basic ones when those are few.
+    public func questions(_ count: Int, _ language: AppLanguage, studying: [String] = [],
+                          using rng: inout some RandomNumberGenerator) -> [StudyQuestion] {
+        var pool = Set(studying.filter(pictures.has)).sorted()
+        if pool.count < max(count, 4) { pool = Set(pool + basics).sorted() }
         guard pool.count >= 4 else { return [] }
         return pool.shuffled(using: &rng).prefix(count).map { kanji in
             let others = pool.filter { $0 != kanji }.shuffled(using: &rng).prefix(3)
@@ -86,6 +124,8 @@ private struct ParsedPicture {
         if let hit = cache[kanji] { return hit }
         guard let picture = PictureBook.shared.pictures[kanji] else { return nil }
         let parsed = ParsedPicture(picture)
+        // Leafing through all of them must not keep all of them.
+        if cache.count >= 300 { cache.removeAll() }
         cache[kanji] = parsed
         return parsed
     }

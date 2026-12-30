@@ -1,0 +1,393 @@
+@刀 coral
+k 2 15 pale
+k 1 15 pale
+c 46 27 10 gold
+l bark 13 M46 27 L18 29
+l gold 2.5 M24 22 L28 35 M34 21 L38 34
+f 88 50 0.8
+@丸 mint
+r 0 90 109 19 0 leaf
+c 54 54 41 orange
+c 40 38 12 coral
+p leaf M54 14 C48 4 58 -2 72 2 C70 12 62 16 54 14 Z
+f 56 66 1.7
+c 36 74 5 red
+c 78 74 5 red
+@工 yellow
+r 12 12 86 20 3 stone
+r 44 28 21 60 0 stone
+r 6 80 98 21 3 stone
+r 50 32 5 48 2 grey
+c 22 22 3.5 pale
+c 88 22 3.5 pale
+c 16 91 3.5 pale
+c 94 91 3.5 pale
+f 54 90 1
+@弓 sky
+k 1 12 brown
+k 2 12 brown
+k 3 12 brown
+l white 2.5 M26 14 L22 62 L70 98
+l bark 5 M20 60 L96 60
+p grey M92 50 L107 60 L92 70 Z
+p red M18 60 L6 50 L16 50 L26 60 L16 70 L6 70 Z
+@才 violet
+k 2 15 bark
+k 1 12 green
+k 3 12 green
+p lime M54 16 C44 8 46 0 54 -4 C64 0 64 8 54 16 Z
+u star 74 60 32 32
+u star 6 6 24 24
+f 62 62 0.9
+@元 sky
+c 54 24 22 yellow
+r 20 13 68 9 4 orange
+k 2 11 coral
+k 3 14 blue
+k 4 14 blue
+f 54 29 1.1
+@公 mint
+u tree 2 4 34 58
+u tree 74 4 34 58
+p cream M18 109 C26 84 44 76 54 52 C66 76 84 84 92 109 Z
+k 3 9 brown
+k 4 9 brown
+c 56 46 9 skin
+f 56 46 0.7
+@内 navy
+r 16 24 78 85 4 coral
+r 26 36 58 73 3 cream
+k 1 9 bark
+k 2 9 bark
+k 3 13 blue
+k 4 13 blue
+c 55 36 15 skin
+f 55 37 0.9
+@分 pink
+e 54 82 48 22 white
+p orange M50 50 L10 44 C14 22 26 14 40 12 Z
+p orange M58 50 L98 44 C94 22 82 14 66 12 Z
+c 28 34 5 red
+c 80 34 5 red
+k 3 10 grey
+k 4 10 bark
+@切 lime
+r 0 72 109 37 0 brown
+c 36 52 26 red
+c 36 52 21 blush
+c 30 46 2 ink
+c 42 48 2 ink
+c 34 60 2 ink
+k 3 14 pale
+k 4 12 bark
+@太 sky
+e 54 58 42 40 cream
+c 54 26 21 cream
+c 38 10 7 cream
+c 70 10 7 cream
+k 1 13 cream
+f 54 27 1.2
+e 54 62 26 22 white
+c 50 88 4 pink
+@少 violet
+e 54 74 52 32 white
+e 54 74 40 23 pale
+c 56 32 13 brown
+c 26 42 12 brown
+c 88 40 12 brown
+c 52 28 2 bark
+c 60 36 2 bark
+c 24 40 2 bark
+c 90 44 2 bark
+k 4 9 gold
+f 56 32 0.8
+@引 mint
+k 1 11 brown
+k 2 11 brown
+k 3 11 brown
+l white 2.5 M22 18 L84 54 L24 88
+u slim 66 12 34 94
+c 80 56 6 skin
+@戸 cream
+r 16 6 78 12 4 bark
+p brown M28 26 L90 26 L90 104 L18 104 C24 84 28 60 28 26 Z
+r 38 34 42 26 2 sky
+r 36 68 42 28 2 coral
+c 82 66 4 gold
+l white 2 M58 34 L58 60 M38 47 L80 47
+@方 sky
+p green M0 109 L0 70 C40 60 70 64 109 70 L109 109 Z
+k 1 11 red
+k 2 13 red
+k 3 11 bark
+k 4 11 bark
+p red M90 24 L107 34 L90 44 Z
+f 54 26 0.8
+@止 coral
+r 0 88 109 21 0 stone
+r 22 90 18 5 2 white
+r 60 90 18 5 2 white
+k 1 12 white
+k 3 12 white
+c 54 26 24 red
+r 40 22 28 8 2 white
+k 2 10 white
+k 4 12 white
+@毛 mint
+e 54 62 44 40 white
+c 22 46 16 white
+c 40 30 18 white
+c 66 28 18 white
+c 86 46 16 white
+c 88 74 16 white
+c 24 78 16 white
+k 2 5 pale
+k 3 5 pale
+f 54 60 1.8
+@兄 yellow
+k 4 15 navy
+k 5 15 navy
+r 32 48 42 22 8 red
+c 53 29 25 skin
+p ink M27 28 C27 2 79 2 79 28 C66 20 40 20 27 28 Z
+f 53 33 1.4
+@冬 navy
+p pale M0 109 L0 86 C30 76 76 76 109 88 L109 109 Z
+c 53 36 19 white
+c 53 68 25 white
+f 53 36 1.1
+p orange M53 40 L66 43 L53 46 Z
+r 36 50 34 9 4 red
+r 58 54 9 22 4 red
+c 12 20 3 white
+c 94 16 4 white
+c 98 56 3 white
+c 14 56 3 white
+c 52 72 3 ink
+c 54 86 3 ink
+@古 violet
+r 28 62 54 40 5 stone
+r 10 28 88 13 4 grey
+r 46 8 17 56 4 grey
+r 42 74 26 18 3 grey
+p green M10 100 C16 86 24 88 28 102 Z
+p green M80 102 C84 88 94 88 98 102 Z
+l green 4 M50 12 C60 22 48 34 58 46
+f 55 82 1
+@台 sky
+r 26 58 58 44 5 brown
+r 20 54 70 11 4 bark
+c 54 34 21 yellow
+k 1 6 orange
+k 2 6 orange
+f 53 36 1.1
+r 38 74 34 18 3 gold
+@市 coral
+p white M6 40 L20 14 L88 14 L102 40 Z
+p red M20 14 L36 14 L28 40 L6 40 Z
+p red M50 14 L62 14 L66 40 L46 40 Z
+p red M78 14 L88 14 L102 40 L84 40 Z
+r 22 40 64 62 2 cream
+r 22 62 64 10 2 brown
+c 34 56 7 red
+c 50 56 7 orange
+c 66 56 7 lime
+r 50 72 8 32 2 brown
+l bark 6 M54 4 L54 16
+@広 mint
+p coral M4 34 L54 4 L106 34 Z
+r 12 30 86 70 2 cream
+r 0 98 109 11 0 leaf
+c 66 64 13 skin
+f 66 64 0.9
+k 4 8 blue
+k 5 8 blue
+k 3 9 bark
+@用 yellow
+p blue M20 16 L88 16 L88 100 L20 100 Z
+r 28 24 52 22 3 sky
+r 28 52 52 18 3 pale
+k 5 7 navy
+r 30 74 18 22 3 pale
+r 60 74 18 22 3 pale
+f 54 38 1
+@矢 sky
+c 54 90 24 white
+c 54 90 16 red
+c 54 90 8 yellow
+l bark 8 M54 10 L54 82
+p coral M54 2 L74 20 L74 40 L54 24 L34 40 L34 20 Z
+k 3 7 brown
+k 4 9 brown
+k 5 9 brown
+@交 violet
+c 54 22 17 yellow
+r 26 26 58 9 4 orange
+k 5 14 coral
+k 6 14 sky
+c 28 48 7 coral
+c 80 48 7 sky
+f 54 19 0.9
+@会 mint
+p coral M54 4 L106 60 L2 60 Z
+r 18 54 74 50 2 cream
+c 36 74 13 skin
+c 74 74 13 skin
+f 36 74 0.9
+f 74 74 0.9
+r 22 88 28 16 6 blue
+r 60 88 28 16 6 red
+r 34 50 42 7 3 white
+@光 navy
+c 54 38 19 yellow
+l yellow 7 M54 6 L54 14 M24 18 L32 28 M84 18 L76 28 M10 50 L26 50 M98 50 L82 50
+f 54 38 1.1
+k 5 13 gold
+k 6 13 gold
+@合 pink
+p coral M54 6 L102 58 L6 58 Z
+c 54 40 9 yellow
+r 20 58 70 12 5 bark
+r 24 70 62 34 8 white
+r 24 78 62 6 2 blue
+f 55 92 1.1
+@同 sky
+r 16 10 78 92 4 violet
+r 26 22 58 80 2 cream
+c 40 44 11 skin
+c 70 44 11 skin
+f 40 45 0.8
+f 70 45 0.8
+r 28 56 25 40 7 red
+r 58 56 25 40 7 red
+k 3 5 ink
+@回 mint
+c 55 55 48 violet
+c 55 55 37 cream
+c 55 55 26 violet
+c 55 55 15 cream
+p ink M88 10 L106 18 L90 32 Z
+f 55 55 1
+@地 sky
+p bark M0 76 L109 76 L109 109 L0 109 Z
+r 0 70 109 10 0 green
+p green M26 72 C18 60 14 48 24 34 C34 48 34 60 26 72 Z
+k 5 12 brown
+k 4 12 brown
+k 6 12 brown
+c 22 92 4 brown
+c 58 98 4 stone
+f 84 42 0.8
+@多 navy
+c 54 38 27 yellow
+c 42 30 22 navy
+c 60 74 27 yellow
+c 48 66 22 navy
+u star 6 10 18 18
+u star 86 12 16 16
+u star 8 78 20 20
+u star 88 86 16 16
+f 70 46 0.7
+f 76 82 0.7
+@寺 coral
+p leaf M2 44 C24 40 40 28 54 8 C68 28 84 40 107 44 L98 52 L10 52 Z
+r 20 50 68 46 1 cream
+r 10 94 90 10 2 stone
+r 26 50 8 44 1 red
+r 76 50 8 44 1 red
+c 54 68 11 gold
+r 50 56 8 5 1 bark
+f 54 69 0.7
+@当 yellow
+c 54 74 30 white
+c 54 74 21 red
+c 54 74 11 white
+k 1 9 orange
+k 2 9 orange
+k 3 9 orange
+l bark 6 M96 40 L58 72
+p coral M92 34 L106 26 L106 42 L98 48 Z
+@池 mint
+e 60 74 48 32 sky
+k 1 9 blue
+k 2 9 blue
+k 3 9 blue
+c 66 52 15 yellow
+p yellow M50 58 C54 78 90 80 96 58 C82 62 70 62 50 58 Z
+p orange M50 48 L38 54 L51 57 Z
+f 65 48 0.7
+c 30 92 5 green
+c 86 94 6 green
+@羽 sky
+p white M12 16 L50 14 C54 50 52 84 42 100 C28 90 14 60 12 16 Z
+p white M58 16 L96 14 C100 50 98 84 88 100 C74 90 60 60 58 16 Z
+k 2 6 violet
+k 3 6 violet
+k 5 6 violet
+k 6 6 violet
+l violet 3 M46 20 L44 90 M92 20 L90 90
+@考 violet
+c 52 38 22 skin
+p white M30 30 C32 8 72 8 74 30 C60 24 44 24 30 30 Z
+f 52 38 1.2
+p white M36 48 C42 62 62 62 68 48 L62 74 L44 74 Z
+k 5 10 brown
+k 6 10 brown
+c 90 26 10 white
+c 80 42 4 white
+l ink 3 M87 22 C92 18 96 26 90 28
+@図 green
+r 14 10 82 90 4 cream
+p sky M18 14 L58 14 C48 40 32 46 18 50 Z
+l coral 4 M28 86 L44 66 L62 76 L80 50
+c 28 86 5 red
+p red M80 48 C68 34 72 22 80 22 C88 22 92 34 80 48 Z
+c 80 32 3 white
+@肉 cream
+p red M14 28 C30 8 82 10 96 34 C106 66 90 98 60 100 C26 102 6 66 14 28 Z
+p blush M26 36 C40 22 74 24 84 42 C90 66 78 86 58 88 C34 88 20 62 26 36 Z
+c 58 50 9 white
+c 58 50 5 pale
+l red 4 M36 72 C46 64 62 72 74 66
+f 54 74 1
+@自 mint
+c 54 60 42 skin
+p ink M12 54 C12 8 96 8 96 54 C78 36 34 36 12 54 Z
+p blush M54 50 L62 72 L46 72 Z
+f 54 58 2.2
+c 28 78 5 pink
+c 80 78 5 pink
+@色 cream
+p brown M12 60 C10 24 48 8 76 18 C104 30 106 74 84 90 C70 100 66 82 54 86 C38 94 14 90 12 60 Z
+c 38 38 9 red
+c 62 30 9 yellow
+c 84 46 9 green
+c 82 70 9 blue
+c 32 64 9 violet
+f 56 58 1.1
+@体 sky
+u slim 4 12 32 94
+c 66 22 14 skin
+f 66 22 0.9
+k 3 11 yellow
+r 58 34 14 62 6 orange
+k 5 11 skin
+k 6 11 skin
+r 54 78 24 7 2 white
+@作 lime
+u slim 6 12 32 94
+r 52 26 46 12 3 brown
+r 56 26 9 76 2 bark
+r 56 50 38 9 2 brown
+r 56 72 38 9 2 brown
+p grey M40 12 L62 8 L64 20 L42 24 Z
+l bark 5 M52 18 L40 46
+@声 pink
+u mouth 26 44 60 50
+l blue 5 M90 50 C98 62 98 78 90 90
+l blue 5 M18 50 C10 62 10 78 18 90
+k 1 9 violet
+k 2 9 violet
+k 3 9 violet
+c 90 18 6 blue
+l blue 4 M95 18 L95 2 L104 6

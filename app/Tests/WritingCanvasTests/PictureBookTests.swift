@@ -6,7 +6,7 @@ import XCTest
 final class PictureBookTests: XCTestCase {
     func testEveryPictureIsComplete() {
         let book = PictureBook.shared
-        XCTAssertGreaterThanOrEqual(book.pictures.count, 118)
+        XCTAssertGreaterThanOrEqual(book.pictures.count, 2383)
         for (kanji, picture) in book.pictures {
             XCTAssertFalse(picture.strokes.isEmpty, kanji)
             for language in ["en", "ko", "ja", "zh"] {
@@ -25,10 +25,25 @@ final class PictureBookTests: XCTestCase {
 
     func testBuiltKanjiUseOnlyDrawnParts() {
         let book = PictureBook.shared
-        XCTAssertEqual(book.parts(of: "明"), ["日", "月"])
+        XCTAssertEqual(book.parts(of: "淋"), ["水", "林"])
+        XCTAssertEqual(book.parts(of: "明"), [], "it has its own picture now")
         for (kanji, parts) in book.builds {
             XCTAssertNil(book.pictures[kanji], "\(kanji) has its own picture")
             for part in parts { XCTAssertNotNil(book.pictures[String(part)], "\(kanji): \(part)") }
+        }
+    }
+
+    func testPictureQuestionsStayWithTheKanjiBeingStudied() {
+        var rng = SystemRandomNumberGenerator()
+        let book = PictureBook.shared
+        let studying = ["環", "境", "際", "率", "織", "職"]
+        for question in book.questions(6, .en, studying: studying, using: &rng) {
+            XCTAssertTrue(Set(question.options).isSubset(of: studying))
+        }
+        // Too few to choose from: basic kanji fill up, never rare ones.
+        XCTAssertGreaterThan(book.basics.count, 50)
+        for question in book.questions(6, .en, studying: ["環"], using: &rng) {
+            XCTAssertTrue(Set(question.options).isSubset(of: book.basics + ["環"]))
         }
     }
 
