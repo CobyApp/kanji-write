@@ -34,8 +34,8 @@ let project = Project(
         // extension always ship the same numbers (a mismatch fails App Store
         // validation). Bump MARKETING_VERSION for a user-facing release and
         // CURRENT_PROJECT_VERSION for every upload of that version.
-        "MARKETING_VERSION": "1.7.1",
-        "CURRENT_PROJECT_VERSION": "10",
+        "MARKETING_VERSION": "1.8.0",
+        "CURRENT_PROJECT_VERSION": "11",
     ]),
     targets: [
         .target(
@@ -215,6 +215,7 @@ let project = Project(
             sources: ["Sources/Reminders/**"],
             resources: ["Sources/Reminders/Resources/**"],
             dependencies: [
+                .target(name: "WritingCanvas"),
                 .target(name: "SharedModels"),
                 .target(name: "DesignSystem"),
                 .target(name: "Review"),
