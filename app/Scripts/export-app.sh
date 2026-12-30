@@ -1,8 +1,7 @@
 #!/bin/bash
 # Archives the app and exports it signed for the App Store.
 #   Scripts/export-app.sh <ios|mac> <build number> <output dir> [xcodebuild authentication flags…]
-# Leaves the .ipa or .pkg in <output dir>/<ios|mac>. With authentication flags the
-# Mac app is uploaded to App Store Connect too.
+# Leaves the .ipa or .pkg in <output dir>/<ios|mac>.
 #
 # Letting Xcode sign the archive costs a new development certificate on every CI
 # run until the account has no room for more, and on the Mac also a registered
@@ -22,9 +21,15 @@ mkdir -p "$OUT"
 
 xcodebuild archive -workspace KanjiWrite.xcworkspace -scheme KanjiApp -configuration Release \
   -destination "$DESTINATION" -archivePath "$ARCHIVE" \
-  CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO -quiet ${DERIVED_DATA:+-derivedDataPath "$DERIVED_DATA"}
+  CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO \
+  DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER=NO -quiet ${DERIVED_DATA:+-derivedDataPath "$DERIVED_DATA"}
 
 APP=$ARCHIVE/Products/Applications/KanjiApp.app
+# Xcode 26 names a Catalyst build maccatalyst.<bundle id> unless told not to (above),
+# and App Store Connect knows no such app.
+INFO=$APP/Info.plist; [ -f "$INFO" ] || INFO=$APP/Contents/Info.plist
+ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$INFO")
+[ "$ID" = com.cobyapp.kanjiwrite ] || { echo "error: the app was built as $ID"; exit 1; }
 sign() { # bundle, entitlements file
   local info=$1/Info.plist id
   [ -f "$info" ] || info=$1/Contents/Info.plist
@@ -86,11 +91,3 @@ else
 fi
 codesign -dvv "$SIGNED" 2>&1 | grep -E "Authority|TeamIdentifier"
 rm -rf "$CHECK"
-
-# A Catalyst package names itself maccatalyst.<bundle id>, which altool (and so
-# fastlane) can't match to the app. Xcode's own upload can.
-if [ "$PLATFORM" = mac ] && [ $# -gt 0 ]; then
-  /usr/libexec/PlistBuddy -c "Set :destination upload" "$OUT/export.plist"
-  xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$OUT/mac-upload" \
-    -exportOptionsPlist "$OUT/export.plist" -allowProvisioningUpdates "$@"
-fi
