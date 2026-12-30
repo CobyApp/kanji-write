@@ -22,6 +22,12 @@ iPhone·iPad·Watch 앱과 Mac 앱(Mac Catalyst)은 같은 버전의 별도 빌�
 빌드 번호도 플랫폼마다 따로 센다. Mac용 스토어 문구는 `app/fastlane/metadata-mac`, 스크린샷은
 `app/fastlane/screenshots/<언어>/mac-*.jpg`에 있다.
 
+태그 없이 한쪽만 다시 올리려면 수동 실행을 쓴다. 이때는 master의 `MARKETING_VERSION`으로 빌드한다:
+
+```bash
+gh workflow run deploy.yml -f platform=mac   # 또는 ios
+```
+
 App Store **최종 심사 제출은 수동**으로 남긴다. deploy는 TestFlight까지만 올린다.
 
 ## 릴리스 방법
@@ -61,6 +67,13 @@ App Store **최종 심사 제출은 수동**으로 남긴다. deploy는 TestFlig
 배포용 인증서와 앱·위젯·워치 프로비저닝 프로파일까지 Xcode가 알아서 만들고 내려받는다.
 별도 fastlane match 저장소는 필요 없다.
 
+### 서명 방식 — `app/Scripts/export-app.sh`
+
+아카이브는 **서명 없이** 만들고 권한(entitlements)만 붙인 뒤, 내보낼 때 배포용 인증서로 서명한다.
+평소처럼 아카이브하면 매번 새 러너라 실행할 때마다 개발용 인증서가 하나씩 생겨, 계정 한도가 차면
+빌드가 멈춘다. 서명 뒤에는 App Group·iCloud 권한이 남아 있는지 검사하고, 없으면 실패시킨다.
+iOS는 fastlane이, Mac은 Xcode가 업로드한다 (altool은 Catalyst 패키지의 번들 ID를 앱과 연결하지 못한다).
+
 ## 러너에 대한 주의 — Xcode 26+
 
 이 앱은 iOS 26 / watchOS 11을 타깃으로 하므로 **Xcode 26 이상**이 필요하다.
@@ -84,12 +97,12 @@ cd app
 bundle install
 export ASC_KEY_ID=... ASC_ISSUER_ID=... ASC_KEY_P8="$(base64 -i AuthKey_XXXX.p8)"
 export RELEASE_VERSION=1.1.0
-bundle exec fastlane beta
+bundle exec fastlane beta platform:ios   # 또는 platform:mac
 ```
 
 ## 서명이 불안정하면 — match로 전환
 
 자동 클라우드 서명이 CI에서 간헐적으로 실패하면 [fastlane match](https://docs.fastlane.tools/actions/match/)로
 바꾼다: 별도 private 저장소에 인증서/프로파일을 암호화 저장하고, `beta` 레인 앞에
-`match(type: "appstore", readonly: true, api_key: api_key)`를 넣은 뒤 `build_app`을
-수동 서명으로 돌린다. 지금 구성은 설정이 가장 적은 자동 서명 방식이다.
+`match(type: "appstore", readonly: true, api_key: api_key)`를 넣은 뒤 `export-app.sh`의
+내보내기 옵션을 수동 서명으로 바꾼다. 지금 구성은 설정이 가장 적은 자동 서명 방식이다.
