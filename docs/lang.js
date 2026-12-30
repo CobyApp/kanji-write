@@ -28,7 +28,7 @@
   function apply(lang) {
     var blocks = document.querySelectorAll('.l');
     for (var i = 0; i < blocks.length; i++) {
-      blocks[i].classList.toggle('on', blocks[i].getAttribute('lang') === lang);
+      blocks[i].classList.toggle('on', blocks[i].getAttribute('lang') === (lang === 'zh' ? 'zh-Hans' : lang));
     }
     var buttons = document.querySelectorAll('nav.langs button');
     for (var j = 0; j < buttons.length; j++) {
@@ -37,6 +37,9 @@
     }
     // Screen readers and the browser's own translation prompt both read this.
     document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+    var title = document.documentElement.getAttribute('data-title-' + lang);
+    if (title) document.title = title;
+    document.dispatchEvent(new Event('langchange'));
     try { localStorage.setItem(KEY, lang); } catch (e) { /* private mode */ }
   }
 

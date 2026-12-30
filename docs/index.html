@@ -1,208 +1,294 @@
 <!doctype html>
-<html lang="ko" class="no-js">
+<html lang="en" class="no-js" data-title-ko="마이칸지: 그림으로 외우는 JLPT·칸켄 한자" data-title-ja="マイカンジ：絵で覚える漢検・JLPTの漢字" data-title-en="MyKanji: picture kanji for the JLPT and Kanji Kentei" data-title-zh="我的汉字：看图记JLPT与汉检汉字">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>마이칸지 / マイカンジ / MyKanji — Support</title>
-<meta name="description" content="Support for 마이칸지 (MyKanji), a Kanji Kentei study app for iPhone and iPad.">
+<title>MyKanji: picture kanji for the JLPT and Kanji Kentei</title>
+<meta name="description" content="Learn Japanese kanji from hand-drawn pictures, then check yourself with exam-style questions. JLPT N5 to N1 and Kanji Kentei levels 10 to 1, on iPhone, iPad and Apple Watch.">
+<meta name="apple-itunes-app" content="app-id=6799805872">
+<meta property="og:title" content="MyKanji: picture kanji for the JLPT and Kanji Kentei">
+<meta property="og:description" content="Learn Japanese kanji from hand-drawn pictures, then check yourself with exam-style questions. JLPT N5 to N1 and Kanji Kentei levels 10 to 1, on iPhone, iPad and Apple Watch.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cobyapp.github.io/kanji-write/">
+<meta property="og:image" content="https://cobyapp.github.io/kanji-write/assets/icon.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
 
-<header>
-  <h1>마이칸지 · マイカンジ · MyKanji</h1>
-  <p class="lede">한자검정 10급부터 1급까지 · 漢検10級から1級まで · Kanji Kentei 10-kyu to 1-kyu</p>
-  <nav class="langs" aria-label="Language">
-    <button type="button" data-lang="ko">한국어</button>
-    <button type="button" data-lang="ja">日本語</button>
-    <button type="button" data-lang="en">English</button>
-    <button type="button" data-lang="zh">简体中文</button>
-  </nav>
+<header class="hero">
+  <div class="wrap bar">
+    <p class="brand"><img src="assets/icon.png" width="40" height="40" alt=""> <span class="l" lang="ko">마이칸지</span>
+<span class="l" lang="ja">マイカンジ</span>
+<span class="l" lang="en">MyKanji</span>
+<span class="l" lang="zh-Hans">我的汉字</span></p>
+    <nav class="langs" aria-label="Language">
+      <button type="button" data-lang="ko" lang="ko">한국어</button>
+      <button type="button" data-lang="ja" lang="ja">日本語</button>
+      <button type="button" data-lang="en" lang="en">English</button>
+      <button type="button" data-lang="zh" lang="zh-Hans">简体中文</button>
+    </nav>
+  </div>
+  <div class="wrap stage">
+    <div class="pitch">
+<div class="l" lang="ko"><h1>그림을 보면<br>한자가 떠올라요</h1><p>그림이 한자로 바뀌는 순간을 보고 외우고, 시험 유형 그대로의 문제로 확인하세요. JLPT N5~N1, 칸켄 10급~1급.</p><p><a class="get" href="https://apps.apple.com/app/id6799805872">App Store에서 받기</a></p></div>
+<div class="l" lang="ja"><h1>絵を見れば、<br>漢字が浮かぶ</h1><p>絵が漢字に変わるようすを見て覚え、試験と同じ形式の問題で確かめましょう。漢検10級〜1級、JLPT N5〜N1に対応。</p><p><a class="get" href="https://apps.apple.com/app/id6799805872">App Storeで入手</a></p></div>
+<div class="l" lang="en"><h1>See the picture,<br>remember the kanji</h1><p>Watch a drawing turn into its kanji, then check yourself with exam-style questions. JLPT N5 to N1 and Kanji Kentei levels 10 to 1.</p><p><a class="get" href="https://apps.apple.com/app/id6799805872">Get it on the App Store</a></p></div>
+<div class="l" lang="zh-Hans"><h1>看到图画，<br>就想起汉字</h1><p>看图画变成汉字，轻松记住，再用考试题型检验。支持JLPT N5～N1和日本汉检10级～1级。</p><p><a class="get" href="https://apps.apple.com/app/id6799805872">在 App Store 下载</a></p></div>
+    </div>
+    <div class="play">
+      <button type="button" class="big" id="big" aria-label="山"><svg viewBox="0 0 109 109" aria-hidden="true"><rect width="109" height="109" fill="#8AC2FF"/><path d="M97,18C97,23,93,27,88,27C83,27,79,23,79,18C79,13,83,9,88,9C93,9,97,13,97,18Z" fill="#FFD94F"/><path d="M-4,100L22,44L48,100Z" fill="#43C088"/><path d="M62,100L88,40L116,100Z" fill="#43C088"/><path d="M14,100L54,10L94,100Z" fill="#2E9E6E"/><path d="M54,10L66,37L58,33L53,40L48,33L42,37Z" fill="#FFFFFF"/><path d="M0,88L109,88C109,88,109,88,109,88L109,109C109,109,109,109,109,109L0,109C0,109,0,109,0,109L0,88C0,88,0,88,0,88Z" fill="#78DEB5"/><path d="M48,66C48,67.7,46.9,69.1,45.6,69.1C44.3,69.1,43.2,67.7,43.2,66C43.2,64.3,44.3,62.9,45.6,62.9C46.9,62.9,48,64.3,48,66Z" fill="#22232A"/><path d="M64.8,66C64.8,67.7,63.7,69.1,62.4,69.1C61.1,69.1,60,67.7,60,66C60,64.3,61.1,62.9,62.4,62.9C63.7,62.9,64.8,64.3,64.8,66Z" fill="#22232A"/><path d="M50.4,69.6C52.8,72.4,55.2,72.4,57.6,69.6" fill="none" stroke="#22232A" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="story" id="story" aria-live="polite"></p>
+      <div class="picks" id="picks"></div>
+    </div>
+  </div>
 </header>
 
-<!-- ───────────────────────── 한국어 ───────────────────────── -->
+<main>
 <section class="l" lang="ko">
-  <h2>문의</h2>
-  <div class="card contact">
-    <p>버그 제보, 데이터 오류(획순·뜻·급수), 기능 제안 무엇이든 메일 주세요.<br>
-    <a href="mailto:coby5502@gmail.com">coby5502@gmail.com</a></p>
-    <p class="updated">보통 며칠 안에 답장합니다. 한국어·일본어·영어로 답변할 수 있습니다.</p>
-  </div>
+  <h2 class="wrap">이렇게 공부해요</h2>
+  <ul class="shots" tabindex="0" aria-label="이렇게 공부해요">
+    <li><img src="assets/ko-01-home.webp" width="540" height="1173" loading="lazy" decoding="async" alt="오늘의 한자를 카드로 넘겨 보는 홈 화면"></li>
+    <li><img src="assets/ko-02-pictures.webp" width="540" height="1173" loading="lazy" decoding="async" alt="한자마다 하나씩 있는 그림 목록"></li>
+    <li><img src="assets/ko-03-study.webp" width="540" height="1173" loading="lazy" decoding="async" alt="나무 그림 위에 本이 써지는 학습 카드"></li>
+    <li><img src="assets/ko-04-write.webp" width="540" height="1173" loading="lazy" decoding="async" alt="雨를 한 획씩 쓰며 바로 확인하는 쓰기 연습"></li>
+    <li><img src="assets/ko-05-widget.webp" width="540" height="1173" loading="lazy" decoding="async" alt="그림과 이야기가 나오는 홈 화면 위젯"></li>
+    <li><img src="assets/ko-06-watch.webp" width="540" height="1173" loading="lazy" decoding="async" alt="Apple Watch의 한자 카드와 그림 퀴즈"></li>
+    <li><img src="assets/ko-07-remind.webp" width="540" height="1173" loading="lazy" decoding="async" alt="퀴즈 알림 시각을 고르는 설정 화면"></li>
+    <li><img src="assets/ko-08-question.webp" width="540" height="1173" loading="lazy" decoding="async" alt="정답과 해설이 나오는 JLPT 문맥 규정 문제"></li>
+    <li><img src="assets/ko-09-mock.webp" width="540" height="1173" loading="lazy" decoding="async" alt="한 문제씩 확인하거나 한 번에 채점하는 모의고사"></li>
+    <li><img src="assets/ko-10-kanji.webp" width="540" height="1173" loading="lazy" decoding="async" alt="花의 뜻과 읽기, 단어를 모아 보는 사전"></li>
+  </ul>
+
+  <div class="wrap">
+  <h2>앱에 들어 있는 것</h2>
+  <dl class="facts">
+    <div><dt>그림과 이야기</dt><dd>JLPT·상용한자 2,383자 모두</dd></div>
+    <div><dt>한자</dt><dd>6,053자, 칸켄 10급부터 1급까지 12개 급수</dd></div>
+    <div><dt>단어와 예문</dt><dd>자주 쓰는 단어 19,409개와 예문 19,400개</dd></div>
+    <div><dt>사자성어</dt><dd>1,501개</dd></div>
+    <div><dt>연습 문제</dt><dd>21,038문제, 모두 해설 포함</dd></div>
+    <div><dt>모의고사</dt><dd>JLPT N5~N1 문자·어휘, 칸켄 모든 급수</dd></div>
+    <div><dt>언어</dt><dd>한국어, 일본어, 영어, 중국어(간체)</dd></div>
+    <div><dt>기기</dt><dd>iOS 26 이상의 iPhone과 iPad, watchOS 11 이상의 Apple Watch</dd></div>
+  </dl>
 
   <h2>자주 묻는 질문</h2>
-  <dl>
-    <dt>어떤 시험을 대비할 수 있나요?</dt>
-    <dd>일본 한자능력검정(漢検) 10급부터 1급까지 12개 급수 전체를 다룹니다. 준2급·준1급도 포함합니다.</dd>
+  <div class="faq">
+    <details><summary>인터넷 연결이 필요한가요?</summary><p>필요 없습니다. 한자, 단어, 예문, 문제가 모두 앱 안에 있어 비행기 모드에서도 그대로 동작합니다. 계정도 없습니다.</p></details>
+    <details><summary>학습 기록은 어디에 저장되나요?</summary><p>기기 안에만 저장되고 개발자에게 전송되지 않습니다. 앱을 삭제하면 기록도 함께 사라집니다.</p></details>
+    <details><summary>손으로 쓴 글씨도 확인해 주나요?</summary><p>쓰기 연습에서는 한 획마다 바로 확인하고, 틀린 획을 알려 줍니다. 모의고사에서 손으로 쓴 답은 정답 글자와 비교해서 직접 채점합니다.</p></details>
+    <details><summary>알림에서 바로 답할 수 있나요?</summary><p>네. 설정에서 학습 알림을 켜고 시각을 고르세요. 알림을 길게 누르면 보기가 나오고, 틀린 문제는 30분 뒤에 한 번 더 나옵니다.</p></details>
+    <details><summary>Apple Watch에서도 쓸 수 있나요?</summary><p>네. 한자 카드를 보거나 10문제 그림 퀴즈와 읽기 퀴즈를 풀 수 있습니다. iPhone이 곁에 없어도 됩니다.</p></details>
+    <details><summary>뜻이나 획순이 틀린 것 같아요.</summary><p>한자나 단어를 적어 메일로 알려 주세요. 확인하고 다음 업데이트에서 고치겠습니다.</p></details>
+    <details><summary>일부 한자가 네모(□)로 보여요.</summary><p>기기 글꼴에 없는 드문 한자입니다. 칸켄 1급과 준1급에 조금 있습니다.</p></details>
+    <details><summary>데이터 출처</summary>
+      <p>그림과 이야기, 단어 뜻풀이와 예문은 직접 만들었습니다. 그 밖에 아래 공개 자료를 사용합니다.</p>
+      <ul>
+      <li>KANJIDIC2, JMdict: 한자 정보와 읽기, 단어 관계 (<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG, CC BY-SA 4.0</a>)</li>
+      <li>KanjiVG: 획순 (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>)</li>
+      <li>Tatoeba: 일부 연습 문제의 문장 (<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>)</li>
+      <li>Unihan Database: 한자 정보 (<a href="https://www.unicode.org/license.txt">Unicode License</a>)</li>
+      <li>open-anki-jlpt-decks (Jamie Sinclair): JLPT 단어 급수 (<a href="https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE">MIT</a>)</li>
+      <li>Japanese WordNet (NICT): 유의어 (<a href="https://github.com/omwn/omw-data/blob/main/wns/jpn/LICENSE">NICT WordNet License</a>)</li>
+      </ul>
+    </details>
+  </div>
 
-    <dt>인터넷 연결이 필요한가요?</dt>
-    <dd>필요 없습니다. 한자·단어·예문 데이터가 모두 앱 안에 들어 있어 비행기 모드에서도 그대로 동작합니다. 계정 가입도 없습니다.</dd>
-
-    <dt>학습 기록은 어디에 저장되나요?</dt>
-    <dd>기기 안에만 저장됩니다. 서버로 보내지 않습니다. 그래서 앱을 삭제하면 기록도 함께 사라지고, 기기를 바꾸면 이어지지 않습니다.</dd>
-
-    <dt>내가 쓴 글씨는 어떻게 채점되나요?</dt>
-    <dd>점수를 매기지 않습니다. 테스트가 끝나면 내가 쓴 글씨와 정답 글자를 나란히 놓고 보여주며, 맞았는지는 직접 판단합니다. 획순 애니메이션으로 올바른 순서를 확인할 수 있습니다.</dd>
-
-    <dt>획순이나 뜻이 틀린 것 같아요.</dt>
-    <dd>메일로 알려주세요. 해당 한자나 단어를 함께 적어주시면 확인 후 다음 업데이트에 반영합니다.</dd>
-
-    <dt>일부 한자가 네모(□)로 보입니다.</dt>
-    <dd>기기 글꼴에 없는 희귀 한자입니다. 1급·준1급에 이런 글자가 있습니다. 旧字(옛 글자)는 글꼴 대신 도형으로 그려서 표시합니다.</dd>
-
-    <dt>지원 기기</dt>
-    <dd>iOS 26.0 이상의 iPhone과 iPad.</dd>
-  </dl>
-
-  <h2>데이터 출처</h2>
-  <p>이 앱의 사전 데이터는 공개된 자료를 사용합니다.</p>
-  <ul>
-    <li>KANJIDIC2 · JMdict — <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG License</a> (CC BY-SA 4.0)</li>
-    <li>KanjiVG (획순) — <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
-    <li>Tatoeba (예문) — <a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a></li>
-    <li>open-anki-jlpt-decks, Jamie Sinclair (JLPT 어휘 급수) — <a href="https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE">MIT</a></li>
-    <li>Unihan Database — <a href="https://www.unicode.org/license.txt">Unicode License</a></li>
-  </ul>
+  <h2>문의</h2>
+  <p>버그, 잘못된 데이터, 바라는 기능 모두 메일로 보내 주세요.</p>
+  <p><a class="mail" href="mailto:coby5502@gmail.com">coby5502@gmail.com</a></p>
+  <p class="note">보통 며칠 안에 답장합니다. 한국어, 일본어, 영어로 보내 주세요.</p>
+  </div>
 </section>
 
-<!-- ───────────────────────── 日本語 ───────────────────────── -->
 <section class="l" lang="ja">
-  <h2>お問い合わせ</h2>
-  <div class="card contact">
-    <p>不具合の報告、データの誤り（筆順・意味・級）、機能のご要望など、お気軽にメールしてください。<br>
-    <a href="mailto:coby5502@gmail.com">coby5502@gmail.com</a></p>
-    <p class="updated">数日以内に返信します。日本語・韓国語・英語で対応できます。</p>
-  </div>
+  <h2 class="wrap">学び方</h2>
+  <ul class="shots" tabindex="0" aria-label="学び方">
+    <li><img src="assets/ja-01-home.webp" width="540" height="1173" loading="lazy" decoding="async" alt="今日の漢字をカードでめくるホーム画面"></li>
+    <li><img src="assets/ja-02-pictures.webp" width="540" height="1173" loading="lazy" decoding="async" alt="漢字ごとに1枚ずつある絵の一覧"></li>
+    <li><img src="assets/ja-03-study.webp" width="540" height="1173" loading="lazy" decoding="async" alt="木の絵の上に「本」が書かれる学習カード"></li>
+    <li><img src="assets/ja-04-write.webp" width="540" height="1173" loading="lazy" decoding="async" alt="「雨」を1画ずつ書いて確かめる書き取り練習"></li>
+    <li><img src="assets/ja-05-widget.webp" width="540" height="1173" loading="lazy" decoding="async" alt="絵と物語が出るホーム画面のウィジェット"></li>
+    <li><img src="assets/ja-06-watch.webp" width="540" height="1173" loading="lazy" decoding="async" alt="Apple Watchの漢字カードと絵クイズ"></li>
+    <li><img src="assets/ja-07-remind.webp" width="540" height="1173" loading="lazy" decoding="async" alt="クイズ通知の時刻を選ぶ設定画面"></li>
+    <li><img src="assets/ja-08-question.webp" width="540" height="1173" loading="lazy" decoding="async" alt="正解と解説が出るJLPTの文脈規定の問題"></li>
+    <li><img src="assets/ja-09-mock.webp" width="540" height="1173" loading="lazy" decoding="async" alt="1問ずつ、またはまとめて採点する模擬試験"></li>
+    <li><img src="assets/ja-10-kanji.webp" width="540" height="1173" loading="lazy" decoding="async" alt="「花」の意味、読み、単語をまとめた辞書"></li>
+  </ul>
+
+  <div class="wrap">
+  <h2>アプリに入っているもの</h2>
+  <dl class="facts">
+    <div><dt>絵と物語</dt><dd>JLPT・常用漢字2,383字のすべて</dd></div>
+    <div><dt>漢字</dt><dd>6,053字、漢検10級から1級までの12の級</dd></div>
+    <div><dt>単語と例文</dt><dd>よく使う単語19,409語と例文19,400文</dd></div>
+    <div><dt>四字熟語</dt><dd>1,501語</dd></div>
+    <div><dt>練習問題</dt><dd>21,038問、すべて解説つき</dd></div>
+    <div><dt>模擬試験</dt><dd>漢検は全級、JLPTはN5〜N1の文字・語彙</dd></div>
+    <div><dt>言語</dt><dd>日本語、韓国語、英語、中国語（簡体字）</dd></div>
+    <div><dt>対応機種</dt><dd>iOS 26以降のiPhoneとiPad、watchOS 11以降のApple Watch</dd></div>
+  </dl>
 
   <h2>よくある質問</h2>
-  <dl>
-    <dt>どの試験の対策ができますか。</dt>
-    <dd>日本漢字能力検定（漢検）の10級から1級まで、準2級・準1級を含む12級すべてに対応しています。</dd>
+  <div class="faq">
+    <details><summary>インターネット接続は必要ですか。</summary><p>不要です。漢字、単語、例文、問題はすべてアプリの中にあり、機内モードでも使えます。アカウントもありません。</p></details>
+    <details><summary>学習記録はどこに保存されますか。</summary><p>端末の中にだけ保存され、開発者には送信されません。アプリを削除すると記録も消えます。</p></details>
+    <details><summary>手書きの字も確かめてくれますか。</summary><p>書き取り練習では1画ごとに確かめ、間違えた画をその場で知らせます。模擬試験の手書きの答えは、正解の字と見比べてご自身で採点します。</p></details>
+    <details><summary>通知からそのまま解答できますか。</summary><p>はい。設定で学習通知をオンにして時刻を選んでください。通知を長押しすると選択肢が出ます。間違えた問題は30分後にもう一度届きます。</p></details>
+    <details><summary>Apple Watchでも使えますか。</summary><p>はい。漢字カードを見たり、10問の絵クイズと読みクイズに挑戦したりできます。iPhoneが近くになくても使えます。</p></details>
+    <details><summary>意味や筆順が間違っているようです。</summary><p>漢字や単語を添えてメールでお知らせください。確認して次の更新で直します。</p></details>
+    <details><summary>一部の漢字が□で表示されます。</summary><p>端末のフォントにない珍しい漢字です。漢検1級と準1級に少しあります。</p></details>
+    <details><summary>データの出典</summary>
+      <p>絵と物語、単語の意味、例文は自作です。そのほか、次の公開資料を利用しています。</p>
+      <ul>
+      <li>KANJIDIC2, JMdict: 漢字の情報と読み、単語の関係 (<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG, CC BY-SA 4.0</a>)</li>
+      <li>KanjiVG: 筆順 (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>)</li>
+      <li>Tatoeba: 一部の練習問題の文 (<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>)</li>
+      <li>Unihan Database: 漢字の情報 (<a href="https://www.unicode.org/license.txt">Unicode License</a>)</li>
+      <li>open-anki-jlpt-decks (Jamie Sinclair): JLPTの単語レベル (<a href="https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE">MIT</a>)</li>
+      <li>Japanese WordNet (NICT): 類義語 (<a href="https://github.com/omwn/omw-data/blob/main/wns/jpn/LICENSE">NICT WordNet License</a>)</li>
+      </ul>
+    </details>
+  </div>
 
-    <dt>インターネット接続は必要ですか。</dt>
-    <dd>不要です。漢字・熟語・例文のデータはすべてアプリ内にあり、機内モードでも動作します。アカウント登録もありません。</dd>
-
-    <dt>学習記録はどこに保存されますか。</dt>
-    <dd>端末内にのみ保存され、サーバーには送信されません。そのためアプリを削除すると記録も消え、機種変更では引き継がれません。</dd>
-
-    <dt>書いた字はどう採点されますか。</dt>
-    <dd>点数はつきません。テスト終了後に自分の字と正解の字を並べて表示し、合っているかはご自身で判断します。筆順アニメーションで正しい書き順を確認できます。</dd>
-
-    <dt>筆順や意味が間違っているようです。</dt>
-    <dd>メールでお知らせください。該当する漢字や熟語を添えていただければ、確認のうえ次回の更新で修正します。</dd>
-
-    <dt>一部の漢字が□で表示されます。</dt>
-    <dd>端末のフォントに含まれない稀な漢字です。1級・準1級にこうした字があります。旧字はフォントではなく図形として描画して表示しています。</dd>
-
-    <dt>対応機種</dt>
-    <dd>iOS 26.0 以降の iPhone および iPad。</dd>
-  </dl>
-
-  <h2>データの出典</h2>
-  <p>本アプリの辞書データは公開されている資料を利用しています。</p>
-  <ul>
-    <li>KANJIDIC2 · JMdict — <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG License</a>（CC BY-SA 4.0）</li>
-    <li>KanjiVG（筆順）— <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
-    <li>Tatoeba（例文）— <a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a></li>
-    <li>open-anki-jlpt-decks, Jamie Sinclair（JLPT語彙レベル）— <a href="https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE">MIT</a></li>
-    <li>Unihan Database — <a href="https://www.unicode.org/license.txt">Unicode License</a></li>
-  </ul>
+  <h2>お問い合わせ</h2>
+  <p>不具合、データの誤り、ほしい機能など、メールでお知らせください。</p>
+  <p><a class="mail" href="mailto:coby5502@gmail.com">coby5502@gmail.com</a></p>
+  <p class="note">ふつう数日以内に返信します。日本語、韓国語、英語でどうぞ。</p>
+  </div>
 </section>
 
-<!-- ───────────────────────── English ───────────────────────── -->
 <section class="l" lang="en">
-  <h2>Contact</h2>
-  <div class="card contact">
-    <p>Bug reports, data errors (stroke order, meanings, levels), and feature requests are all welcome.<br>
-    <a href="mailto:coby5502@gmail.com">coby5502@gmail.com</a></p>
-    <p class="updated">You will usually hear back within a few days. Korean, Japanese and English are all fine.</p>
-  </div>
+  <h2 class="wrap">How you study</h2>
+  <ul class="shots" tabindex="0" aria-label="How you study">
+    <li><img src="assets/en-01-home.webp" width="540" height="1173" loading="lazy" decoding="async" alt="Home screen with today&#x27;s kanji as cards to flip through"></li>
+    <li><img src="assets/en-02-pictures.webp" width="540" height="1173" loading="lazy" decoding="async" alt="The gallery with one drawing per kanji"></li>
+    <li><img src="assets/en-03-study.webp" width="540" height="1173" loading="lazy" decoding="async" alt="A study card where 本 is written over a drawing of a tree"></li>
+    <li><img src="assets/en-04-write.webp" width="540" height="1173" loading="lazy" decoding="async" alt="Writing practice that checks 雨 stroke by stroke"></li>
+    <li><img src="assets/en-05-widget.webp" width="540" height="1173" loading="lazy" decoding="async" alt="Home Screen widgets with a picture and its story"></li>
+    <li><img src="assets/en-06-watch.webp" width="540" height="1173" loading="lazy" decoding="async" alt="Kanji cards and a picture quiz on Apple Watch"></li>
+    <li><img src="assets/en-07-remind.webp" width="540" height="1173" loading="lazy" decoding="async" alt="Settings for choosing quiz notification times"></li>
+    <li><img src="assets/en-08-question.webp" width="540" height="1173" loading="lazy" decoding="async" alt="A JLPT context question with its answer and explanation"></li>
+    <li><img src="assets/en-09-mock.webp" width="540" height="1173" loading="lazy" decoding="async" alt="A mock exam, checked one by one or graded at the end"></li>
+    <li><img src="assets/en-10-kanji.webp" width="540" height="1173" loading="lazy" decoding="async" alt="The dictionary page for 花 with meanings, readings and words"></li>
+  </ul>
 
-  <h2>Frequently asked questions</h2>
-  <dl>
-    <dt>Which exam does this prepare me for?</dt>
-    <dd>The Japanese Kanji Aptitude Test (Kanji Kentei), all twelve levels from 10-kyu to 1-kyu, including pre-2-kyu and pre-1-kyu.</dd>
-
-    <dt>Do I need an internet connection?</dt>
-    <dd>No. Every kanji, word and example sentence ships inside the app, so it works in airplane mode. There is no account to create.</dd>
-
-    <dt>Where is my study history stored?</dt>
-    <dd>On your device only — nothing is sent to a server. That also means deleting the app deletes your history, and it does not follow you to a new device.</dd>
-
-    <dt>How is my handwriting scored?</dt>
-    <dd>It isn't scored. At the end of a test your handwriting is shown next to the correct character and you judge it yourself. The stroke-order animation shows how the character should be written.</dd>
-
-    <dt>A stroke order or meaning looks wrong.</dt>
-    <dd>Please email me. Include the character or word and I will check it and fix it in the next update.</dd>
-
-    <dt>Some kanji show up as empty boxes (□).</dt>
-    <dd>Those are rare characters your device's font doesn't include; a few appear at 1-kyu and pre-1-kyu. Old forms (旧字) are drawn as shapes rather than text, so they always display.</dd>
-
-    <dt>Supported devices</dt>
-    <dd>iPhone and iPad running iOS 26.0 or later.</dd>
+  <div class="wrap">
+  <h2>What&#x27;s in the app</h2>
+  <dl class="facts">
+    <div><dt>Pictures and stories</dt><dd>All 2,383 JLPT and jōyō kanji</dd></div>
+    <div><dt>Kanji</dt><dd>6,053, across the twelve Kanji Kentei levels</dd></div>
+    <div><dt>Words and sentences</dt><dd>19,409 common words and 19,400 example sentences</dd></div>
+    <div><dt>Four-character idioms</dt><dd>1,501</dd></div>
+    <div><dt>Practice questions</dt><dd>21,038, each with an explanation</dd></div>
+    <div><dt>Mock exams</dt><dd>JLPT N5 to N1 vocabulary section, every Kanji Kentei level</dd></div>
+    <div><dt>Languages</dt><dd>English, Korean, Japanese, Simplified Chinese</dd></div>
+    <div><dt>Devices</dt><dd>iPhone and iPad with iOS 26 or later, Apple Watch with watchOS 11 or later</dd></div>
   </dl>
 
-  <h2>Data sources</h2>
-  <p>The dictionary data in this app comes from openly licensed sources.</p>
-  <ul>
-    <li>KANJIDIC2 and JMdict — <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG License</a> (CC BY-SA 4.0)</li>
-    <li>KanjiVG (stroke order) — <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
-    <li>Tatoeba (example sentences) — <a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a></li>
-    <li>open-anki-jlpt-decks by Jamie Sinclair (JLPT vocabulary levels) — <a href="https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE">MIT</a></li>
-    <li>Unihan Database — <a href="https://www.unicode.org/license.txt">Unicode License</a></li>
-  </ul>
+  <h2>Questions people ask</h2>
+  <div class="faq">
+    <details><summary>Do I need an internet connection?</summary><p>No. Every kanji, word, sentence and question is inside the app, so it works in airplane mode. There is no account either.</p></details>
+    <details><summary>Where is my study history kept?</summary><p>Only on your device. Nothing is sent to the developer. Deleting the app deletes your history too.</p></details>
+    <details><summary>Does it check my handwriting?</summary><p>Writing practice checks every stroke as you draw it and points out a wrong one. In a mock exam you compare your handwritten answer with the correct kanji and mark it yourself.</p></details>
+    <details><summary>Can I answer from a notification?</summary><p>Yes. Turn on study notifications in Settings and pick your times. Touch and hold a notification to see the choices. A question you miss comes back 30 minutes later.</p></details>
+    <details><summary>Does it work on Apple Watch?</summary><p>Yes. Look through kanji cards or take a ten-question picture quiz or reading quiz, even without your iPhone nearby.</p></details>
+    <details><summary>A meaning or stroke order looks wrong.</summary><p>Please email the kanji or word. I&#x27;ll check it and fix it in the next update.</p></details>
+    <details><summary>Some kanji show as empty boxes (□).</summary><p>Those are rare characters that your device&#x27;s font doesn&#x27;t include. A few appear at Kanji Kentei level 1 and pre-1.</p></details>
+    <details><summary>Data sources</summary>
+      <p>The pictures, stories, word meanings and example sentences are our own. The app also uses this openly available data.</p>
+      <ul>
+      <li>KANJIDIC2, JMdict: kanji details, readings and word relations (<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG, CC BY-SA 4.0</a>)</li>
+      <li>KanjiVG: stroke order (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>)</li>
+      <li>Tatoeba: sentences in some practice questions (<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>)</li>
+      <li>Unihan Database: kanji details (<a href="https://www.unicode.org/license.txt">Unicode License</a>)</li>
+      <li>open-anki-jlpt-decks (Jamie Sinclair): JLPT word levels (<a href="https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE">MIT</a>)</li>
+      <li>Japanese WordNet (NICT): synonyms (<a href="https://github.com/omwn/omw-data/blob/main/wns/jpn/LICENSE">NICT WordNet License</a>)</li>
+      </ul>
+    </details>
+  </div>
+
+  <h2>Contact</h2>
+  <p>Found a bug or a mistake, or want a feature? Send an email.</p>
+  <p><a class="mail" href="mailto:coby5502@gmail.com">coby5502@gmail.com</a></p>
+  <p class="note">You&#x27;ll usually hear back within a few days. English, Korean and Japanese are all fine.</p>
+  </div>
 </section>
 
-<!-- ───────────────────────── 简体中文 ───────────────────────── -->
-<section class="l" lang="zh">
-  <h2>联系方式</h2>
-  <div class="card contact">
-    <p>缺陷反馈、数据错误（笔顺、释义、级别）、功能建议，都欢迎来信。<br>
-    <a href="mailto:coby5502@gmail.com">coby5502@gmail.com</a></p>
-    <p class="updated">通常几天内回复。可用韩语、日语或英语沟通。</p>
-  </div>
+<section class="l" lang="zh-Hans">
+  <h2 class="wrap">这样学习</h2>
+  <ul class="shots" tabindex="0" aria-label="这样学习">
+    <li><img src="assets/zh-01-home.webp" width="540" height="1173" loading="lazy" decoding="async" alt="主页，用卡片翻看今天的汉字"></li>
+    <li><img src="assets/zh-02-pictures.webp" width="540" height="1173" loading="lazy" decoding="async" alt="每个汉字一幅图画的列表"></li>
+    <li><img src="assets/zh-03-study.webp" width="540" height="1173" loading="lazy" decoding="async" alt="在树的图画上写出“本”的学习卡片"></li>
+    <li><img src="assets/zh-04-write.webp" width="540" height="1173" loading="lazy" decoding="async" alt="一笔一笔写“雨”并当场检查的书写练习"></li>
+    <li><img src="assets/zh-05-widget.webp" width="540" height="1173" loading="lazy" decoding="async" alt="显示图画和小故事的主屏幕小组件"></li>
+    <li><img src="assets/zh-06-watch.webp" width="540" height="1173" loading="lazy" decoding="async" alt="Apple Watch上的汉字卡片和看图测验"></li>
+    <li><img src="assets/zh-07-remind.webp" width="540" height="1173" loading="lazy" decoding="async" alt="选择测验通知时间的设置页面"></li>
+    <li><img src="assets/zh-08-question.webp" width="540" height="1173" loading="lazy" decoding="async" alt="显示答案和解析的JLPT文脉规定题"></li>
+    <li><img src="assets/zh-09-mock.webp" width="540" height="1173" loading="lazy" decoding="async" alt="可逐题核对或统一评分的模拟考试"></li>
+    <li><img src="assets/zh-10-kanji.webp" width="540" height="1173" loading="lazy" decoding="async" alt="汇总“花”的释义、读音和单词的词典"></li>
+  </ul>
+
+  <div class="wrap">
+  <h2>应用里有什么</h2>
+  <dl class="facts">
+    <div><dt>图画和小故事</dt><dd>JLPT与日本常用汉字，共2,383个，每个都有</dd></div>
+    <div><dt>汉字</dt><dd>6,053个，涵盖汉检10级到1级共12个级别</dd></div>
+    <div><dt>单词和例句</dt><dd>19,409个常用单词和19,400个例句</dd></div>
+    <div><dt>四字熟语</dt><dd>1,501个</dd></div>
+    <div><dt>练习题</dt><dd>21,038道，每道都有解析</dd></div>
+    <div><dt>模拟考试</dt><dd>JLPT N5～N1文字词汇，汉检所有级别</dd></div>
+    <div><dt>语言</dt><dd>简体中文、英语、韩语、日语</dd></div>
+    <div><dt>设备</dt><dd>iOS 26或更高版本的iPhone和iPad，watchOS 11或更高版本的Apple Watch</dd></div>
+  </dl>
 
   <h2>常见问题</h2>
-  <dl>
-    <dt>可以备考哪个考试？</dt>
-    <dd>日本汉字能力检定（汉检），从10级到1级共12个级别，包含准2级和准1级。</dd>
+  <div class="faq">
+    <details><summary>需要联网吗？</summary><p>不需要。汉字、单词、例句和题目都在应用里，飞行模式下也能使用，也没有账号。</p></details>
+    <details><summary>学习记录保存在哪里？</summary><p>只保存在你的设备上，不会发送给开发者。删除应用后，记录也会一起删除。</p></details>
+    <details><summary>会检查我手写的字吗？</summary><p>书写练习会逐笔检查，写错的笔画当场提示。模拟考试中手写的答案，由你自己对照正确的字来评分。</p></details>
+    <details><summary>可以直接在通知里作答吗？</summary><p>可以。在设置中打开学习通知并选择时间。长按通知就会出现选项，答错的题30分钟后会再来一次。</p></details>
+    <details><summary>Apple Watch上也能用吗？</summary><p>能。可以看汉字卡片，也可以做10道看图测验或读音测验，iPhone不在身边也没关系。</p></details>
+    <details><summary>释义或笔顺好像有误。</summary><p>请来信告诉我是哪个汉字或单词，核实后会在下次更新中修正。</p></details>
+    <details><summary>有些汉字显示为方框（□）。</summary><p>这些是设备字体中没有的罕见汉字，汉检1级和准1级中有少量。</p></details>
+    <details><summary>数据来源</summary>
+      <p>图画、小故事、单词释义和例句均为原创。此外还使用了以下公开资料。</p>
+      <ul>
+      <li>KANJIDIC2, JMdict: 汉字信息、读音和单词关系 (<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG, CC BY-SA 4.0</a>)</li>
+      <li>KanjiVG: 笔顺 (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>)</li>
+      <li>Tatoeba: 部分练习题的句子 (<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>)</li>
+      <li>Unihan Database: 汉字信息 (<a href="https://www.unicode.org/license.txt">Unicode License</a>)</li>
+      <li>open-anki-jlpt-decks (Jamie Sinclair): JLPT单词级别 (<a href="https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE">MIT</a>)</li>
+      <li>Japanese WordNet (NICT): 近义词 (<a href="https://github.com/omwn/omw-data/blob/main/wns/jpn/LICENSE">NICT WordNet License</a>)</li>
+      </ul>
+    </details>
+  </div>
 
-    <dt>需要联网吗？</dt>
-    <dd>不需要。汉字、词语和例句的数据全部在应用内，飞行模式下也能正常使用，也不需要注册账号。</dd>
-
-    <dt>学习记录保存在哪里？</dt>
-    <dd>只保存在本机，不会上传到服务器。因此删除应用记录也会一并消失，更换设备也不会同步。</dd>
-
-    <dt>我写的字是怎么批改的？</dt>
-    <dd>不打分。测验结束后会把你写的字和标准写法并排显示，由你自己判断对错。笔顺动画会演示正确的书写顺序。</dd>
-
-    <dt>笔顺或释义好像有误。</dt>
-    <dd>请来信告知，并附上对应的汉字或词语，核实后会在下次更新中修正。</dd>
-
-    <dt>部分汉字显示为方框（□）。</dt>
-    <dd>这些是设备字体中没有的生僻字，1级和准1级中有少量此类字。旧字形以图形绘制而非文字显示，因此始终可见。</dd>
-
-    <dt>支持的设备</dt>
-    <dd>运行 iOS 26.0 或更高版本的 iPhone 和 iPad。</dd>
-  </dl>
-
-  <h2>数据来源</h2>
-  <p>本应用的词典数据来自公开授权的资料。</p>
-  <ul>
-    <li>KANJIDIC2 · JMdict — <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG License</a>（CC BY-SA 4.0）</li>
-    <li>KanjiVG（笔顺）— <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
-    <li>Tatoeba（例句）— <a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a></li>
-    <li>open-anki-jlpt-decks，Jamie Sinclair（JLPT词汇级别）— <a href="https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE">MIT</a></li>
-    <li>Unihan Database — <a href="https://www.unicode.org/license.txt">Unicode License</a></li>
-  </ul>
+  <h2>联系我们</h2>
+  <p>发现错误、数据有误或想要新功能，都欢迎来信。</p>
+  <p><a class="mail" href="mailto:coby5502@gmail.com">coby5502@gmail.com</a></p>
+  <p class="note">通常几天内回复。请使用英语、韩语或日语。</p>
+  </div>
 </section>
+</main>
 
-<footer>
-  <p><a href="privacy.html">Privacy Policy · 개인정보 처리방침 · プライバシーポリシー · 隐私政策</a></p>
+<footer class="wrap">
+  <p><a href="privacy.html"><span class="l" lang="ko">개인정보 처리방침</span>
+<span class="l" lang="ja">プライバシーポリシー</span>
+<span class="l" lang="en">Privacy policy</span>
+<span class="l" lang="zh-Hans">隐私政策</span></a></p>
+<p class="l" lang="ko">마이칸지는 독립적으로 만든 학습 앱이며, JLPT 및 일본 한자능력검정 주관 기관과는 관계가 없습니다.</p>
+<p class="l" lang="ja">マイカンジは独自に制作した学習アプリで、漢検およびJLPTの主催団体とは関係ありません。</p>
+<p class="l" lang="en">MyKanji is an independent study app and is not affiliated with the organizers of the JLPT or the Kanji Kentei.</p>
+<p class="l" lang="zh-Hans">“我的汉字”是独立制作的学习应用，与JLPT及日本汉字能力检定的主办机构无关。</p>
   <p>© 2026 Doyoung Kim</p>
 </footer>
 
-</div>
+<script src="pictures.js"></script>
 <script src="lang.js"></script>
+<script src="morph.js"></script>
 </body>
 </html>

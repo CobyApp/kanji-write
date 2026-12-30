@@ -1,99 +1,133 @@
-# 마이칸지 · マイカンジ · MyKanji
+<img src="docs/assets/icon.png" width="88" alt="MyKanji app icon">
 
-A study app for the Japanese Kanji Aptitude Test (漢検), built for iPhone and
-iPad, and for the JLPT. Every kanji is tied to a picture, the words people
-actually use and an example sentence, then checked with exam-style questions.
+# MyKanji · 마이칸지 · マイカンジ · 我的汉字
 
-- **Support** — https://cobyapp.github.io/kanji-write/
-- **Privacy Policy** — https://cobyapp.github.io/kanji-write/privacy.html
+An iPhone, iPad and Apple Watch app for learning Japanese kanji from pictures.
+Each drawing turns into its kanji, and exam-style questions check what stuck.
+It covers the JLPT (N5 to N1) and the Kanji Kentei (漢検, 10級 to 1級).
 
-## What ships in the app
+[App Store](https://apps.apple.com/app/id6799805872) ·
+[Website and support](https://cobyapp.github.io/kanji-write/) ·
+[Privacy policy](https://cobyapp.github.io/kanji-write/privacy.html)
 
-Every number below comes from the built database, not from an estimate:
+<p>
+<img src="docs/assets/en-01-home.webp" width="19%" alt="Home screen with today's kanji">
+<img src="docs/assets/en-03-study.webp" width="19%" alt="A study card where 本 is written over a drawing of a tree">
+<img src="docs/assets/en-04-write.webp" width="19%" alt="Writing practice, checked stroke by stroke">
+<img src="docs/assets/en-08-question.webp" width="19%" alt="A JLPT question with its explanation">
+<img src="docs/assets/en-06-watch.webp" width="19%" alt="Kanji cards and a picture quiz on Apple Watch">
+</p>
+
+## Features
+
+- **Pictures:** a drawing and a one-line story for every JLPT and jōyō kanji.
+- **Daily study:** a few new kanji a day, with a final recall at the end.
+- **Writing:** trace, then write from the starting dots, then from memory. A
+  wrong stroke is pointed out right away.
+- **Questions and mock exams:** answer by choosing, typing or handwriting, and
+  check each answer as you go or mark everything at the end.
+- **Quiz notifications:** answer from the notification, without opening the app.
+- **Dictionary:** kanji, words and four-character idioms in one search, with a
+  wordbook for the ones to keep.
+- **Widgets and Apple Watch:** a new kanji every hour, plus quizzes on the wrist.
+
+Everything is bundled. There is no account and no network access, and study
+history stays on the device.
+
+## What's in the database
+
+These numbers are counted from the shipped database and picture file.
 
 | | |
 |---|---|
-| Kanji | 6,053 across all twelve 漢検 levels (10級…1級, including 準2級 / 準1級) |
-| Words | 19,409, chosen for how often they are used and tested |
-| Four-character idioms (四字熟語) | 1,501 |
+| Pictures with stories | 2,383 |
+| Kanji | 6,053 across the twelve 漢検 levels |
+| Words | 19,409, of which 6,156 have a JLPT level |
 | Example sentences | 19,400 |
-| Picture mnemonics | 2,383 — one for every JLPT and 常用 kanji |
-| Stroke-order records | 71,836 |
-| Practice questions | 21,038 — every 漢検 読み・書き取り and 同音・同訓異字 question is set in an example sentence, as the real paper is; 準1級 95%, 1級 88% reading/writing coverage |
-| 漢検 mock papers | Every 級 in its official layout — 大問 order, question counts, points, time limit and pass mark from the 2026年度 papers |
-| JLPT vocabulary levels | 6,156 words tagged N5〜N1 |
-| Languages | Korean, Japanese, English, Simplified Chinese — including every gloss and sentence translation |
-
-Everything is bundled, so the app runs with no network and no account. Study
-history stays on the device.
+| Four-character idioms (四字熟語) | 1,501 |
+| Practice questions | 21,038, each with an explanation |
+| Languages | Korean, Japanese, English, Simplified Chinese |
 
 ## Repository layout
 
 ```
-app/            iOS + watchOS + widget app (Tuist, SwiftUI, TCA, GRDB, PencilKit)
-data-pipeline/  Python pipeline that builds the shipped SQLite database
-docs/           the published support and privacy pages, plus design notes
+app/            iOS, watchOS and widget app (Tuist, SwiftUI, TCA, GRDB, PencilKit)
+data-pipeline/  Python pipeline for the dictionary, the questions and the pictures
+docs/           the website (GitHub Pages) and design notes
 ```
+
+`app/Sources/DictionaryClient/Resources/kanji.sqlite` is stored in Git LFS, so
+run `git lfs install` once before cloning.
 
 ### app/
 
-A Tuist project split into feature modules — `AppFeature`, `Practice`,
-`WritingCanvas`, `KanjiDetail`, `Review`, `TestMode`, `Worksheet`, `Reminders`,
-`DictionaryClient`, `DesignSystem`, `SharedModels` — with an embedded watchOS
-app and a home-screen widget. Each feature module has its own test target.
+| Modules | What they hold |
+|---|---|
+| `KanjiApp`, `AppFeature` | app entry, Home, dictionaries, picture gallery, onboarding |
+| `Worksheet`, `Practice`, `WritingCanvas` | daily study, practice, stroke-by-stroke writing |
+| `TestMode` | question practice and mock exams |
+| `KanjiDetail`, `KanjiListFeature` | kanji pages and lists |
+| `Review`, `Reminders` | spaced repetition, wordbook, quiz notifications |
+| `PictureArt` | the drawings, shared by the app, the widgets and the Watch |
+| `KanjiWidget`, `KanjiWatch`, `KanjiWatchWidget`, `WidgetShared` | widgets and the Apple Watch app |
+| `DictionaryClient`, `SharedModels`, `DesignSystem` | database access, models and strings, colours and fonts |
 
-Tuist generates the Xcode project, so it is not checked in. After changing
-`Project.swift` or adding source files:
+Building needs Xcode 26 or later and [Tuist](https://tuist.dev). The Xcode
+project is generated, not checked in. Run this after cloning, after changing
+`Project.swift`, and after adding or removing files:
 
 ```bash
 app/Scripts/generate.sh
 ```
 
-The script wraps `tuist install` + `tuist generate` and lifts the deployment
-targets of Tuist's generated package resource bundles, which Xcode 27 would
-otherwise reject.
+Every push to `master` runs the tests. Pushing a `v*` tag uploads a TestFlight
+build; see [docs/ci-deploy.md](docs/ci-deploy.md).
 
 ### data-pipeline/
 
-`kanjipipe` ingests the open dictionary sources, filters them to the 漢検
-curriculum, generates practice questions, and writes `out/kanji.sqlite`. Build
-gates in `kanjipipe/validate.py` refuse to emit a database with starved exam
-sections, misaligned glosses, or a level whose kanji count contradicts the
-official 漢検 counts.
+The dictionary, the questions and the pictures are edited as text files, then
+built into the app's resources:
 
-```bash
-cd data-pipeline
-python -m kanjipipe.build_db     # writes out/kanji.sqlite
-pytest                           # pipeline tests
-```
+| Edit | Then run, in `data-pipeline/` |
+|---|---|
+| words, meanings, example sentences: `sources/dictionary/*.tsv` | `python scripts/refresh_db.py` |
+| question banks: `sources/*_questions.jsonl` | `python scripts/refresh_db.py` |
+| drawings and stories: `pictures/*.art`, `pictures/stories*.tsv` | `python scripts/build_pictures.py` |
 
-EDRDG and Tatoeba publish only a mutable "latest" snapshot, so once they move
-on the pinned from-scratch build cannot be reproduced. Content this repository
-owns — the question banks, 四字熟語, 対義語・類義語 and JLPT word levels — can be
-reloaded into the shipped database in place, with the same content gates:
+`refresh_db.py` updates the shipped `kanji.sqlite` in place. It stops if a
+question is malformed or an exam section has too few questions. Run the tests
+with `pytest`.
 
-```bash
-python scripts/refresh_db.py                 # updates the app's kanji.sqlite
-python scripts/check_question_batch.py FILE  # structure of an authored batch
-python scripts/check_ambiguity.py FILE       # distractors that are also right
-```
+`python -m kanjipipe.build_db` builds the database from scratch. It needs the
+exact KANJIDIC2, JMdict and Tatoeba snapshots pinned in
+`scripts/fetch_sources.sh`. Their publishers only offer the latest version, so
+those snapshots may no longer be available.
+
+### docs/
+
+`index.html` and `privacy.html` are plain HTML with all four languages in the
+page. Pushing to `master` publishes them.
 
 ## Data sources
 
-The dictionary content is openly licensed, and the app credits each source on
-its support page.
+The pictures, stories, word meanings and example sentences were made for this
+app. It also uses the data below, credited on the website.
 
 | Source | Used for | Licence |
 |---|---|---|
-| [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) · [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) | readings, kanji metadata | [EDRDG](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0) |
+| [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project), [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) | kanji details, readings, word relations | [EDRDG](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0) |
 | [KanjiVG](https://kanjivg.tagaini.net/) | stroke order | CC BY-SA 3.0 |
-| [Tatoeba](https://tatoeba.org/) | example sentences | CC BY 2.0 FR |
-| [Unihan](https://www.unicode.org/charts/unihan.html) | character metadata | [Unicode](https://www.unicode.org/license.txt) |
-| [GlyphWiki](https://glyphwiki.org/) | 旧字 outlines | CC BY-SA 3.0 |
-| [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) | JLPT vocabulary levels | MIT |
-| [Japanese WordNet](https://bond-lab.github.io/wnja/) (NICT) | 類義語 (synonym) pairs | [NICT WordNet licence](https://github.com/omwn/omw-data/blob/main/wns/jpn/LICENSE) (permissive, BSD-style) |
+| [Tatoeba](https://tatoeba.org/) | sentences in some practice questions | CC BY 2.0 FR |
+| [Unihan](https://www.unicode.org/charts/unihan.html) | kanji details | [Unicode](https://www.unicode.org/license.txt) |
+| [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) | JLPT word levels | MIT |
+| [Japanese WordNet](https://bond-lab.github.io/wnja/) (NICT) | synonyms (類義語) | [NICT WordNet licence](https://github.com/omwn/omw-data/blob/main/wns/jpn/LICENSE) |
+
+The bundled fonts (Zen Maru Gothic, Jua, ZCOOL KuaiLe, Klee One) are under the
+SIL Open Font License.
 
 ## Licence
 
 The source in this repository is not currently released under an open licence.
-The bundled dictionary data stays under the licences listed above.
+The data above stays under its own licences.
+
+MyKanji is not affiliated with the organizers of the JLPT or the Kanji Kentei.
