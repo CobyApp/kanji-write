@@ -81,23 +81,27 @@ platform :ios do
     auth = "-authenticationKeyID #{key_id} " \
            "-authenticationKeyIssuerID #{issuer_id} " \
            "-authenticationKeyPath #{key_path}"
-    build_app(
-      workspace: WORKSPACE,
-      scheme: APP_SCHEME,
-      configuration: "Release",
-      export_method: "app-store",
-      # Catalyst exports a signed .pkg instead of an .ipa.
-      catalyst_platform: mac ? "macos" : "ios",
-      xcargs: "-allowProvisioningUpdates #{auth} CURRENT_PROJECT_VERSION=#{build_number}",
-      output_directory: "build",
-      clean: true
-    )
+    if mac
+      # See the script for why the Mac archive is signed differently.
+      out = File.expand_path("../build", __dir__)
+      sh("../Scripts/export-mac.sh", build_number.to_s, out, *auth.split)
+    else
+      build_app(
+        workspace: WORKSPACE,
+        scheme: APP_SCHEME,
+        configuration: "Release",
+        export_method: "app-store",
+        xcargs: "-allowProvisioningUpdates #{auth} CURRENT_PROJECT_VERSION=#{build_number}",
+        output_directory: "build",
+        clean: true
+      )
+    end
 
     upload_to_testflight(
       api_key: api_key,
       app_identifier: APP_IDENTIFIER,
       app_platform: mac ? "osx" : "ios",
-      **(mac ? { pkg: Dir[File.expand_path("../build/*.pkg", __dir__)].first } : {}),
+      **(mac ? { pkg: Dir[File.expand_path("../build/mac/*.pkg", __dir__)].first } : {}),
       skip_waiting_for_build_processing: true # don't hold the runner while Apple processes
     )
   end
