@@ -20,6 +20,7 @@ public struct RootView: View {
     /// already chose a plan, so they skip it (see `needsOnboarding`).
     @AppStorage("onboardingDone") private var onboardingDone = false
     @State private var showOnboarding = false
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(store: StoreOf<RootFeature>) {
         self.store = store
@@ -70,7 +71,7 @@ public struct RootView: View {
             if showOnboarding {
                 OnboardingView {
                     onboardingDone = true
-                    withAnimation(.easeOut(duration: 0.25)) { showOnboarding = false }
+                    store.send(.syncProgress)
                 }
                 .transition(.opacity)
                 .zIndex(4)
@@ -84,6 +85,13 @@ public struct RootView: View {
         // the drawing canvas's ink) in dark styling on white cards — strokes
         // drawn in white on a white canvas vanished.
         .preferredColorScheme(.light)
+        // A plan from another of the learner's devices arrived: nothing left to set up.
+        .onChange(of: onboardingDone) { _, done in
+            if done { withAnimation(.easeOut(duration: 0.25)) { showOnboarding = false } }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.send(.syncProgress) }
+        }
         .onOpenURL { store.send(.openLink($0)) }
         .environment(\.locale, Locale(identifier: appLanguage.localeIdentifier))
         .task {

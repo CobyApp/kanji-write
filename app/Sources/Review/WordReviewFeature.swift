@@ -53,8 +53,11 @@ public struct WordReviewFeature {
             case let .remove(wordID):
                 state.records.remove(id: wordID)
                 state.words.remove(id: wordID)
-                let all = Array(state.records)
-                return .run { _ in await wordReviewStore.saveRecords(all) }
+                // From the file: another device may have added words meanwhile.
+                return .run { _ in
+                    let saved = await wordReviewStore.loadRecords()
+                    await wordReviewStore.saveRecords(saved.filter { $0.kanjiID != wordID })
+                }
             case .wordTapped:
                 return .none  // handled by the parent (navigation)
             }

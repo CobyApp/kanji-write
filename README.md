@@ -31,8 +31,9 @@ It covers the JLPT (N5 to N1) and the Kanji Kentei (漢検, 10級 to 1級).
   wordbook for the ones to keep.
 - **Widgets and Apple Watch:** a new kanji every hour, plus quizzes on the wrist.
 
-Everything is bundled. There is no account and no network access, and study
-history stays on the device.
+Everything is bundled and works offline, with no account. Study history stays on
+the learner's devices and in their own iCloud, which keeps iPhone and iPad in step
+(from 1.9.0).
 
 ## What's in the database
 

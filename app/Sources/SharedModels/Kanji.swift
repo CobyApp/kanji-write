@@ -3,7 +3,7 @@ import Foundation
 /// Which exam the app is oriented around. JLPT (levels N5→N1) or 漢検 Kanji
 /// Kentei (10級→1級). Chosen in settings; drives level lists, ordering and
 /// filtering across study / dictionary / quiz.
-public enum ExamType: String, CaseIterable, Sendable {
+public enum ExamType: String, CaseIterable, Sendable, Codable {
     case jlpt
     case kanken
 

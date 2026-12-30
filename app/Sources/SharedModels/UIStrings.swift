@@ -299,10 +299,10 @@ public enum L {
     // Settings — reset progress
     public static let resetProgress = L10nText(ko: "학습 기록 초기화", ja: "学習記録をリセット", zh: "重置学习记录", en: "Reset progress")
     public static let resetProgressMessage = L10nText(
-        ko: "모든 한자·단어 학습 기록과 단어장이 삭제됩니다. 되돌릴 수 없어요.",
-        ja: "すべての漢字・単語の学習記録と単語帳が削除されます。元に戻せません。",
-        zh: "将删除所有汉字和单词的学习记录以及单词本，无法撤销。",
-        en: "Deletes all kanji/word progress and your wordbook. This can’t be undone.")
+        ko: "모든 한자·단어 학습 기록과 단어장이 삭제됩니다. iCloud로 연결된 다른 기기에서도 지워지고, 되돌릴 수 없어요.",
+        ja: "すべての漢字・単語の学習記録と単語帳が削除されます。iCloudでつながっているほかのデバイスからも消え、元に戻せません。",
+        zh: "将删除所有汉字和单词的学习记录以及单词本。通过 iCloud 同步的其他设备上也会删除，且无法撤销。",
+        en: "Deletes all kanji/word progress and your wordbook, also on your other devices that use iCloud. This can’t be undone.")
     public static let cancel = L10nText(ko: "취소", ja: "キャンセル", zh: "取消", en: "Cancel")
     // Study-done gate: shown when today's goal is met and 학습하기 is tapped again.
     public static let reset = L10nText(ko: "초기화", ja: "リセット", zh: "重置", en: "Reset")

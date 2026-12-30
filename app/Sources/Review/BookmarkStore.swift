@@ -9,29 +9,9 @@ public struct KanjiBookmarkStore: Sendable {
     public var save: @Sendable (_ ids: [Int]) async -> Void
 }
 
-extension KanjiBookmarkStore {
-    public static func directory(_ directory: URL, file: String = "kanji_bookmarks.json") -> KanjiBookmarkStore {
-        let url = directory.appending(path: file)
-        return KanjiBookmarkStore(
-            load: {
-                guard let data = try? Data(contentsOf: url),
-                      let ids = try? JSONDecoder().decode([Int].self, from: data)
-                else { return [] }
-                return ids
-            },
-            save: { ids in
-                try? FileManager.default.createDirectory(
-                    at: directory, withIntermediateDirectories: true)
-                if let data = try? JSONEncoder().encode(ids) {
-                    try? data.write(to: url, options: .atomic)
-                }
-            }
-        )
-    }
-}
-
 extension KanjiBookmarkStore: DependencyKey {
-    public static let liveValue = KanjiBookmarkStore.directory(URL.applicationSupportDirectory)
+    public static let liveValue = KanjiBookmarkStore(
+        load: { await SyncedFiles.bookmarks.load() }, save: { await SyncedFiles.bookmarks.save($0) })
 }
 
 extension KanjiBookmarkStore: TestDependencyKey {

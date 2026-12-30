@@ -30,9 +30,9 @@ public struct ReminderFeature {
             switch action {
             case .resetProgress:
                 return .run { _ in
-                    await reviewStore.saveRecords([])
-                    await wordReviewStore.saveRecords([])
-                    await quizStore.save([])   // reset quiz spaced-repetition too
+                    await reviewStore.removeAll()
+                    await wordReviewStore.removeAll()
+                    await quizStore.removeAll()   // reset quiz spaced-repetition too
                     // Bookmarks are a collection, not progress, and stay.
                     UserDefaults.standard.set(0, forKey: "studyStartIndex")
                 }

@@ -62,6 +62,7 @@ struct HomeView: View {
         let day: Int
         let kanji: [Kanji]
     }
+    private var planKey: String { "\(examType.rawValue) \(targetLevel) \(studyStartIndex) \(newPerDay)" }
     private var snapshotKey: SnapshotKey {
         SnapshotKey(level: targetExamLevel, language: appLanguage, day: store.review.today, kanji: upcomingKanji)
     }
@@ -103,7 +104,7 @@ struct HomeView: View {
                 studyStartIndex = 0
             }
         }
-        .onChange(of: targetLevel) { studyStartIndex = 0 }
+        .onChange(of: planKey) { store.send(.syncProgress) }
         .onChange(of: snapshotKey, initial: true) { _, key in
             store.send(.publishSnapshot(level: key.level, language: key.language, kanji: key.kanji))
         }
@@ -385,7 +386,11 @@ struct HomeView: View {
     /// A pill for one exam level, filled when it's the target.
     private func levelChip(_ level: String) -> some View {
         let selected = targetLevel == level
-        return Button { targetLevel = level } label: {
+        return Button {
+            guard !selected else { return }
+            targetLevel = level
+            studyStartIndex = 0
+        } label: {
             Text(level)
                 .font(.kawaii(14, weight: .bold)).monospacedDigit()
                 .foregroundStyle(selected ? .white : Palette.ink)

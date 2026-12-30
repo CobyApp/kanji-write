@@ -81,6 +81,9 @@ public struct RootFeature {
         case openLink(URL)
         /// Hands the coming kanji to the widget and the Watch.
         case publishSnapshot(level: ExamLevel, language: AppLanguage, kanji: [Kanji])
+        /// Brings this device and the learner's others together.
+        case syncProgress
+        case progressSynced
         case bookmarksAppeared
         case bookmarksLoaded([Int])
         case startStudy(pullAhead: Bool)
@@ -98,11 +101,12 @@ public struct RootFeature {
     }
 
     @Dependency(\.kanjiBookmarkStore) var kanjiBookmarkStore
+    @Dependency(\.progressSync) var progressSync
     @Dependency(\.date) var date
     @Dependency(\.dictionaryClient) var dictionaryClient
     @Dependency(\.snapshotPublisher) var snapshotPublisher
 
-    private enum CancelID { case snapshot }
+    private enum CancelID { case snapshot, cloudChanges }
 
     public init() {}
 
@@ -113,7 +117,24 @@ public struct RootFeature {
         Reduce { state, action in
             switch action {
             case .onAppear:
-                return .send(.review(.onAppear))
+                return .merge(
+                    .send(.review(.onAppear)),
+                    .run { send in
+                        // Listening first, so nothing that arrives meanwhile is missed.
+                        let changes = progressSync.changes()
+                        await send(.syncProgress)
+                        for await _ in changes { await send(.syncProgress) }
+                    }
+                    .cancellable(id: CancelID.cloudChanges, cancelInFlight: true))
+
+            case .syncProgress:
+                // A session holds the records it started with; it syncs when it ends.
+                guard state.session == nil else { return .none }
+                return .run { send in
+                    if await progressSync.sync() { await send(.progressSynced) }
+                }
+            case .progressSynced:
+                return .merge(.send(.review(.reloadRecords)), .send(.wordReview(.onAppear)), .send(.bookmarksAppeared))
 
             case let .setShowSettings(show):
                 state.showSettings = show
@@ -127,8 +148,10 @@ public struct RootFeature {
 
             case let .removeBookmarkedKanji(id):
                 state.bookmarkedIDs.removeAll { $0 == id }
-                let ids = state.bookmarkedIDs
-                return .run { _ in await kanjiBookmarkStore.save(ids) }
+                return .run { _ in
+                    let ids = await kanjiBookmarkStore.load()
+                    await kanjiBookmarkStore.save(ids.filter { $0 != id })
+                }
 
             case let .kanjiSelected(kanji):
                 state.path.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
@@ -323,7 +346,7 @@ public struct RootFeature {
                 state.sessionPath.removeAll()
                 state.session = nil
                 // Refresh home progress with what was just learned.
-                return .send(.review(.reloadRecords))
+                return .merge(.send(.review(.reloadRecords)), .send(.syncProgress))
             case let .session(.presented(.worksheet(.wordTapped(word)))):
                 state.sessionPath.append(.word(WordDetailFeature.State(word: word)))
                 return .none
@@ -334,7 +357,7 @@ public struct RootFeature {
                 state.sessionPath.removeAll()
                 // A study / quiz session may have updated SRS records — refresh
                 // home progress so it doesn't need an app restart.
-                return .send(.review(.reloadRecords))
+                return .merge(.send(.review(.reloadRecords)), .send(.syncProgress))
 
             // In-session drilling (word → kanji), mirroring the
             // dictionary stack.

@@ -264,6 +264,42 @@ final class RootFeatureTests: XCTestCase {
         XCTAssertNil(store.state.session)
     }
 
+    // MARK: Progress from the learner's other devices
+
+    func testProgressFromAnotherDeviceIsShown() async {
+        let record = ReviewRecord(kanjiID: 1, stability: 5, difficulty: 5, due: 100, lastReviewedDay: 95)
+        let store = TestStore(initialState: RootFeature.State()) { RootFeature() } withDependencies: {
+            $0.progressSync.sync = { true }
+            $0.reviewStore.loadRecords = { [record] }
+            $0.kanjiBookmarkStore.load = { [7] }
+            $0.date = .constant(Date(timeIntervalSince1970: 0))
+        }
+        store.exhaustivity = .off
+        await store.send(.syncProgress)
+        await store.receive(\.progressSynced)
+        await store.finish()
+        await store.skipReceivedActions()
+        XCTAssertEqual(store.state.review.records.ids, [1])
+        XCTAssertEqual(store.state.bookmarkedIDs, [7])
+    }
+
+    func testSyncWaitsForTheSessionToEnd() async {
+        let synced = LockIsolated(0)
+        var initial = RootFeature.State()
+        initial.session = .worksheet(WorksheetFeature.State())
+        let store = TestStore(initialState: initial) { RootFeature() } withDependencies: {
+            $0.progressSync.sync = { synced.withValue { $0 += 1 }; return false }
+            $0.date = .constant(Date(timeIntervalSince1970: 0))
+        }
+        store.exhaustivity = .off
+        await store.send(.syncProgress)
+        XCTAssertEqual(synced.value, 0)
+        await store.send(.session(.dismiss))
+        await store.receive(\.syncProgress)
+        await store.finish()
+        XCTAssertEqual(synced.value, 1)
+    }
+
     // MARK: In-session navigation (drilling while studying)
 
     func testWordTappedWhileStudyingDrillsOnSessionPath() async {

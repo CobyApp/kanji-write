@@ -27,10 +27,11 @@ final class WordReviewFeatureTests: XCTestCase {
 
     func testRemovingAWordSavesTheRest() async {
         let saved = LockIsolated<[ReviewRecord]?>(nil)
+        let records = [1, 2].map { ReviewRecord(kanjiID: $0, stability: 5, difficulty: 5, due: 100, lastReviewedDay: 95) }
         var initial = WordReviewFeature.State()
-        initial.records = [1, 2].map { ReviewRecord(kanjiID: $0, stability: 5, difficulty: 5, due: 100, lastReviewedDay: 95) }
-            .reduce(into: []) { $0.append($1) }
+        initial.records = records.reduce(into: []) { $0.append($1) }
         let store = TestStore(initialState: initial) { WordReviewFeature() } withDependencies: {
+            $0.wordReviewStore.loadRecords = { records }
             $0.wordReviewStore.saveRecords = { saved.setValue($0) }
         }
         store.exhaustivity = .off
