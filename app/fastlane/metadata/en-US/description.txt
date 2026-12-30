@@ -34,6 +34,6 @@ A new kanji every hour on your Home Screen, Lock Screen or watch face, with its 
 English, Korean, Japanese and Chinese, for the app, the meanings and the example sentences.
 
 ■ Works offline, in step on every device
-Kanji, words and questions are all in the app, so you can study anywhere without signing up. If your iPhone and iPad are signed in to iCloud, your progress, wordbook and study plan carry over between them.
+Kanji, words and questions are all in the app, so you can study anywhere without signing up. If your iPhone, iPad and Mac are signed in to iCloud, your progress, wordbook and study plan carry over between them.
 
 MyKanji is an independent study app and is not affiliated with the organizers of the JLPT or the Kanji Kentei.

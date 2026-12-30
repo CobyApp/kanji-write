@@ -2,7 +2,7 @@
 
 # MyKanji · 마이칸지 · マイカンジ · 我的汉字
 
-An iPhone, iPad and Apple Watch app for learning Japanese kanji from pictures.
+An iPhone, iPad, Mac and Apple Watch app for learning Japanese kanji from pictures.
 Each drawing turns into its kanji, and exam-style questions check what stuck.
 It covers the JLPT (N5 to N1) and the Kanji Kentei (漢検, 10級 to 1級).
 
@@ -29,11 +29,13 @@ It covers the JLPT (N5 to N1) and the Kanji Kentei (漢検, 10級 to 1級).
 - **Quiz notifications:** answer from the notification, without opening the app.
 - **Dictionary:** kanji, words and four-character idioms in one search, with a
   wordbook for the ones to keep.
+- **Mac:** the same app (Mac Catalyst) with number keys for answers, Return for
+  next, Esc to close, ⌘F to search.
 - **Widgets and Apple Watch:** a new kanji every hour, plus quizzes on the wrist.
 
 Everything is bundled and works offline, with no account. Study history stays on
-the learner's devices and in their own iCloud, which keeps iPhone and iPad in step
-(from 1.9.0).
+the learner's devices and in their own iCloud, which keeps iPhone, iPad and
+Mac in step (from 2.0.0).
 
 ## What's in the database
 

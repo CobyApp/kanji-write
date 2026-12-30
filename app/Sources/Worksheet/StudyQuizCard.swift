@@ -98,7 +98,7 @@ struct StudyQuizCard: View {
 
     private var options: some View {
         VStack(spacing: 10) {
-            ForEach(spec.options, id: \.self) { option in
+            ForEach(Array(spec.options.enumerated()), id: \.element) { index, option in
                 Button {
                     guard choice == nil else { return }
                     choice = option
@@ -125,6 +125,7 @@ struct StudyQuizCard: View {
                 // Not .plain: it fades a disabled label, and with it the answer.
                 .buttonStyle(.bouncy)
                 .disabled(choice != nil)
+                .answerKey(index)
             }
         }
         .sensoryFeedback(trigger: choice) { _, new in

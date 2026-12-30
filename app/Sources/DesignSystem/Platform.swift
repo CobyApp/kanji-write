@@ -1,15 +1,11 @@
-import UIKit
-
-/// Small runtime platform checks shared across features.
+/// Small platform checks shared across features.
 public enum Platform {
-    /// True only on a real iPad — false on iPhone and on Mac (Mac Catalyst or an
-    /// iPad app running on Apple Silicon). Used to gate Apple-Pencil activities
-    /// (free-writing practice, the in-study writing card) to iPad only.
-    public static var isPad: Bool {
+    /// The Mac app (Mac Catalyst).
+    public static var isMac: Bool {
         #if targetEnvironment(macCatalyst)
-        false
+        true
         #else
-        UIDevice.current.userInterfaceIdiom == .pad && !ProcessInfo.processInfo.isiOSAppOnMac
+        false
         #endif
     }
 }

@@ -16,7 +16,11 @@
 | 워크플로 | 트리거 | 하는 일 |
 |---|---|---|
 | `.github/workflows/ci.yml` | master 푸시 / PR | 프로젝트 재생성 후 전체 테스트 (`fastlane test`) |
-| `.github/workflows/deploy.yml` | `v*` 태그 푸시 | 태그↔버전 확인 → Release 아카이브 → **TestFlight 업로드** (`fastlane beta`) |
+| `.github/workflows/deploy.yml` | `v*` 태그 푸시 | 태그↔버전 확인 → Release 아카이브 → **TestFlight 업로드** (`fastlane beta platform:ios`, `platform:mac`) |
+
+iPhone·iPad·Watch 앱과 Mac 앱(Mac Catalyst)은 같은 버전의 별도 빌드라, 태그 하나로 두 작업이 나란히 돌고
+빌드 번호도 플랫폼마다 따로 센다. Mac용 스토어 문구는 `app/fastlane/metadata-mac`, 스크린샷은
+`app/fastlane/screenshots/<언어>/mac-*.jpg`에 있다.
 
 App Store **최종 심사 제출은 수동**으로 남긴다. deploy는 TestFlight까지만 올린다.
 

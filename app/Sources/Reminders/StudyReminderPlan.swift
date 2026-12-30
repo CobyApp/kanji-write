@@ -1,3 +1,4 @@
+import DesignSystem
 import Foundation
 import SharedModels
 
@@ -75,6 +76,8 @@ public enum StudyReminderPlan {
         return lines.filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
+    private static var howTo: L10nText { Platform.isMac ? L.reminderHowToMac : L.reminderHowTo }
+
     /// Meaning questions from the kanji being studied, taking turns with reading
     /// questions from the level's words.
     private static func questions(_ snapshot: StudySnapshot, _ language: AppLanguage,
@@ -86,14 +89,14 @@ public enum StudyReminderPlan {
             guard others.count >= 2 else { continue }
             meanings.append(StudyReminder(
                 id: "", date: .distantPast, title: L.reminderMeaning(card.glyph, language),
-                body: L.reminderHowTo[language], link: card.url?.absoluteString ?? "mykanji://study",
+                body: howTo[language], link: card.url?.absoluteString ?? "mykanji://study",
                 options: ([card.meaning] + others).shuffled(using: &rng), answer: card.meaning,
                 solution: "\(card.glyph) = \(card.meaning)", note: note(card)))
         }
         let readings = snapshot.questions.shuffled(using: &rng).prefix(meanings.isEmpty ? 60 : meanings.count).map {
             StudyReminder(
                 id: "", date: .distantPast, title: L.reminderReading($0.word, language),
-                body: $0.meaning.isEmpty ? L.reminderHowTo[language] : "\($0.meaning)\n\(L.reminderHowTo[language])",
+                body: $0.meaning.isEmpty ? howTo[language] : "\($0.meaning)\n\(howTo[language])",
                 link: "mykanji://study", options: $0.options, answer: $0.answer,
                 solution: "\($0.word)（\($0.answer)）", note: $0.meaning)
         }

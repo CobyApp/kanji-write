@@ -53,6 +53,7 @@ struct ExamOptionList: View {
                 // Not .plain: it fades a disabled label, and with it the answer.
                 .buttonStyle(.bouncy)
                 .disabled(answered)
+                .answerKey(index)
                 .accessibilityValue(accessibilityState(option))
             }
         }
@@ -282,6 +283,7 @@ struct ExamPrimaryButton: View {
                 .background(Palette.ink).clipShape(Capsule())
         }
         .buttonStyle(.bouncy)
+        .continueKey()
     }
 }
 

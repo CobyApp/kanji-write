@@ -163,6 +163,7 @@ struct StrokeCoachView: View {
                     .background(coach.kanjiIsDone ? Palette.ink : Palette.card, in: Capsule())
             }
             .buttonStyle(.bouncy)
+            .continueKey()
         }
     }
 

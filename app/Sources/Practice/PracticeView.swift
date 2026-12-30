@@ -78,6 +78,7 @@ public struct PracticeView: View {
                     .background(Palette.ink).clipShape(Capsule())
             }
             .buttonStyle(.bouncy)
+            .continueKey()
             .disabled(store.count == 0).opacity(store.count == 0 ? 0.4 : 1)
             .padding(.horizontal, 20).padding(.vertical, 10)
             .background(Palette.background)

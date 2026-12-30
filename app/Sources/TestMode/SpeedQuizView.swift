@@ -129,7 +129,9 @@ public struct SpeedQuizView: View {
                     insertion: .scale(scale: 0.92).combined(with: .opacity), removal: .identity))
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
-                    ForEach(question.options, id: \.self) { option(option: $0, answer: question.word.reading) }
+                    ForEach(Array(question.options.enumerated()), id: \.element) { index, reading in
+                        option(option: reading, answer: question.word.reading).answerKey(index)
+                    }
                 }
             }
         }
@@ -214,5 +216,6 @@ public struct SpeedQuizView: View {
                 .background(Palette.ink, in: Capsule())
         }
         .buttonStyle(.bouncy)
+        .continueKey()
     }
 }

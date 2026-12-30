@@ -71,14 +71,16 @@ public struct ReminderView: View {
                 Text(L.studyRemindersSub[appLanguage])
                     .font(.kawaii(15, language: appLanguage)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .toggleStyle(.switch)
             .tint(Palette.accent)
             if enabled {
                 label(L.reminderTimes[appLanguage])
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 68), spacing: 8)], spacing: 8) {
                     ForEach(7..<24, id: \.self) { hourChip($0) }
                 }
-                Text(L.reminderQuizTip[appLanguage])
+                Text((Platform.isMac ? L.reminderQuizTipMac : L.reminderQuizTip)[appLanguage])
                     .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }

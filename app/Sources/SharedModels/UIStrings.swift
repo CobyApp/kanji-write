@@ -53,6 +53,9 @@ public enum L {
     public static let wordbook = L10nText(ko: "단어장", ja: "単語帳", zh: "单词本", en: "Wordbook")
     public static let settings = L10nText(ko: "설정", ja: "設定", zh: "设置", en: "Settings")
     public static let kanji = L10nText(ko: "한자", ja: "漢字", zh: "汉字", en: "Kanji")
+    /// The Mac's Help menu.
+    public static let appWebsite = L10nText(
+        ko: "마이칸지 소개 페이지", ja: "マイカンジのサイト", zh: "我的汉字网站", en: "MyKanji Website")
     public static let search = L10nText(ko: "검색", ja: "検索", zh: "搜索", en: "Search")
     public static let searchPrompt = L10nText(
         ko: "한자·읽기로 검색", ja: "漢字・読みで検索", zh: "按汉字、读音搜索", en: "Search kanji or reading")
@@ -111,7 +114,7 @@ public enum L {
     public static let delete = L10nText(ko: "삭제", ja: "削除", zh: "删除", en: "Delete")
     public static let flashcards = L10nText(ko: "카드 학습", ja: "カード学習", zh: "卡片学习", en: "Flashcards")
     public static let flashcardTapHint = L10nText(
-        ko: "카드를 탭하면 뒤집혀요", ja: "カードをタップで裏返し", zh: "点击卡片翻面", en: "Tap the card to flip")
+        ko: "카드를 누르면 뒤집혀요", ja: "カードを押すと裏返ります", zh: "点击卡片翻面", en: "Press the card to flip it")
     public static let wordbookEmptyHint = L10nText(
         ko: "한자나 단어 화면에서 책갈피를 누르면\n여기에 모여요",
         ja: "漢字や単語の画面でしおりを押すと\nここに集まります",

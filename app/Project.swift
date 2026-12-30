@@ -34,8 +34,8 @@ let project = Project(
         // extension always ship the same numbers (a mismatch fails App Store
         // validation). Bump MARKETING_VERSION for a user-facing release and
         // CURRENT_PROJECT_VERSION for every upload of that version.
-        "MARKETING_VERSION": "1.9.0",
-        "CURRENT_PROJECT_VERSION": "12",
+        "MARKETING_VERSION": "2.0.0",
+        "CURRENT_PROJECT_VERSION": "13",
     ]),
     targets: [
         .target(
@@ -311,6 +311,10 @@ let project = Project(
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "UILaunchScreen": ["UIColorName": ""],
+                // Which shelf of the Mac App Store it sits on (required there).
+                "LSApplicationCategoryType": "public.app-category.education",
+                // Nothing of its own is encrypted, so uploads skip the question.
+                "ITSAppUsesNonExemptEncryption": false,
                 // mykanji://review | study | notebook — opened by the daily
                 // reminder and the home-screen widget.
                 "CFBundleURLTypes": [
@@ -343,11 +347,11 @@ let project = Project(
             ],
             settings: .settings(base: [
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-                // App Group only on iOS/iPadOS (widget data sharing). Mac Catalyst
-                // signs "to run locally", which can't carry the App Group
-                // entitlement, so skip it there.
+                // The Mac has its own file: the same app group and iCloud store,
+                // plus the sandbox the Mac App Store requires.
                 "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": "Sources/KanjiApp/KanjiApp.entitlements",
                 "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": "Sources/KanjiApp/KanjiApp.entitlements",
+                "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "Sources/KanjiApp/KanjiAppMac.entitlements",
             ])
         ),
         .target(
@@ -377,6 +381,7 @@ let project = Project(
             settings: .settings(base: [
                 "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": "Sources/KanjiWidget/KanjiWidget.entitlements",
                 "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": "Sources/KanjiWidget/KanjiWidget.entitlements",
+                "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "Sources/KanjiWidget/KanjiWidgetMac.entitlements",
             ])
         ),
         .target(

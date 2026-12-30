@@ -15,6 +15,12 @@ concurrency:
 
 jobs:
   testflight:
+    name: TestFlight (${{ matrix.platform }})
+    # The iPhone/iPad/Watch app and the Mac app are separate builds of one version.
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, mac]
     # See the runner note in ci.yml — needs Xcode 26+.
     runs-on: macos-26
     steps:
@@ -59,13 +65,13 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
-        run: bundle exec fastlane beta
+        run: bundle exec fastlane beta platform:${{ matrix.platform }}
 
       - name: Upload build logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: build-logs
+          name: build-logs-${{ matrix.platform }}
           path: |
             app/build/
             ~/Library/Logs/gym/

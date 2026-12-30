@@ -218,25 +218,12 @@ struct HomeView: View {
                 }
             }
             .padding(.horizontal, margin)
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: 12) {
-                    if loading {
-                        ForEach(0..<2, id: \.self) { index in
-                            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                                .fill(Pop.cycle(index).color).frame(width: 250, height: 300)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    ForEach(Array(kanji.enumerated()), id: \.element.id) { index, item in
-                        deckCard(item, pop: Pop.cycle(index), fillsWidth: kanji.count == 1)
-                    }
-                }
-                .scrollTargetLayout()
+            // A mouse can't swipe sideways, so a wide Mac window shows them all.
+            if Platform.isMac, sizeClass != .compact {
+                deckGrid(kanji, loading: loading)
+            } else {
+                deckRow(kanji, loading: loading)
             }
-            .contentMargins(.horizontal, margin, for: .scrollContent)
-            .scrollTargetBehavior(.viewAligned)
-            .scrollIndicators(.hidden)
-            .frame(height: 300)
             Button { startStudyTapped() } label: {
                 HStack(spacing: 10) {
                     Text(count > 0 || loading ? L.startStudy[appLanguage] : L.studyMore[appLanguage])
@@ -250,6 +237,64 @@ struct HomeView: View {
             .buttonStyle(.bouncy)
             .padding(.horizontal, margin)
         })
+    }
+
+    private func deckRow(_ kanji: [Kanji], loading: Bool) -> some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 12) {
+                if loading {
+                    ForEach(0..<2, id: \.self) { index in
+                        RoundedRectangle(cornerRadius: 32, style: .continuous)
+                            .fill(Pop.cycle(index).color).frame(width: 250, height: 300)
+                            .accessibilityHidden(true)
+                    }
+                }
+                ForEach(Array(kanji.enumerated()), id: \.element.id) { index, item in
+                    deckCard(item, pop: Pop.cycle(index), fillsWidth: kanji.count == 1)
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .contentMargins(.horizontal, margin, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned)
+        .scrollIndicators(.hidden)
+        .frame(height: 300)
+    }
+
+    private func deckGrid(_ kanji: [Kanji], loading: Bool) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 126), spacing: 12)], spacing: 12) {
+            if loading {
+                ForEach(0..<6, id: \.self) { index in
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(Pop.cycle(index).color).frame(height: 190)
+                        .accessibilityHidden(true)
+                }
+            }
+            ForEach(Array(kanji.enumerated()), id: \.element.id) { index, item in
+                smallDeckCard(item, pop: Pop.cycle(index))
+            }
+        }
+        .padding(.horizontal, margin)
+    }
+
+    private func smallDeckCard(_ kanji: Kanji, pop: Pop) -> some View {
+        let meaning = shortKanjiGloss(kanji, store.review.glosses[kanji.id] ?? [:], appLanguage)
+        return Button { store.send(.kanjiSelected(kanji)) } label: {
+            VStack(spacing: 6) {
+                PopGlyph(kanji.literal, size: 104)
+                Text(meaning)
+                    .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
+                    .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                    .frame(maxHeight: .infinity)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 14)
+            .frame(maxWidth: .infinity).frame(height: 190)
+            .background(pop.color)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(.bouncy)
+        .accessibilityLabel("\(kanji.literal), \(meaning)")
     }
 
     private func deckCard(_ kanji: Kanji, pop: Pop, fillsWidth: Bool) -> some View {

@@ -321,6 +321,7 @@ public struct WorksheetView: View {
                     .background(Palette.ink.opacity(answered ? 1 : 0.25)).clipShape(Capsule())
             }
             .buttonStyle(.bouncy)
+            .continueKey()
             .disabled(!answered)
         }
         .padding(16)
@@ -579,6 +580,7 @@ public struct WorksheetView: View {
                     .clipShape(Capsule())
             }
             .buttonStyle(.bouncy)
+            .continueKey()
         }
     }
 

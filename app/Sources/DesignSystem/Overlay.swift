@@ -28,6 +28,7 @@ public struct CircleButton: View {
                 .contentShape(Rectangle().inset(by: -max(0, (44 - size) / 2)))
         }
         .buttonStyle(.bouncy)   // springy press + gentle pointer-hover lift
+        .keyboardShortcut(systemName == "xmark" ? .cancelAction : nil)   // Esc closes
         .accessibilityLabel(defaultLabel)
     }
 

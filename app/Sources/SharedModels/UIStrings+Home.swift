@@ -203,9 +203,16 @@ extension L {
         ja: "クイズの通知は長押しすると、アプリを開かずに答えられます。間違えた問題は30分後にもう一度届きます。",
         zh: "长按测验通知，无需打开应用即可作答。答错的题30分钟后会再出现一次。",
         en: "Touch and hold a quiz to answer without opening the app. A missed one comes back once, 30 minutes later.")
+    public static let reminderQuizTipMac = L10nText(
+        ko: "퀴즈 알림의 옵션을 누르면 앱을 열지 않고 바로 답할 수 있어요. 틀린 문제는 30분 뒤에 한 번 더 나와요.",
+        ja: "クイズの通知の「オプション」から、アプリを開かずに答えられます。間違えた問題は30分後にもう一度届きます。",
+        zh: "点按测验通知上的“选项”，无需打开应用即可作答。答错的题30分钟后会再出现一次。",
+        en: "Use Options on a quiz notification to answer without opening the app. A missed one comes back once, 30 minutes later.")
     public static let openSystemSettings = L10nText(ko: "설정 앱 열기", ja: "設定アプリを開く", zh: "打开系统设置", en: "Open Settings")
     public static let reminderHowTo = L10nText(
         ko: "길게 눌러 답해 보세요", ja: "長押しして答えよう", zh: "长按作答", en: "Touch and hold to answer")
+    public static let reminderHowToMac = L10nText(
+        ko: "옵션을 눌러 답해 보세요", ja: "「オプション」から答えよう", zh: "点按“选项”作答", en: "Answer from Options")
     public static let reminderRetry = L10nText(
         ko: "아까 틀린 문제예요", ja: "さっき間違えた問題です", zh: "刚才答错的题", en: "You missed this one earlier")
 
