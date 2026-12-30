@@ -80,6 +80,6 @@ jobs:
         with:
           name: build-logs-${{ matrix.platform }}
           path: |
-            app/build/
+            app/build/*.plist
             ~/Library/Logs/gym/
           if-no-files-found: ignore

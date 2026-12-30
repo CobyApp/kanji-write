@@ -6,8 +6,8 @@
 #
 # Signing is automatic (CODE_SIGN_STYLE = Automatic in Project.swift). On CI
 # there is no interactive account, so an App Store Connect API key authenticates
-# and `-allowProvisioningUpdates` lets Xcode create/download the distribution
-# certificate and the app/widget/watch provisioning profiles on the fly. No
+# and `-allowProvisioningUpdates` lets Xcode use the team's managed distribution
+# certificate and make the app/widget/watch provisioning profiles on the fly. No
 # fastlane match repo is required. (If cloud signing ever proves flaky, switch
 # to match — see docs/ci-deploy.md.)
 #
@@ -17,7 +17,6 @@
 default_platform(:ios)
 
 WORKSPACE = "KanjiWrite.xcworkspace"
-APP_SCHEME = "KanjiApp"
 TEST_SCHEME = "KanjiWrite"
 APP_IDENTIFIER = "com.cobyapp.kanjiwrite"
 
@@ -74,34 +73,21 @@ platform :ios do
     build_number = latest + 1
     UI.message("Building #{version} (#{build_number}) for TestFlight on #{mac ? "Mac" : "iOS"}")
 
-    # gym takes no api_key; automatic ("cloud") signing needs the App Store
-    # Connect key handed to xcodebuild for the archive step. gym injects the
-    # same authentication flags into the export step itself, so passing them
-    # again via export_xcargs would duplicate -authenticationKeyID and fail.
-    auth = "-authenticationKeyID #{key_id} " \
-           "-authenticationKeyIssuerID #{issuer_id} " \
-           "-authenticationKeyPath #{key_path}"
-    if mac
-      # See the script for why the Mac archive is signed differently.
-      out = File.expand_path("../build", __dir__)
-      sh("../Scripts/export-mac.sh", build_number.to_s, out, *auth.split)
-    else
-      build_app(
-        workspace: WORKSPACE,
-        scheme: APP_SCHEME,
-        configuration: "Release",
-        export_method: "app-store",
-        xcargs: "-allowProvisioningUpdates #{auth} CURRENT_PROJECT_VERSION=#{build_number}",
-        output_directory: "build",
-        clean: true
-      )
-    end
+    # Cloud signing: the key lets Xcode use the team's managed distribution
+    # certificate. The script says why gym's own archive step isn't used.
+    platform = mac ? "mac" : "ios"
+    out = File.expand_path("../build", __dir__)
+    sh("../Scripts/export-app.sh", platform, build_number.to_s, out,
+       "-authenticationKeyID", key_id,
+       "-authenticationKeyIssuerID", issuer_id,
+       "-authenticationKeyPath", key_path)
+    package = Dir[File.join(out, platform, mac ? "*.pkg" : "*.ipa")].first
 
     upload_to_testflight(
       api_key: api_key,
       app_identifier: APP_IDENTIFIER,
       app_platform: mac ? "osx" : "ios",
-      **(mac ? { pkg: Dir[File.expand_path("../build/mac/*.pkg", __dir__)].first } : {}),
+      **(mac ? { pkg: package } : { ipa: package }),
       skip_waiting_for_build_processing: true # don't hold the runner while Apple processes
     )
   end
