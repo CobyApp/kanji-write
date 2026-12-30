@@ -1,0 +1,1 @@
+japanese,kanji,jlpt,kentei,kanken,n5,n4,n3,n2,n1,vocabulary,dictionary,flashcards,quiz,furigana
