@@ -8,24 +8,20 @@ import Review
 import SharedModels
 import TestMode
 import Worksheet
-import WritingCanvas
 
 @Reducer
 public struct RootFeature {
     /// One screen on the navigation stack, all reached from the single Home
-    /// dashboard: the dictionary browse, a level's kanji list, kanji → word
-    /// detail, and the writing canvas.
+    /// dashboard: the dictionaries, a level's kanji list, and kanji / word details.
     @Reducer(state: .equatable)
     public enum Path {
         case kanjiList(KanjiListPathFeature)
         case kanji(KanjiDetailFeature)
         case word(WordDetailFeature)
-        case writing(KanjiWritingFeature)
         case dictionary(DictionaryFeature)
         case wordDictionary(WordDictionaryFeature)
         case yojiDictionary(YojiDictionaryFeature)
         case yojiDetail(YojiDetailFeature)
-        case radicalDictionary(RadicalReferenceFeature)
     }
 
     /// A full-screen study session launched from Home.
@@ -54,9 +50,6 @@ public struct RootFeature {
         public var showWordbook = false
         // Bookmarked kanji ids (loaded on Home appear).
         public var bookmarkedIDs: [Int] = []
-        // 오답노트 entries due today at the plan's level (Home's 오답 복습 tile).
-        public var wrongDue = 0
-        public var wrongDueLevel: ExamLevel?
         /// A kanji asked for by a link before the dictionary had loaded.
         public var linkedGlyph: String?
         public var path = StackState<Path.State>()
@@ -83,33 +76,28 @@ public struct RootFeature {
         case openWordDictionary
         /// The word dictionary with its field focused, matching kanji too.
         case openSearch
-        case openExpressionDictionary
         case openYojiDictionary
-        case openRadicalDictionary
-        /// mykanji://review | study | notebook | kanji/夢 — from a notification or widget.
+        /// mykanji://review | study | kanji/夢 — from a notification or widget.
         case openLink(URL)
         /// Hands the coming kanji to the widget and the Watch.
         case publishSnapshot(level: ExamLevel, language: AppLanguage, kanji: [Kanji])
         case bookmarksAppeared
         case bookmarksLoaded([Int])
-        case refreshWrongDue(level: ExamLevel)
-        case wrongDueLoaded(Int)
-        case startWrongNoteReview(level: ExamLevel, language: AppLanguage)
         case startStudy(pullAhead: Bool)
-        case startPractice(mode: PracticeFeature.State.Mode, favorites: Bool = false)
+        case startPractice
+        /// 書き取り questions, every one answered by hand.
+        case startSentenceWriting(level: ExamLevel, language: AppLanguage)
         case startQuiz(level: String, planned: [Int])
         case startKanken(level: ExamLevel)
         case startSpeedQuiz(level: String)
-        // Mock papers launch straight from Home, bypassing the section hub.
+        // The mock paper launches straight from Home, bypassing the section hub.
         case startKankenRealExam(level: ExamLevel, language: AppLanguage)
-        case startKankenMock(level: ExamLevel, perSection: Int, language: AppLanguage)
         case path(StackActionOf<Path>)
         case sessionPath(StackActionOf<Path>)
         case session(PresentationAction<Session.Action>)
     }
 
     @Dependency(\.kanjiBookmarkStore) var kanjiBookmarkStore
-    @Dependency(\.wrongNoteStore) var wrongNoteStore
     @Dependency(\.date) var date
     @Dependency(\.dictionaryClient) var dictionaryClient
     @Dependency(\.snapshotPublisher) var snapshotPublisher
@@ -172,26 +160,8 @@ public struct RootFeature {
                 state.path.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
                 return .none
 
-            case .openExpressionDictionary:
-                state.path.append(.wordDictionary(WordDictionaryFeature.State(expressions: true)))
-                return .none
-
             case .openYojiDictionary:
                 state.path.append(.yojiDictionary(YojiDictionaryFeature.State()))
-                return .none
-
-            case .openRadicalDictionary:
-                state.path.append(.radicalDictionary(RadicalReferenceFeature.State()))
-                return .none
-
-            case let .path(.element(id: _, action: .radicalDictionary(.radicalTapped(radical)))):
-                // Drill into the kanji that use this radical, in study order.
-                let items = studyOrder(
-                    state.review.kanji.elements.filter { $0.radical == radical.number },
-                    exam: ExamType.current)
-                state.path.append(.kanjiList(KanjiListPathFeature.State(
-                    title: "\(radical.glyph) \(radical.nameJa)",
-                    kanji: items, glosses: state.review.glosses)))
                 return .none
 
             case let .openLink(url):
@@ -209,12 +179,10 @@ public struct RootFeature {
                 let level = defaults.string(forKey: "targetLevel")
                     .flatMap(ExamLevel.init(rawValue:))
                     .flatMap { exam.levels.contains($0) ? $0 : nil } ?? exam.defaultLevel
-                let language = AppLanguage(rawValue: defaults.string(forKey: "appLanguage") ?? "") ?? .en
                 state.path.removeAll()
                 state.showSettings = false
                 switch url.host() {
                 case "study": return .send(.startStudy(pullAhead: false))
-                case "notebook": return .send(.startWrongNoteReview(level: level, language: language))
                 default: return .send(.startQuiz(level: level.rawValue, planned: []))
                 }
 
@@ -223,7 +191,7 @@ public struct RootFeature {
             case let .path(.element(id: id, action: .wordDictionary(.wordSelected(word)))):
                 var siblings: [WordEntry] = []
                 if case let .wordDictionary(dict)? = state.path[id: id] {
-                    siblings = dict.isSearching ? dict.visibleResults : dict.visibleWords
+                    siblings = dict.isSearching ? dict.searchResults : dict.words
                 }
                 let idx = siblings.firstIndex(of: word) ?? 0
                 state.path.append(.word(WordDetailFeature.State(word: word, siblings: siblings, index: idx)))
@@ -283,26 +251,6 @@ public struct RootFeature {
                 state.bookmarkedIDs = ids
                 return .none
 
-            case let .refreshWrongDue(level):
-                state.wrongDueLevel = level
-                let today = Int(date.now.timeIntervalSince1970 / 86_400)
-                return .run { send in
-                    let due = await wrongNoteStore.load()
-                        .filter { $0.belongs(to: level) && $0.isDue(on: today) }
-                    await send(.wrongDueLoaded(due.count))
-                }
-            case let .wrongDueLoaded(count):
-                state.wrongDue = count
-                return .none
-
-            case let .startWrongNoteReview(level, language):
-                state.sessionPath.removeAll()
-                state.session = .kanken(KankenExamFeature.State(level: level, language: language))
-                // Straight into today's notebook review rather than the hub.
-                return .concatenate(
-                    .send(.session(.presented(.kanken(.onAppear(level: level, language: language))))),
-                    .send(.session(.presented(.kanken(.selectWrongNote)))))
-
             // Dictionary browse (from the study hub) → drill into a level / a searched kanji.
             case let .path(.element(id: _, action: .dictionary(.levelSelected(level)))):
                 let items = studyOrder(state.review.kanji.elements, exam: ExamType.current, level: ExamLevel(rawValue: level.level))
@@ -327,15 +275,21 @@ public struct RootFeature {
                 state.sessionPath.removeAll()
                 state.session = .worksheet(WorksheetFeature.State(pullAhead: pullAhead))
                 return .none
-            case let .startPractice(mode, favorites):
+            case .startPractice:
                 state.sessionPath.removeAll()
-                var practice = PracticeFeature.State()
-                practice.mode = mode
-                // Opening 즐겨찾기 from Home forces the scope on, so the tile lands
-                // where it says it will rather than on whatever was last used.
-                practice.useFavorites = favorites
-                state.session = .practice(practice)
+                state.session = .practice(PracticeFeature.State())
                 return .none
+            case let .startSentenceWriting(level, language):
+                guard let section = ExamType.section(id: "writing", title: "書き取り") else { return .none }
+                state.sessionPath.removeAll()
+                var writing = KankenExamFeature.State(level: level, language: language)
+                writing.writesByHand = true
+                writing.activeSection = section
+                writing.isLoading = true
+                state.session = .kanken(writing)
+                return .merge(
+                    .send(.session(.presented(.kanken(.onAppear(level: level, language: language))))),
+                    .send(.session(.presented(.kanken(.selectSection(section))))))
             case let .startQuiz(level, planned):
                 state.sessionPath.removeAll()
                 // QuizFeature reads today's studied / due kanji fresh from the
@@ -353,27 +307,15 @@ public struct RootFeature {
             case let .session(.presented(.speed(.wordTapped(word)))):
                 state.sessionPath.append(.word(WordDetailFeature.State(word: word)))
                 return .none
-            // Straight into a mock paper (official format / quick mini), skipping
-            // the hub — the mock menus now live on Home.
             case let .startKankenRealExam(level, language):
                 state.sessionPath.removeAll()
-                // Open ON the pre-exam briefing. Set the intro flag synchronously
-                // at creation so the hub (the 유형별 학습 section list) never flashes
-                // first — `.concatenate` would gate the briefing behind onAppear's
-                // async stat loads and show the hub until they finished.
+                // Open on the pre-exam briefing, not the section hub.
                 var realExam = KankenExamFeature.State(level: level, language: language)
                 realExam.isRealExamIntro = true
                 state.session = .kanken(realExam)
                 return .send(.session(.presented(.kanken(.onAppear(level: level, language: language)))))
-            case let .startKankenMock(level, perSection, language):
-                state.sessionPath.removeAll()
-                state.session = .kanken(KankenExamFeature.State(level: level, language: language))
-                // `.merge`, not `.concatenate`: start building the paper right away
-                // rather than waiting for onAppear's stat loads (which would show
-                // the hub in the meantime).
-                return .merge(
-                    .send(.session(.presented(.kanken(.onAppear(level: level, language: language))))),
-                    .send(.session(.presented(.kanken(.selectMockExam(perSection: perSection))))))
+            case .session(.presented(.kanken(.closeTapped))):
+                return .send(.session(.dismiss))
 
             // Tapping a word / kanji while studying drills into its detail on the
             // in-session stack (stays inside the full-screen session).
@@ -392,12 +334,9 @@ public struct RootFeature {
                 state.sessionPath.removeAll()
                 // A study / quiz session may have updated SRS records — refresh
                 // home progress so it doesn't need an app restart.
-                if let level = state.wrongDueLevel {
-                    return .merge(.send(.review(.reloadRecords)), .send(.refreshWrongDue(level: level)))
-                }
                 return .send(.review(.reloadRecords))
 
-            // In-session drilling (word → kanji → writing), mirroring the
+            // In-session drilling (word → kanji), mirroring the
             // dictionary stack.
             case let .sessionPath(.element(id: _, action: .kanji(.wordTapped(word)))):
                 state.sessionPath.append(.word(WordDetailFeature.State(word: word)))
@@ -405,18 +344,9 @@ public struct RootFeature {
             case let .sessionPath(.element(id: _, action: .word(.kanjiTapped(kanji)))):
                 state.sessionPath.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
                 return .none
-            case let .sessionPath(.element(id: _, action: .kanji(.similarTapped(ref)))):
-                guard let kanji = state.review.kanji[id: ref.id] else { return .none }
-                state.sessionPath.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
-                return .none
             case let .sessionPath(.element(id: _, action: .kanjiList(.kanjiTapped(kanji)))):
                 state.sessionPath.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
                 return .none
-            case let .sessionPath(.element(id: id, action: .kanji(.writeTapped))):
-                guard case let .kanji(detail)? = state.sessionPath[id: id] else { return .none }
-                state.sessionPath.append(.writing(KanjiWritingFeature.State(kanji: detail.kanji)))
-                return .none
-
             // Dictionary drill routing. Carry the level's kanji list into the
             // detail so it can step prev/next without returning to the list.
             case let .path(.element(id: id, action: .kanjiList(.kanjiTapped(kanji)))):
@@ -425,21 +355,12 @@ public struct RootFeature {
                 let idx = siblings.firstIndex(of: kanji) ?? 0
                 state.path.append(.kanji(KanjiDetailFeature.State(kanji: kanji, siblings: siblings, index: idx)))
                 return .none
-            case let .path(.element(id: _, action: .kanji(.similarTapped(ref)))):
-                guard let kanji = state.review.kanji[id: ref.id] else { return .none }
-                state.path.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
-                return .none
             case let .path(.element(id: _, action: .kanji(.wordTapped(word)))):
                 state.path.append(.word(WordDetailFeature.State(word: word)))
                 return .none
             case let .path(.element(id: _, action: .word(.kanjiTapped(kanji)))):
                 state.path.append(.kanji(KanjiDetailFeature.State(kanji: kanji)))
                 return .none
-            case let .path(.element(id: id, action: .kanji(.writeTapped))):
-                guard case let .kanji(detail)? = state.path[id: id] else { return .none }
-                state.path.append(.writing(KanjiWritingFeature.State(kanji: detail.kanji)))
-                return .none
-
             // Reset clears the store files (in ReminderFeature); also drop the
                 // in-memory records so Home / Study / word list update immediately.
             case .reminder(.resetProgress):

@@ -6,28 +6,15 @@ import Foundation
 
 extension L {
     // Mock paper result
-    public static let examScore = L10nText(ko: "점수", ja: "得点", zh: "得分", en: "Score")
-    public static let examPassLine = L10nText(ko: "합격선", ja: "合格ライン", zh: "合格线", en: "Pass line")
     public static let examGuideLine = L10nText(
         ko: "목표선(참고)", ja: "目安", zh: "参考线", en: "Suggested target")
-    public static let examPassed = L10nText(
-        ko: "합격권이에요!", ja: "合格ライン突破！", zh: "达到合格线！", en: "Above the pass line!")
-    public static let examNotYet = L10nText(
-        ko: "조금만 더! 합격선까지", ja: "合格ラインまであと", zh: "距合格线还差", en: "Almost there — below the pass line by")
     public static let examElapsed = L10nText(ko: "소요 시간", ja: "所要時間", zh: "用时", en: "Time taken")
-    public static let examOfficialTime = L10nText(
-        ko: "실제 시험", ja: "本番", zh: "正式考试", en: "Real exam")
     public static let examBySection = L10nText(
         ko: "유형별 결과", ja: "大問別の結果", zh: "各题型结果", en: "By section")
     public static let examFirstTry = L10nText(
         ko: "첫 시도 정답률", ja: "一発正解率", zh: "首次正确率", en: "First-try accuracy")
-    public static let examMissedCount = L10nText(
-        ko: "틀린 문제는 오답노트에 저장했어요", ja: "間違えた問題は間違いノートに保存しました",
-        zh: "答错的题已存入错题本", en: "Missed questions were saved to your Mistake notebook")
     public static let examPracticeDone = L10nText(
         ko: "연습 완료!", ja: "練習完了！", zh: "练习完成！", en: "Practice complete!")
-    public static let examMockDone = L10nText(
-        ko: "미니 모의고사 결과", ja: "ミニ模試の採点結果", zh: "迷你模拟考试成绩", en: "Quick mock results")
     public static let points = L10nText(ko: "점", ja: "点", zh: "分", en: " pts")
     public static let minutesUnit = L10nText(ko: "분", ja: "分", zh: "分钟", en: " min")
     public static let loadingQuestions = L10nText(
@@ -40,17 +27,9 @@ extension L {
         ko: "입력", ja: "入力", zh: "输入", en: "Type")
     public static let answerModeWrite = L10nText(
         ko: "손글씨", ja: "手書き", zh: "手写", en: "Write")
-    public static let answerModeHint = L10nText(
-        ko: "실제 시험처럼 읽기는 히라가나로 입력하거나 손으로 쓰고, 쓰기 문제는 손으로 써 봐요.",
-        ja: "本番と同じく、読みはひらがなで入力または手書きし、書き取りは手で書きます。",
-        zh: "像正式考试一样：读音可用平假名输入或手写，书写题亲手写。",
-        en: "Like the real exam: answer readings by typing or writing hiragana, and write the writing questions by hand.")
     public static let typeReadingPlaceholder = L10nText(
         ko: "히라가나로 읽기를 입력", ja: "読みをひらがなで入力", zh: "用平假名输入读音", en: "Type the reading in hiragana")
     public static let checkAnswer = L10nText(ko: "채점하기", ja: "答え合わせ", zh: "核对答案", en: "Check")
-    public static let writeAnswerPrompt = L10nText(
-        ko: "밑줄 친 가타카나를 한자로 써 보세요", ja: "カタカナを漢字に直して書きましょう",
-        zh: "把片假名改写成汉字", en: "Write the katakana word in kanji")
     public static let revealAnswer = L10nText(ko: "정답 확인", ja: "答えを見る", zh: "看答案", en: "Show answer")
     public static let selfMarkPrompt = L10nText(
         ko: "정답과 같게 썼나요?", ja: "正しく書けましたか？", zh: "写对了吗？", en: "Did you write it correctly?")
@@ -62,14 +41,15 @@ extension L {
     // 실전 모의고사 채점 시점 선택
     public static let gradeMode = L10nText(ko: "채점", ja: "採点", zh: "评分", en: "Grading")
     public static let gradeModeInstant = L10nText(
-        ko: "바로", ja: "その場", zh: "即时", en: "As you go")
+        ko: "한 문제씩 바로 확인", ja: "1問ずつ答え合わせ", zh: "每题立即看答案", en: "Check each answer")
+    public static let gradeModeInstantSub = L10nText(
+        ko: "답할 때마다 정답과 해설을 봐요. 시간제한 없음", ja: "答えるたびに正解と解説を表示。時間制限なし",
+        zh: "每答一题就显示答案和解析，不限时", en: "See the answer and why after each question. No time limit")
     public static let gradeModeEnd = L10nText(
-        ko: "끝나고", ja: "最後に", zh: "最后", en: "At the end")
-    public static let gradeModeHint = L10nText(
-        ko: "실전 모의고사에 적용 — 끝나고 한 번에 채점할지, 문제마다 바로 채점할지",
-        ja: "本番形式の模試に適用 — 最後にまとめて採点するか、問題ごとに採点するか",
-        zh: "应用于实战模拟考试 — 最后统一评分，还是每题即时评分",
-        en: "For the full practice exam — mark everything at the end, or each question as you go")
+        ko: "다 풀고 한 번에 채점", ja: "最後にまとめて採点", zh: "做完后统一评分", en: "Mark at the end")
+    public static let gradeModeEndSub = L10nText(
+        ko: "실제 시험처럼 시간을 재고 끝까지 풀어요", ja: "本番のように時間を計って最後まで解く",
+        zh: "像真实考试一样计时做完", en: "Timed, straight through, like the real exam")
     // Real-format paper (실전 모의고사)
     public static let realExam = L10nText(
         ko: "실전 모의고사", ja: "本番形式の模擬試験", zh: "实战模拟考试", en: "Full practice exam")
@@ -81,10 +61,10 @@ extension L {
         zh: "文字词汇部分，题型题数同正式考试",
         en: "The vocabulary part, laid out like the real test")
     private static let kankenRealExamSub = L10nText(
-        ko: "실제 시험지와 같은 문제 구성·배점·시간. 채점은 끝나고 한 번에",
-        ja: "本番と同じ大問構成・配点・時間。採点は最後にまとめて",
-        zh: "与正式试卷相同的大题结构、配分和时间，最后统一评分",
-        en: "The real paper's sections, points and time limit — marked at the end")
+        ko: "실제 시험지와 같은 문제 구성·배점·시간",
+        ja: "本番と同じ大問構成・配点・時間",
+        zh: "与正式试卷相同的大题结构、配分和时间",
+        en: "The real paper's sections, points and time limit")
     public static let realExamStart = L10nText(
         ko: "실전 모의고사 시작", ja: "本番形式で始める", zh: "开始实战模拟", en: "Start full exam")
     public static let realExamDone = L10nText(
@@ -145,11 +125,8 @@ extension L {
     // Hub
     public static let examLevelPicker = L10nText(
         ko: "시험 급수", ja: "受験する級", zh: "考试级别", en: "Exam level")
-    public static let wrongNoteLevelScope = L10nText(
-        ko: "이 급수에서 틀린 문제", ja: "この級で間違えた問題", zh: "本级答错的题", en: "Missed at this level")
 
     // Generated-question labels (were hard-coded Japanese)
-    public static let labelReading = L10nText(ko: "읽기", ja: "読み", zh: "读音", en: "Reading")
     public static let labelMeaning = L10nText(ko: "뜻", ja: "意味", zh: "意思", en: "Meaning")
     public static let labelOn = L10nText(ko: "음독", ja: "音読み", zh: "音读", en: "On'yomi")
     public static let labelKun = L10nText(ko: "훈독", ja: "訓読み", zh: "训读", en: "Kun'yomi")
@@ -178,30 +155,10 @@ extension L {
 }
 
 extension L {
-    public static let weakMix = L10nText(ko: "약점 집중", ja: "苦手克服", zh: "薄弱项突破", en: "Weak spots")
-    public static let weakMixSub = L10nText(
-        ko: "정답률이 낮은 유형을 섞어서 풀어요", ja: "正答率の低い大問をまとめて練習",
-        zh: "混合练习正确率低的题型", en: "A mixed drill of your lowest-scoring sections")
-    public static let weakMixEmpty = L10nText(
-        ko: "유형별로 몇 문제 풀어 보면 약점을 찾아 드려요", ja: "いくつか解くと苦手な大問が分かります",
-        zh: "做几道题后就能找出薄弱题型", en: "Answer a few sections and your weak spots show up here")
-    public static let weakMixStart = L10nText(ko: "약점 집중 시작", ja: "苦手克服を始める", zh: "开始练习", en: "Start")
-    public static let notTriedYet = L10nText(ko: "시도 전", ja: "未挑戦", zh: "未练习", en: "Not tried")
-    public static let wrongDueToday = L10nText(
-        ko: "오늘 복습할 문제", ja: "今日の復習対象", zh: "今日待复习", en: "Due today")
-    public static let wrongNoteSpaced = L10nText(
-        ko: "세 번 연달아 맞히면 노트에서 빠져요 (1·3·7일 간격)",
-        ja: "3回続けて正解するとノートから外れます（1・3・7日後）",
-        zh: "连续答对三次即从错题本移除（间隔1、3、7天）",
-        en: "Leaves the notebook after three clears in a row (1, 3, 7 days apart)")
     public static let timeLimit = L10nText(ko: "제한 시간", ja: "制限時間", zh: "限时", en: "Time limit")
     public static let timeLeft = L10nText(ko: "남은 시간", ja: "残り時間", zh: "剩余时间", en: "Time left")
     public static let timeUp = L10nText(
         ko: "시간 종료 — 풀지 못한 문제는 오답으로 처리했어요",
         ja: "時間切れ — 未解答の問題は不正解になりました",
         zh: "时间到 — 未作答的题按错误计算", en: "Time's up — unanswered questions count as wrong")
-    public static let reviewWrongNotes = L10nText(ko: "오답 복습", ja: "間違いノートの復習", zh: "错题复习", en: "Mistake review")
-    public static let reviewWrongNotesSub = L10nText(
-        ko: "복습할 때가 된 틀린 문제", ja: "復習時期が来た問題",
-        zh: "到期该复习的错题", en: "Missed questions that are due again")
 }

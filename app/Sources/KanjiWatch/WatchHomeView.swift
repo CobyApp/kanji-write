@@ -54,7 +54,8 @@ struct WatchHomeView: View {
                 case .quiz: WatchQuizView(language: language) { rng in QuizRound(from: snapshot.questions, using: &rng) }
                 case .pictures:
                     WatchQuizView(language: language, showsPicture: true) { rng in
-                        QuizRound(from: PictureBook.shared.questions(QuizRound.length, language, using: &rng), using: &rng)
+                        QuizRound(from: PictureBook.shared.questions(QuizRound.length, language, studying: snapshot.cards.map(\.glyph),
+                                                                  using: &rng), using: &rng)
                     }
                 }
             }
@@ -135,7 +136,7 @@ struct WatchCard: View {
     static func sides(of card: StudyCard) -> [Side] {
         let book = PictureBook.shared
         var sides: [Side] = [.kanji]
-        if book.pictures[card.glyph] != nil || !book.parts(of: card.glyph).isEmpty { sides.append(.memory) }
+        if book.pictures.has(card.glyph) || !book.parts(of: card.glyph).isEmpty { sides.append(.memory) }
         if card.word != nil { sides.append(.word) }
         return sides
     }

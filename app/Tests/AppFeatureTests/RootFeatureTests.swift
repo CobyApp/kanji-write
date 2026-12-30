@@ -7,7 +7,6 @@ import Review
 import SharedModels
 import TestMode
 import Worksheet
-import WritingCanvas
 import XCTest
 
 @testable import AppFeature
@@ -214,21 +213,6 @@ final class RootFeatureTests: XCTestCase {
         XCTAssertEqual(detail.kanji, .gaku)
     }
 
-    func testWriteTappedPushesWritingCanvas() async {
-        var initial = RootFeature.State()
-        initial.path = StackState([.kanji(KanjiDetailFeature.State(kanji: .yama))])
-        let store = TestStore(initialState: initial) { RootFeature() }
-        store.exhaustivity = .off
-
-        let id = store.state.path.ids.first!
-        await store.send(.path(.element(id: id, action: .kanji(.writeTapped))))
-        XCTAssertEqual(store.state.path.count, 2)
-        guard case let .writing(writing) = store.state.path.last else {
-            return XCTFail("expected the writing canvas pushed on top")
-        }
-        XCTAssertEqual(writing.kanji, .yama)
-    }
-
     func testStartStudyPresentsWorksheetSession() async {
         let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
         store.exhaustivity = .off
@@ -239,19 +223,30 @@ final class RootFeatureTests: XCTestCase {
         }
     }
 
-    func testStartPracticePresentsPracticeSessionInTheRequestedMode() async {
-        // The home screen has a tile per writing test, so the mode has to
-        // survive the hop into the session rather than always opening 한자.
-        for mode in PracticeFeature.State.Mode.allCases {
-            let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
-            store.exhaustivity = .off
+    func testWritingOpensTheStrokeCoach() async {
+        let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
+        store.exhaustivity = .off
+        await store.send(.startPractice)
+        guard case .practice = store.state.session else { return XCTFail("expected a practice session") }
+    }
 
-            await store.send(.startPractice(mode: mode))
-            guard case let .practice(practice) = store.state.session else {
-                return XCTFail("expected a practice session")
-            }
-            XCTAssertEqual(practice.mode, mode)
-        }
+    func testTheMockPaperAsksHowToMarkItFirst() async {
+        let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
+        store.exhaustivity = .off
+        await store.send(.startKankenRealExam(level: .k5, language: .ko))
+        guard case let .kanken(mock) = store.state.session else { return XCTFail("expected an exam session") }
+        XCTAssertTrue(mock.isRealExamIntro)
+        XCTAssertFalse(mock.isPlaying)
+        await store.finish()
+    }
+
+    /// Old notifications and widgets may still link to the notebook, which is gone.
+    func testAnOldNotebookLinkOpensTheReview() async throws {
+        let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
+        store.exhaustivity = .off
+        await store.send(.openLink(try XCTUnwrap(URL(string: "mykanji://notebook"))))
+        await store.receive(\.startQuiz)
+        guard case .quiz = store.state.session else { return XCTFail("expected the review quiz") }
     }
 
     func testDismissingSessionClearsIt() async {

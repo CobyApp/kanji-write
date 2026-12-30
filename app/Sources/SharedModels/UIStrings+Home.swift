@@ -45,21 +45,11 @@ extension L {
 }
 
 extension L {
-    /// "하루 7자" / "1日7字" / "每天7字" / "7 a day" — a pace, not a count.
-    public static func perDayRate(_ n: Int, _ language: AppLanguage) -> String {
-        switch language {
-        case .ko: "하루 \(n)자"
-        case .ja: "1日\(n)字"
-        case .zh: "每天\(n)字"
-        case .en: "\(n) a day"
-        }
-    }
 }
 
 // Counted phrases. English needs a plural; the CJK languages just attach a
 // counter, so each is a function rather than "\(n)" + a unit string.
 extension L {
-    public static let unitItems = L10nText(ko: "개", ja: "個", zh: "个", en: " items")
 
     public static func questionCount(_ n: Int, _ language: AppLanguage) -> String {
         switch language {
@@ -88,14 +78,6 @@ extension L {
         }
     }
 
-    public static func belowPassLine(_ percent: Int, _ language: AppLanguage) -> String {
-        switch language {
-        case .ko: "합격선까지 \(percent)% 남았어요"
-        case .ja: "合格ラインまであと\(percent)%"
-        case .zh: "距合格线还差\(percent)%"
-        case .en: "\(percent)% below the pass line"
-        }
-    }
 }
 
 // Home and the speed quiz.
@@ -111,14 +93,11 @@ extension L {
     public static let reviewShort = L10nText(ko: "복습", ja: "復習", zh: "复习", en: "Review")
     public static let shortKanji = L10nText(ko: "한자", ja: "漢字", zh: "汉字", en: "Kanji")
     public static let shortWords = L10nText(ko: "단어", ja: "単語", zh: "单词", en: "Words")
-    public static let shortRadicals = L10nText(ko: "부수", ja: "部首", zh: "部首", en: "Radicals")
     public static let shortIdioms = L10nText(ko: "사자성어", ja: "四字熟語", zh: "四字熟语", en: "Idioms")
     public static let searchEverything = L10nText(
         ko: "한자·단어·뜻 검색", ja: "漢字・単語・意味で検索", zh: "搜索汉字·单词·释义", en: "Search kanji, words, meanings")
 
     public static let speedQuiz = L10nText(ko: "60초 스피드 퀴즈", ja: "60秒スピードクイズ", zh: "60秒快速问答", en: "60-second speed quiz")
-    public static let speedQuizSub = L10nText(
-        ko: "읽는 법, 몇 개나 맞힐까?", ja: "読み方、いくつ当てられる？", zh: "读音能答对几个？", en: "How many readings can you get?")
     public static let speedRules = L10nText(
         ko: "단어의 읽는 법을 골라요.\n연속으로 맞히면 점수가 커지고, 틀리면 3초가 줄어요.",
         ja: "単語の読み方を選びます。\n続けて正解すると得点アップ、間違えると3秒減ります。",
@@ -155,5 +134,96 @@ extension L {
     public static func speedSummary(correct: Int, bestCombo: Int, _ language: AppLanguage) -> String {
         L10nText(ko: "정답 \(correct)개 · 최대 \(bestCombo)연속", ja: "正解 \(correct)問・最大 \(bestCombo)連続",
                  zh: "答对 \(correct)题 · 最多 \(bestCombo)连对", en: "\(correct) correct · best run \(bestCombo)")[language]
+    }
+}
+
+// Writing: stroke-order coaching and the ways into it.
+extension L {
+    public static let speedQuizShort = L10nText(ko: "60초 퀴즈", ja: "60秒クイズ", zh: "60秒问答", en: "60-second quiz")
+    public static let coachTitle = L10nText(ko: "획순 연습", ja: "書き順練習", zh: "笔顺练习", en: "Stroke by stroke")
+    public static let coachSub = L10nText(
+        ko: "한 획씩 확인하며 세 번 써요", ja: "一画ずつ確かめながら3回書く",
+        zh: "逐笔检查，写三遍", en: "Three times each, every stroke checked")
+    public static let sentenceWriting = L10nText(ko: "문장 속 쓰기", ja: "文の中で書く", zh: "句中书写", en: "In a sentence")
+    public static let coachStart = L10nText(ko: "연습 시작", ja: "練習をはじめる", zh: "开始练习", en: "Start practising")
+    public static let coachTrace = L10nText(ko: "따라 쓰기", ja: "なぞる", zh: "描写", en: "Trace")
+    public static let coachDots = L10nText(ko: "시작점 보고", ja: "始点を見て", zh: "看起点写", en: "Start dots")
+    public static let coachMemory = L10nText(ko: "안 보고 쓰기", ja: "見ないで書く", zh: "默写", en: "From memory")
+    public static let coachBackwards = L10nText(
+        ko: "방향이 반대예요. 반대쪽 끝에서 시작해요", ja: "向きが逆です。反対の端から書きましょう",
+        zh: "方向反了，从另一端起笔", en: "Other way round: start from the far end")
+    public static let coachTooEarly = L10nText(
+        ko: "그 획은 나중이에요. 먼저 쓸 획이 있어요", ja: "その画はあとです。先に書く画があります",
+        zh: "那一笔在后面，先写别的笔画", en: "That stroke comes later. Another one goes first")
+    public static let coachWrong = L10nText(
+        ko: "조금 달라요. 위치와 모양을 떠올려 보세요", ja: "少し違います。位置と形を思い出して",
+        zh: "不太对，想想位置和形状", en: "Not quite. Think of where it sits and its shape")
+    public static let coachFollow = L10nText(
+        ko: "분홍색 획을 따라 써 보세요", ja: "ピンクの線をなぞってみよう",
+        zh: "沿着粉色笔画写", en: "Follow the pink stroke")
+    public static let coachStepDone = L10nText(ko: "좋아요! 이제 도움을 줄일게요", ja: "いいね！次はヒントを減らします", zh: "很好！接下来减少提示", en: "Nice! Now with less help")
+    public static let coachKanjiDone = L10nText(ko: "안 보고 다 썼어요!", ja: "見ないで書けました！", zh: "默写完成！", en: "Written from memory!")
+    public static let coachComesBack = L10nText(
+        ko: "다 썼어요. 마지막에 한 번 더 나와요", ja: "書けました。最後にもう一度出ます",
+        zh: "写完了，最后会再出现一次", en: "Done. It comes back once at the end")
+    public static let coachSkip = L10nText(ko: "건너뛰기", ja: "スキップ", zh: "跳过", en: "Skip")
+    public static let coachDone = L10nText(ko: "획순 연습 끝!", ja: "書き順練習おわり！", zh: "笔顺练习完成！", en: "Round finished!")
+    public static let coachHelped = L10nText(ko: "도움이 필요했던 한자", ja: "ヒントを使った漢字", zh: "用过提示的汉字", en: "Kanji that needed a hint")
+    public static let coachAgain = L10nText(ko: "이 한자만 다시", ja: "この漢字だけもう一度", zh: "只练这些", en: "Practise these again")
+
+    public static func coachStroke(_ number: Int, of total: Int, _ language: AppLanguage) -> String {
+        switch language {
+        case .ko: "\(total)획 중 \(number)번째 획"
+        case .ja: "\(total)画中 \(number)画目"
+        case .zh: "共\(total)画，第\(number)画"
+        case .en: "Stroke \(number) of \(total)"
+        }
+    }
+
+    public static func coachClean(_ clean: Int, of total: Int, _ language: AppLanguage) -> String {
+        switch language {
+        case .ko: "\(total)자 중 \(clean)자를 도움 없이 썼어요"
+        case .ja: "\(total)字のうち\(clean)字をヒントなしで書けました"
+        case .zh: "\(total)个字中有\(clean)个没用提示"
+        case .en: "\(clean) of \(total) written without a hint"
+        }
+    }
+}
+
+// Study reminders.
+extension L {
+    public static let studyReminders = L10nText(ko: "학습 알림", ja: "学習の通知", zh: "学习提醒", en: "Study reminders")
+    public static let studyRemindersSub = L10nText(
+        ko: "배우는 한자를 알림으로 만나요", ja: "いま学んでいる漢字が通知で届きます",
+        zh: "通过通知复习正在学的汉字", en: "Meet the kanji you are learning in your notifications")
+    public static let reminderTimes = L10nText(
+        ko: "받을 시각 (하루 4번까지)", ja: "届く時刻（1日4回まで）", zh: "提醒时间（每天最多4次）", en: "When (up to 4 a day)")
+    public static let reminderQuizTip = L10nText(
+        ko: "퀴즈 알림은 길게 누르면 앱을 열지 않고 바로 답할 수 있어요. 틀린 문제는 30분 뒤에 한 번 더 나와요.",
+        ja: "クイズの通知は長押しすると、アプリを開かずに答えられます。間違えた問題は30分後にもう一度届きます。",
+        zh: "长按测验通知，无需打开应用即可作答。答错的题30分钟后会再出现一次。",
+        en: "Touch and hold a quiz to answer without opening the app. A missed one comes back once, 30 minutes later.")
+    public static let openSystemSettings = L10nText(ko: "설정 앱 열기", ja: "設定アプリを開く", zh: "打开系统设置", en: "Open Settings")
+    public static let reminderHowTo = L10nText(
+        ko: "길게 눌러 답해 보세요", ja: "長押しして答えよう", zh: "长按作答", en: "Touch and hold to answer")
+    public static let reminderRetry = L10nText(
+        ko: "아까 틀린 문제예요", ja: "さっき間違えた問題です", zh: "刚才答错的题", en: "You missed this one earlier")
+
+    public static func reminderMeaning(_ kanji: String, _ language: AppLanguage) -> String {
+        switch language {
+        case .ko: "「\(kanji)」의 뜻은?"
+        case .ja: "「\(kanji)」の意味は？"
+        case .zh: "“\(kanji)”是什么意思？"
+        case .en: "What does \(kanji) mean?"
+        }
+    }
+
+    public static func reminderReading(_ word: String, _ language: AppLanguage) -> String {
+        switch language {
+        case .ko: "「\(word)」 어떻게 읽을까요?"
+        case .ja: "「\(word)」の読み方は？"
+        case .zh: "“\(word)”怎么读？"
+        case .en: "How do you read \(word)?"
+        }
     }
 }

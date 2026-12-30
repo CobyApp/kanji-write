@@ -6,11 +6,9 @@ import SwiftUI
 public struct ReminderView: View {
     @Bindable public var store: StoreOf<ReminderFeature>
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
-    @AppStorage("examType") private var examType: ExamType = .kanken
-    @AppStorage("targetLevel") private var targetLevel = "10級"
-    @AppStorage("studyStartIndex") private var studyStartIndex = 0
-    @AppStorage("reminderEnabled") private var enabled = false
-    @AppStorage("reminderHour") private var hour = 20
+    @AppStorage(ReminderSettings.enabledKey) private var enabled = false
+    @AppStorage(ReminderSettings.hoursKey) private var hoursText = ""
+    @Environment(\.openURL) private var openURL
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showResetConfirm = false
 
@@ -23,7 +21,6 @@ public struct ReminderView: View {
             Palette.background.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 16) {
-                    examCard
                     languageCard
                     reminderCard
                     resetCard
@@ -42,32 +39,17 @@ public struct ReminderView: View {
         } message: {
             Text(L.resetProgressMessage[appLanguage])
         }
-        .task { store.send(.apply(enabled: enabled, hour: hour)) }
-        .onChange(of: enabled) { _, newValue in
-            store.send(.apply(enabled: newValue, hour: hour))
-        }
-        .onChange(of: hour) { _, newValue in
-            store.send(.apply(enabled: enabled, hour: newValue))
+        .onChange(of: settings, initial: true) { _, new in
+            store.send(.apply(enabled: new.enabled, hours: new.hours))
         }
     }
 
-    /// Exam target: JLPT or 漢検. Switching resets the plan's level/range so it
-    /// always points at a valid level for the chosen exam.
-    private var examCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(L.examType[appLanguage], accent: Palette.sky)
-            Picker(L.examType[appLanguage], selection: $examType) {
-                Text("JLPT").tag(ExamType.jlpt)
-                Text("漢検").tag(ExamType.kanken)
-            }
-            .pickerStyle(.segmented)
-        }
-        .roundedCard()
-        .onChange(of: examType) { _, newExam in
-            targetLevel = newExam.defaultLevel.rawValue
-            studyStartIndex = 0
-        }
+    private struct Settings: Equatable {
+        let enabled: Bool
+        let hours: [Int]
     }
+    private var hours: [Int] { ReminderSettings.hours(hoursText) }
+    private var settings: Settings { Settings(enabled: enabled, hours: hours) }
 
     private var languageCard: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -83,24 +65,59 @@ public struct ReminderView: View {
     }
 
     private var reminderCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(L.reminder[appLanguage], accent: Palette.pink)
-            Toggle(L.dailyReminder[appLanguage], isOn: $enabled)
-                .font(.kawaii(16)).tint(Palette.accent)
+        VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(L.studyReminders[appLanguage], accent: Palette.pink)
+            Toggle(isOn: $enabled) {
+                Text(L.studyRemindersSub[appLanguage])
+                    .font(.kawaii(15, language: appLanguage)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .tint(Palette.accent)
             if enabled {
-                Picker(L.time[appLanguage], selection: $hour) {
-                    ForEach(0..<24, id: \.self) { h in
-                        Text(String(format: "%02d:00", h)).tag(h)
-                    }
+                label(L.reminderTimes[appLanguage])
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 68), spacing: 8)], spacing: 8) {
+                    ForEach(7..<24, id: \.self) { hourChip($0) }
                 }
-                .font(.kawaii(16))
+                Text(L.reminderQuizTip[appLanguage])
+                    .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if store.authorizationDenied {
                 Text(L.notifDenied[appLanguage])
-                    .font(.kawaii(13)).foregroundStyle(Palette.inkSoft)
+                    .font(.kawaii(14, language: appLanguage)).foregroundStyle(Palette.pinkDeep)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(L.openSystemSettings[appLanguage]) {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+                .font(.kawaii(15, weight: .bold, language: appLanguage)).tint(Palette.accent)
+                .frame(minHeight: 44)
             }
         }
         .roundedCard()
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text).font(.kawaii(14, weight: .bold, language: appLanguage)).foregroundStyle(Palette.inkSoft)
+    }
+
+    /// One hour of the day, on or off: one at least, four at most.
+    private func hourChip(_ hour: Int) -> some View {
+        let isOn = hours.contains(hour)
+        let isFull = hours.count >= StudyReminderPlan.maxPerDay && !isOn
+        return Button {
+            let new = isOn ? hours.filter { $0 != hour } : hours + [hour]
+            if !new.isEmpty { hoursText = ReminderSettings.text(new) }
+        } label: {
+            Text(String(format: "%d:00", hour))
+                .font(.kawaii(15, weight: .bold)).monospacedDigit()
+                .foregroundStyle(isOn ? .white : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(isOn ? Palette.accent : Palette.surface, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.bouncy)
+        .disabled(isFull).opacity(isFull ? 0.4 : 1)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     private var resetCard: some View {

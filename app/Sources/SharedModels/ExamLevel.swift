@@ -5,7 +5,7 @@ import Foundation
 ///
 /// The `rawValue` is byte-identical to the label stored everywhere — the bundled
 /// read-only `kanji.sqlite` (`jlpt_level`, `kanken_level`, `kanken_membership`),
-/// `@AppStorage("targetLevel")`, `SectionStat` keys and the widget payload — so a
+/// `@AppStorage("targetLevel")` and the widget payload — so a
 /// level round-trips through `.rawValue` / `ExamLevel(rawValue:)` with no change
 /// to any persisted data.
 public enum ExamLevel: String, CaseIterable, Sendable, Codable, Hashable {

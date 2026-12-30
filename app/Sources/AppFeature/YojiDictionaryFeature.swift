@@ -96,6 +96,8 @@ public struct YojiDetailFeature {
         public var siblings: [Yojijukugo]
         public var index: Int
         public var kanji: [Kanji] = []
+        /// Meanings of those kanji by language key.
+        public var glosses: [Int: [String: String]] = [:]
 
         public init(yoji: Yojijukugo, siblings: [Yojijukugo] = [], index: Int = 0) {
             self.yoji = yoji
@@ -109,7 +111,7 @@ public struct YojiDetailFeature {
 
     public enum Action: Equatable {
         case onAppear
-        case loaded([Kanji])
+        case loaded([Kanji], [Int: [String: String]])
         case showSibling(delta: Int)
         case kanjiTapped(Kanji)   // delegate → parent pushes the kanji detail
     }
@@ -123,8 +125,9 @@ public struct YojiDetailFeature {
             case .onAppear:
                 guard state.kanji.isEmpty else { return .none }
                 return load(state.yoji.yoji)
-            case let .loaded(kanji):
+            case let .loaded(kanji, glosses):
                 state.kanji = kanji
+                state.glosses = glosses
                 return .none
             case let .showSibling(delta):
                 let new = state.index + delta
@@ -141,7 +144,10 @@ public struct YojiDetailFeature {
 
     private func load(_ yoji: String) -> Effect<Action> {
         .run { send in
-            await send(.loaded((try? await dictionaryClient.kanjiForYoji(yoji)) ?? []))
+            let kanji = (try? await dictionaryClient.kanjiForYoji(yoji)) ?? []
+            var glosses: [Int: [String: String]] = [:]
+            for item in kanji { glosses[item.id] = try? await dictionaryClient.glosses(item.id) }
+            await send(.loaded(kanji, glosses))
         }
     }
 }

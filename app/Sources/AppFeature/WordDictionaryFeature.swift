@@ -17,18 +17,14 @@ public struct WordDictionaryFeature {
         public var searchText = ""
         public var searchResults: [WordEntry] = []
         public var isLoading = false
-        /// true = 표현(expression) dictionary (phrases); false = plain 단어 dictionary.
-        public var expressions = false
-
         /// Opened as Home's search: also matches kanji, and starts in the field.
         public let kanji: [Kanji]
         public let glosses: [Int: [String: String]]
         public let startsSearching: Bool
         public var kanjiResults: [Kanji] = []
 
-        public init(expressions: Bool = false, kanji: [Kanji] = [],
+        public init(kanji: [Kanji] = [],
                     glosses: [Int: [String: String]] = [:], startsSearching: Bool = false) {
-            self.expressions = expressions
             self.kanji = kanji
             self.glosses = glosses
             self.startsSearching = startsSearching
@@ -37,22 +33,12 @@ public struct WordDictionaryFeature {
         public var isSearching: Bool {
             !searchText.trimmingCharacters(in: .whitespaces).isEmpty
         }
-
-        /// The level list, split to this dictionary's mode (word vs expression).
-        public var visibleWords: [WordEntry] {
-            words.filter { isExpressionSurface($0.surface) == expressions }
-        }
-        /// Search results, split to this dictionary's mode.
-        public var visibleResults: [WordEntry] {
-            searchResults.filter { isExpressionSurface($0.surface) == expressions }
-        }
     }
 
     public enum Action: Equatable {
         case onAppear
         case levelSelected(String)
         case searchChanged(String)
-        case modeChanged(Bool)         // false = 단어, true = 표현 — filters the same data
         case levelLoaded([WordEntry])
         case searchLoaded(query: String, [WordEntry])
         case wordSelected(WordEntry)   // delegate → parent pushes the word detail
@@ -75,12 +61,6 @@ public struct WordDictionaryFeature {
             case let .levelSelected(level):
                 state.level = level
                 return loadLevel(state: &state)
-
-            case let .modeChanged(expressions):
-                // Both modes list from the same loaded data (filtered by surface),
-                // so switching is instant — no reload.
-                state.expressions = expressions
-                return .none
 
             case let .levelLoaded(words):
                 state.isLoading = false

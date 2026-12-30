@@ -19,22 +19,18 @@ public func buildWorksheetQueue(
     return session.newIDs.compactMap { byID[$0] }
 }
 
-/// A guided study-sheet for today's NEW kanji: for each one, write it once over
-/// the stroke-order guide, see one word that uses it, and one example sentence.
-/// Finishing schedules an initial FSRS record for every kanji learned so it
-/// enters the review cycle.
-/// A kanji's prefetched study content (words, example sentences, stroke guide,
-/// meanings), so a card can render instantly without an async fetch.
+/// A kanji's prefetched study content (words, example sentences, meanings), so a card can render instantly without an async fetch.
 public struct CardContent: Equatable, Sendable {
     public var words: [WordEntry]
     public var sentences: [ExampleSentence]
-    public var strokePaths: [String]
     public var glosses: [String: String]
-    public var verbs: [WordEntry] = []
     /// Pre-authored JLPT-style questions about this kanji, for the study check.
     public var jlptQuestions: [JLPTQuestion] = []
 }
 
+/// The study session for today's new kanji: each one's meaning and picture, words,
+/// examples and a quick check, then a closing recall round. Finishing gives every
+/// kanji its first review date.
 @Reducer
 public struct WorksheetFeature {
     @ObservableState
@@ -65,24 +61,16 @@ public struct WorksheetFeature {
         /// id — so swiping to the next kanji shows its words/sentences/strokes/
         /// meaning instantly, with no load flicker.
         public var content: [Int: CardContent] = [:]
-        /// Bumped whenever the write canvas should reset to a blank page.
-        public var clearToken = 0
 
         private var currentContent: CardContent? { current.flatMap { content[$0.id] } }
         /// Words that use the current kanji (a few, in commonness order).
         public var words: [WordEntry] { currentContent?.words ?? [] }
         /// Example sentences for the current kanji (a few).
         public var sentences: [ExampleSentence] { currentContent?.sentences ?? [] }
-        /// KanjiVG stroke-order guide (path `d` strings) for the current kanji.
-        public var strokePaths: [String] { currentContent?.strokePaths ?? [] }
         /// Raw gloss map (lang code → meaning) for the current kanji.
         public var glosses: [String: String] { currentContent?.glosses ?? [:] }
-        /// Verbs formed with the current kanji (for the 활용 card).
-        public var verbs: [WordEntry] { currentContent?.verbs ?? [] }
         /// JLPT-style questions about the current kanji (for the study check).
         public var jlptQuestions: [JLPTQuestion] { currentContent?.jlptQuestions ?? [] }
-        /// Never-seen kanji remaining in the target level (for the finish estimate).
-        public var remaining = 0
         public var isLoading = false
         /// True once today's queue has been built at least once. Until then the
         /// view shows a loading placeholder instead of the "no kanji" empty state.
@@ -136,13 +124,11 @@ public struct WorksheetFeature {
         case closeTapped          // delegate → parent dismisses the session
         case kanjiTapped(Kanji)   // delegate → parent drills into the kanji detail
         case wordTapped(WordEntry) // delegate → parent drills into the word detail
-        case quizAnswered(correct: Bool)  // a study card's mini-quiz → the day's log
     }
 
     @Dependency(\.reviewStore) var reviewStore
     @Dependency(\.dictionaryClient) var dictionaryClient
     @Dependency(\.date) var date
-    @Dependency(\.studyLogStore) var studyLogStore
     @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
 
     public init() {}
@@ -150,10 +136,6 @@ public struct WorksheetFeature {
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
-            case let .quizAnswered(correct):
-                let today = Int(date.now.timeIntervalSince1970 / 86_400)
-                return .run { _ in await studyLogStore.record(today, correct) }
-
             case let .onAppear(newPerDay, level, startIndex):
                 guard state.queue.isEmpty, !state.isFinished, !state.isLoading else { return .none }
                 state.isLoading = true
@@ -178,9 +160,6 @@ public struct WorksheetFeature {
                 state.queue = buildWorksheetQueue(
                     records: records, kanji: kanji, today: today, newPerDay: state.newPerDay,
                     level: state.targetLevel, startIndex: state.startIndex, pullAhead: state.pullAhead)
-                state.remaining = remainingNew(
-                    order: studyOrder(kanji, exam: ExamType.current, level: state.targetLevel), records: records,
-                    startIndex: state.startIndex)
                 state.index = 0
                 // Nothing to study → mark loaded (shows the empty state). Otherwise
                 // prefetch every queue kanji's content before revealing the deck.
@@ -200,7 +179,6 @@ public struct WorksheetFeature {
             case .nextTapped:
                 guard !state.isLast else { return .none }
                 state.index += 1
-                state.clearToken += 1
                 return .none  // content is already prefetched — instant, no flicker
 
             case .skipTapped:
@@ -222,7 +200,6 @@ public struct WorksheetFeature {
                     state.isFinished = true
                 } else {
                     state.index += 1
-                    state.clearToken += 1
                 }
                 return .run { _ in await reviewStore.saveRecords(all) }
 
@@ -254,10 +231,8 @@ public struct WorksheetFeature {
             case let .recallAnswered(correct):
                 guard state.recallCorrect == nil, let id = state.recall.first else { return .none }
                 state.recallCorrect = correct
-                let today = state.today
-                let first = !state.missed.contains(id)
                 if !correct { state.missed.insert(id) }
-                return .run { _ in if first { await studyLogStore.record(today, correct) } }
+                return .none
 
             case .recallNext:
                 guard let correct = state.recallCorrect, !state.recall.isEmpty else { return .none }
@@ -285,27 +260,22 @@ public struct WorksheetFeature {
         }
     }
 
-    /// Prefetches words / sentences / stroke guide / meanings for every kanji in
+    /// Prefetches words / sentences / meanings for every kanji in
     /// today's queue at once, so advancing cards is instant (no load flicker).
     private func prefetch(_ queue: [Kanji], includeJLPTQuestions: Bool) -> Effect<Action> {
         .run { send in
             var result: [Int: CardContent] = [:]
             for kanji in queue {
                 let id = kanji.id
-                // Fetch a wider set so both the on'yomi and kun'yomi example
-                // groups have words to show.
-                async let wordsTask = try? await dictionaryClient.words(id, 8)
+                async let wordsTask = try? await dictionaryClient.words(id, 5)
                 async let sentencesTask = try? await dictionaryClient.sentences(id, 3)
                 async let glossesTask = try? await dictionaryClient.glosses(id)
-                async let verbsTask = try? await dictionaryClient.verbs(id, 6)
                 let questions = includeJLPTQuestions
                     ? (try? await dictionaryClient.jlptQuestions([id], 3)) ?? []
                     : []
-                let paths = (try? await dictionaryClient.strokeOrder(id)) ?? []
                 result[id] = CardContent(
                     words: await wordsTask ?? [], sentences: await sentencesTask ?? [],
-                    strokePaths: paths, glosses: await glossesTask ?? [:],
-                    verbs: await verbsTask ?? [], jlptQuestions: questions)
+                    glosses: await glossesTask ?? [:], jlptQuestions: questions)
             }
             await send(.contentLoaded(result))
         }

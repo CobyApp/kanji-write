@@ -23,12 +23,9 @@ public struct KanjiDetailView: View {
                     header.popIn(delay: 0.02)
                     pictureSection
                     readings.popIn(delay: 0.09)
-                    if !store.strokePaths.isEmpty { strokeOrderSection.popIn(delay: 0.16) }
-                    if !store.words.isEmpty { wordsSection.popIn(delay: 0.22) }
-                    if !store.sentences.isEmpty { sentencesSection.popIn(delay: 0.28) }
-                    if !store.variants.isEmpty { variantsSection.popIn(delay: 0.34) }
-                    if !store.relations.isEmpty { relationsSection.popIn(delay: 0.40) }
-                    if !store.similar.isEmpty { similarSection.popIn(delay: 0.44) }
+                    if !store.words.isEmpty { wordsSection.popIn(delay: 0.16) }
+                    if !store.sentences.isEmpty { sentencesSection.popIn(delay: 0.22) }
+                    if !store.strokePaths.isEmpty { strokeOrderSection.popIn(delay: 0.28) }
                 }
                 .padding(16)
                 .readableWidth(sizeClass)
@@ -191,99 +188,5 @@ public struct KanjiDetailView: View {
             }
         }
         .roundedCard()
-    }
-
-    /// 旧字 — the pre-reform shape of this character.
-    ///
-    /// Drawn from an outline, not typed: the old form has no codepoint, which is
-    /// why the 漢検 list prints it as a picture in the first place.
-    private var variantsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L.oldForm[appLanguage])
-                .font(.kawaii(15, weight: .bold, language: appLanguage))
-                .foregroundStyle(Palette.ink)
-            HStack(spacing: 12) {
-                ForEach(store.variants) { variant in
-                    VStack(spacing: 4) {
-                        VariantGlyph(variant, size: 60)
-                            .padding(10)
-                            .background(Palette.card)
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        Text(variant.variantKind)
-                            .font(.kawaiiJP(10)).foregroundStyle(Palette.inkSoft)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            // GlyphWiki asks that its glyphs be credited where they are shown.
-            Text(L.glyphCredit[appLanguage])
-                .font(.kawaii(10, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .roundedCard()
-    }
-
-    private var relationsSection: some View {
-        let antonyms = store.relations.filter { $0.type == "antonym" }.map(\.surface)
-        let related = store.relations.filter { $0.type == "related" }.map(\.surface)
-        return VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(L.related[appLanguage], accent: Palette.sky)
-            if !antonyms.isEmpty {
-                Text(L.antonym[appLanguage]).font(.kawaii(14, weight: .bold)).foregroundStyle(Palette.inkSoft)
-                relationChips(antonyms, tint: Palette.pink)
-            }
-            if !related.isEmpty {
-                Text(L.relatedWords[appLanguage]).font(.kawaii(14, weight: .bold)).foregroundStyle(Palette.inkSoft)
-                relationChips(related, tint: Palette.sky)
-            }
-        }
-        .roundedCard()
-    }
-
-    /// 形の似た漢字 — kanji built from the same parts; each opens its own page.
-    private var similarSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(L.similarKanji[appLanguage], accent: Palette.coral)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(store.similar) { ref in
-                        Button { store.send(.similarTapped(ref)) } label: {
-                            Text(ref.literal)
-                                .font(.kawaiiJP(30, weight: .bold)).japaneseGlyphs()
-                                .foregroundStyle(Palette.ink)
-                                .frame(width: 56, height: 56)
-                                .background(Palette.surface)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
-                        }
-                        .buttonStyle(.bouncy)
-                        .accessibilityLabel(ref.literal)
-                    }
-                }
-                .padding(.vertical, 1)
-            }
-        }
-        .roundedCard()
-    }
-
-    /// Tappable word chips — each resolves to its word detail (kanji↔word nav).
-    private func relationChips(_ surfaces: [String], tint: Color) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(surfaces, id: \.self) { surface in
-                    Button { store.send(.relationTapped(surface)) } label: {
-                        Text(surface)
-                            .font(.kawaiiJP(16, weight: .semibold)).japaneseGlyphs()
-                            .foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(Palette.surface)
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
-                    }
-                    .buttonStyle(.bouncy)
-                }
-            }
-            .padding(.vertical, 1)
-        }
     }
 }

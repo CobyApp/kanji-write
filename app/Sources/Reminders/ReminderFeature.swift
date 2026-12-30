@@ -11,16 +11,17 @@ public struct ReminderFeature {
     }
 
     public enum Action: Equatable {
-        case apply(enabled: Bool, hour: Int)
+        case apply(enabled: Bool, hours: [Int])
         case authorizationResult(Bool)
-        case resetProgress   // clears kanji + word SRS records, quiz SRS, wordbook, 오답노트
+        case resetProgress   // clears kanji + word SRS records, quiz SRS, wordbook
     }
 
     @Dependency(\.notificationClient) var notificationClient
     @Dependency(\.reviewStore) var reviewStore
     @Dependency(\.wordReviewStore) var wordReviewStore
     @Dependency(\.quizStore) var quizStore
-    @Dependency(\.wrongNoteStore) var wrongNoteStore
+
+    private enum CancelID { case apply }
 
     public init() {}
 
@@ -32,24 +33,22 @@ public struct ReminderFeature {
                     await reviewStore.saveRecords([])
                     await wordReviewStore.saveRecords([])
                     await quizStore.save([])   // reset quiz spaced-repetition too
-                    // The 오답노트 is study progress too; left behind, a reset
-                    // learner still opened a notebook full of old misses.
-                    // Bookmarks and favourites are a collection, not progress,
-                    // and stay.
-                    await wrongNoteStore.save([])
+                    // Bookmarks are a collection, not progress, and stay.
                     UserDefaults.standard.set(0, forKey: "studyStartIndex")
                 }
-            case let .apply(enabled, hour):
+            case let .apply(enabled, hours):
                 guard enabled else {
+                    state.authorizationDenied = false
                     return .run { _ in await notificationClient.cancelReminders() }
                 }
                 return .run { send in
                     let granted = await notificationClient.requestAuthorization()
                     if granted {
-                        await notificationClient.scheduleDailyReminder(hour, 0)
+                        await notificationClient.schedule(hours)
                     }
                     await send(.authorizationResult(granted))
                 }
+                .cancellable(id: CancelID.apply, cancelInFlight: true)
             case let .authorizationResult(granted):
                 state.authorizationDenied = !granted
                 return .none

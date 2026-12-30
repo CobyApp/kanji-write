@@ -19,13 +19,8 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showPlan = false
     @State private var showPictures = false
-    @State private var choosingMock = false
-    @State private var choosingReview = false
-    @AppStorage("speedQuizBest") private var speedBest = 0
     @State private var wordbookTab = 0          // 0: 한자, 1: 단어
     @State private var flashcards: [FlashcardItem] = []   // non-empty → card session shown
-    /// The saved words' own spaced-repetition review (built, never reachable).
-    @State private var showWordReview = false
 
     /// The stored `targetLevel` label as a typed level, falling back to the
     /// exam's first level if the stored string isn't a level of this exam.
@@ -38,41 +33,12 @@ struct HomeView: View {
                       today: store.review.today, newPerDay: newPerDay, startIndex: studyStartIndex)
     }
 
-    // Plan: the daily new-kanji count is the source of truth; the goal date is
-    // derived from it (finish the level's remaining kanji at this rate). Editing
-    // the goal date translates back into a daily count, so the two fields in the
-    // plan editor always stay in sync — change either, the other follows.
-    private var goalDays: Int { daysToFinish(remaining: max(1, remaining), perDay: newPerDay) }
-    private var goalDate: Date {
-        Calendar.current.date(byAdding: .day, value: goalDays,
-                              to: Calendar.current.startOfDay(for: Date())) ?? Date()
-    }
-    /// Editing the goal date sets the daily count needed to finish by then.
-    private var goalDateBinding: Binding<Date> {
-        Binding(
-            get: { goalDate },
-            set: { date in
-                let cal = Calendar.current
-                let days = max(1, cal.dateComponents(
-                    [.day], from: cal.startOfDay(for: Date()),
-                    to: cal.startOfDay(for: date)).day ?? 1)
-                newPerDay = min(50, max(1, Int((Double(max(1, remaining)) / Double(days)).rounded(.up))))
-            })
-    }
-
     private var bookmarkedKanji: [Kanji] {
         let ids = Set(store.bookmarkedIDs)
         return store.review.kanji.elements.filter { ids.contains($0.id) }
     }
 
     private var doneToday: Int { learnedToday(records: store.review.records.elements, today: store.review.today) }
-    private var remaining: Int {
-        remainingNew(order: levelOrder, records: store.review.records.elements, startIndex: studyStartIndex)
-    }
-
-    /// 학습하기 tapped. If today's goal is already met, gate entry behind a
-    /// confirmation (pull tomorrow's study forward / take the pending quiz);
-    /// otherwise enter study directly.
     private func startStudyTapped() {
         // Below today's goal → finish the remaining quota. Goal already met →
         // seamlessly study ahead with a fresh batch (no repeated confirmation).
@@ -103,7 +69,7 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             page
-            .accessibilityHidden(showPlan || showPictures || store.showWordbook || showWordReview || !flashcards.isEmpty)
+            .accessibilityHidden(showPlan || showPictures || store.showWordbook || !flashcards.isEmpty)
             // The plan editor is a full-screen in-app overlay (same style as
             // settings). In-content buttons respond reliably on Mac Catalyst.
             if showPlan { planOverlay.zIndex(1) }
@@ -114,7 +80,6 @@ struct HomeView: View {
                 .zIndex(1)
             }
             if store.showWordbook { wordbookOverlay.zIndex(1) }
-            if showWordReview { wordReviewOverlay.zIndex(1.5) }
             if !flashcards.isEmpty {
                 FlashcardView(items: flashcards) { flashcards = [] }
                     .transition(.scale(scale: 0.97).combined(with: .opacity))
@@ -131,7 +96,6 @@ struct HomeView: View {
             }
             store.send(.bookmarksAppeared)
             store.send(.wordReview(.onAppear))
-            store.send(.refreshWrongDue(level: targetExamLevel))
         }
         .onChange(of: examType) { _, newExam in
             if !newExam.levels.contains(where: { $0.rawValue == targetLevel }) {
@@ -139,10 +103,7 @@ struct HomeView: View {
                 studyStartIndex = 0
             }
         }
-        .onChange(of: targetLevel) { _, level in
-            studyStartIndex = 0
-            store.send(.refreshWrongDue(level: ExamLevel(rawValue: level) ?? examType.defaultLevel))
-        }
+        .onChange(of: targetLevel) { studyStartIndex = 0 }
         .onChange(of: snapshotKey, initial: true) { _, key in
             store.send(.publishSnapshot(level: key.level, language: key.language, kanji: key.kanji))
         }
@@ -176,6 +137,7 @@ struct HomeView: View {
                 VStack(spacing: 14) { header; searchButton }.padding(.horizontal, margin)
                 deck
                 practiceSection.padding(.horizontal, margin)
+                writingSection.padding(.horizontal, margin)
                 lookUpSection
             }
             .padding(.top, 14).padding(.bottom, 40)
@@ -322,14 +284,10 @@ struct HomeView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Everything waiting to be reviewed: studied kanji that are due and notebook
-    /// questions that are.
-    private var reviewCount: Int { session.dueIDs.count + store.wrongDue }
-
     /// The kanji that have a picture, in study order.
     private var drawnKanji: [Kanji] {
         let book = PictureBook.shared.pictures
-        return studyOrder(store.review.kanji.elements.filter { book[$0.literal] != nil }, exam: examType)
+        return studyOrder(store.review.kanji.elements.filter { book.has($0.literal) }, exam: examType)
     }
 
     /// The way into the pictures: a few of them, running off the edge.
@@ -360,45 +318,37 @@ struct HomeView: View {
         return AnyView(VStack(alignment: .leading, spacing: 14) {
             sectionTitle(L.homePractice[appLanguage])
             pictureTile
-            PopTile("速", title: L.speedQuiz[appLanguage],
-                    subtitle: speedBest > 0 ? L.speedBest(speedBest, appLanguage) : L.speedQuizSub[appLanguage],
-                    pop: .yellow, height: 136) { store.send(.startSpeedQuiz(level: targetLevel)) }
             LazyVGrid(columns: columns, spacing: 12) {
                 PopTile("問", title: L.bySection[appLanguage], pop: .violet) {
                     store.send(.startKanken(level: targetExamLevel))
                 }
-                PopTile("試", title: L.mockExams[appLanguage], pop: .coral) { choosingMock = true }
-                .confirmationDialog(L.mockExams[appLanguage], isPresented: $choosingMock, titleVisibility: .visible) {
-                    Button(L.realExam[appLanguage]) {
-                        store.send(.startKankenRealExam(level: targetExamLevel, language: appLanguage))
-                    }
-                    Button(L.mockExam[appLanguage]) {
-                        store.send(.startKankenMock(level: targetExamLevel, perSection: 5, language: appLanguage))
-                    }
-                    Button(L.cancel[appLanguage], role: .cancel) {}
-                } message: {
-                    Text("\(L.realExam[appLanguage]): \(L.realExamSub(examType, appLanguage))\n\(L.mockExam[appLanguage]): \(L.mockExamSub[appLanguage])")
+                PopTile("試", title: L.mockExams[appLanguage], pop: .coral) {
+                    store.send(.startKankenRealExam(level: targetExamLevel, language: appLanguage))
                 }
                 PopTile("復", title: L.reviewShort[appLanguage], pop: .mint,
-                        badge: reviewCount > 0 ? reviewCount : nil) {
-                    if store.wrongDue > 0 { choosingReview = true } else { startReview() }
+                        badge: session.dueIDs.isEmpty ? nil : session.dueIDs.count) {
+                    store.send(.startQuiz(level: targetLevel, planned: session.newIDs))
                 }
-                .confirmationDialog(L.reviewShort[appLanguage], isPresented: $choosingReview, titleVisibility: .visible) {
-                    Button("\(L.reviewWrongNotes[appLanguage]) \(store.wrongDue)") {
-                        store.send(.startWrongNoteReview(level: targetExamLevel, language: appLanguage))
-                    }
-                    Button(L.reviewQuiz[appLanguage]) { startReview() }
-                    Button(L.cancel[appLanguage], role: .cancel) {}
-                }
-                PopTile("書", title: L.writeKanji[appLanguage], pop: .blue) {
-                    store.send(.startPractice(mode: .kanji))
+                PopTile("速", title: L.speedQuizShort[appLanguage], pop: .yellow) {
+                    store.send(.startSpeedQuiz(level: targetLevel))
                 }
             }
-        }
-        .tint(Palette.ink))
+        })
     }
 
-    private func startReview() { store.send(.startQuiz(level: targetLevel, planned: session.newIDs)) }
+    // MARK: Writing
+
+    private var writingSection: AnyView {
+        AnyView(VStack(alignment: .leading, spacing: 14) {
+            sectionTitle(L.writeKanji[appLanguage])
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
+                PopTile("筆", title: L.coachTitle[appLanguage], pop: .blue) { store.send(.startPractice) }
+                PopTile("文", title: L.sentenceWriting[appLanguage], pop: .pink) {
+                    store.send(.startSentenceWriting(level: targetExamLevel, language: appLanguage))
+                }
+            }
+        })
+    }
 
     // MARK: Look it up
 
@@ -417,7 +367,6 @@ struct HomeView: View {
                     if examType == .kanken {
                         lookUpTile("四", L.shortIdioms[appLanguage], .coral) { store.send(.openYojiDictionary) }
                     }
-                    lookUpTile("部", L.shortRadicals[appLanguage], .violet) { store.send(.openRadicalDictionary) }
                 }
             }
             .contentMargins(.horizontal, margin, for: .scrollContent)
@@ -433,9 +382,6 @@ struct HomeView: View {
 
     // MARK: Plan
 
-    /// The full plan editor, shown in the plan sheet. Both fields are live-linked:
-    /// change the daily count and the goal date follows; change the goal date and
-    /// the daily count follows. Pick whichever is easier to think about.
     /// A pill for one exam level, filled when it's the target.
     private func levelChip(_ level: String) -> some View {
         let selected = targetLevel == level
@@ -454,7 +400,6 @@ struct HomeView: View {
 
     private var planEditor: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader(L.studyPlan[appLanguage], accent: Palette.sky)
             VStack(alignment: .leading, spacing: 8) {
                 Text(L.examType[appLanguage])
                     .font(.kawaii(14, weight: .semibold)).foregroundStyle(Palette.inkSoft)
@@ -476,28 +421,6 @@ struct HomeView: View {
                 }
             }
 
-            // How many kanji this 급수 has — shown prominently so the learner sees
-            // the level's size at a glance while planning.
-            HStack(spacing: 12) {
-                Image(systemName: "character.book.closed.fill")
-                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .frame(width: 40, height: 40)
-                    .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                Text(L.thisLevelKanji[appLanguage])
-                    .font(.kawaii(15, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
-                Spacer(minLength: 0)
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text("\(levelTotal)")
-                        .font(.kawaii(30, weight: .bold)).monospacedDigit().foregroundStyle(Palette.accent)
-                        .contentTransition(.numericText()).animation(.snappy, value: levelTotal)
-                    Text(L.unitCount[appLanguage])
-                        .font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.inkSoft)
-                }
-            }
-            .padding(.horizontal, 14).padding(.vertical, 12)
-            .background(Palette.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
             // 시작 위치 — where in the level to begin (skip kanji already known),
             // so a returning learner can start mid-level instead of from the top.
             VStack(alignment: .leading, spacing: 6) {
@@ -516,7 +439,6 @@ struct HomeView: View {
             }
             Divider()
 
-            // 하루 몇 자 — the daily count (drives the goal date).
             Stepper(value: $newPerDay, in: 1...50) {
                 HStack {
                     Text(L.perDayGoal[appLanguage])
@@ -526,14 +448,6 @@ struct HomeView: View {
                         .font(.kawaii(22, weight: .bold)).foregroundStyle(Palette.accent)
                 }
             }
-            Divider()
-            // 목표일 — the goal date (drives the daily count).
-            DatePicker(L.planEnd[appLanguage], selection: goalDateBinding,
-                       in: Date()..., displayedComponents: .date)
-                .font(.kawaii(15))
-            // A one-line plain-language summary of the resulting plan.
-            Text("\(remaining)\(L.unitCount[appLanguage]) · \(L.perDayRate(newPerDay, appLanguage)) · ~\(goalDays)\(L.daysUnit[appLanguage])")
-                .font(.kawaii(13)).foregroundStyle(Palette.inkSoft)
         }
         .cardBackground()
     }
@@ -563,13 +477,8 @@ struct HomeView: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 20).readableWidth(sizeClass)
-                    HStack(spacing: 10) {
-                        cardStudyButton
-                        if wordbookTab == 1, !store.wordReview.dueIDs.isEmpty {
-                            wordReviewButton
-                        }
-                    }
-                    .padding(.horizontal, 20).readableWidth(sizeClass)
+                    cardStudyButton
+                        .padding(.horizontal, 20).readableWidth(sizeClass)
                 }
             }
             .padding(.bottom, 6)
@@ -656,34 +565,6 @@ struct HomeView: View {
         }
         .buttonStyle(.bouncy)
         .disabled(wordbookTab == 0 ? bookmarkedKanji.isEmpty : store.wordReview.words.isEmpty)
-    }
-
-    /// 복습 N — the saved words that are due, graded with the four FSRS buttons.
-    private var wordReviewButton: some View {
-        Button {
-            withAnimation(.easeOut(duration: 0.18)) { showWordReview = true }
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 13, weight: .bold))
-                Text("\(L.review[appLanguage]) \(store.wordReview.dueIDs.count)")
-                    .font(.kawaii(14, weight: .bold, language: appLanguage))
-            }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity).padding(.vertical, 11)
-            .background(Palette.mintDeep).clipShape(Capsule())
-        }
-        .buttonStyle(.bouncy)
-    }
-
-    private var wordReviewOverlay: some View {
-        WordReviewHubView(wordStore: store.scope(state: \.wordReview, action: \.wordReview))
-            .safeAreaInset(edge: .top) {
-                OverlayHeader(title: L.review[appLanguage]) {
-                    withAnimation(.easeOut(duration: 0.18)) { showWordReview = false }
-                }
-            }
-            .background(Palette.background.ignoresSafeArea())
-            .transition(.scale(scale: 0.97).combined(with: .opacity))
     }
 
     private var kanjiFlashcards: [FlashcardItem] {

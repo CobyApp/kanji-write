@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Reminders
 import SharedModels
 import WidgetKit
 
@@ -19,6 +20,8 @@ extension SnapshotPublisher: DependencyKey {
             }
             // Sent even when unchanged: the Watch app may have been installed since.
             await MainActor.run { PhoneWatchSync.shared.send(snapshot) }
+            // The reminders ask about these same kanji.
+            await NotificationClient.refresh()
         })
     static let testValue = SnapshotPublisher(current: { nil }, publish: { _ in })
 }

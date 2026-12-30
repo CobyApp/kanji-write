@@ -82,21 +82,23 @@ final class ExamGeneratorTests: XCTestCase {
 
 @MainActor
 final class KankenExamFeatureTests: XCTestCase {
-    private func question(_ id: String, section: String = "reading") -> KankenQuestion {
-        KankenQuestion(id: id, type: .reading, kanjiID: 1, prompt: "問\(id)",
-                       options: ["あ", "い", "う", "え"], answer: "あ", sectionID: section)
+    private func question(_ id: String, part: Int? = nil) -> KankenQuestion {
+        var question = KankenQuestion(id: id, type: .reading, kanjiID: 1, prompt: "問\(id)",
+                                      options: ["あ", "い", "う", "え"], answer: "あ", sectionID: "reading")
+        question.partIndex = part
+        return question
     }
 
     func testMockPaperIsSatOnceAndScored() async {
         var state = KankenExamFeature.State(level: .k5)
-        state.isMockExam = true
+        state.paper = KankenPaper.official(for: state.level)
+        state.deferGrading = false             // answers checked along the way
         let store = TestStore(initialState: state) { KankenExamFeature() } withDependencies: {
             $0.date.now = Date(timeIntervalSince1970: 1_000)
-            $0.wrongNoteStore.update = { transform in transform([]) }
         }
         store.exhaustivity = .off
 
-        await store.send(.loaded([question("a"), question("b", section: "writing")]))
+        await store.send(.loaded([question("a", part: 0), question("b", part: 1)]))
         await store.send(.chose("い"))          // wrong
         await store.send(.next)
         // No requeue on a mock paper: one question left, not two.
@@ -106,7 +108,6 @@ final class KankenExamFeatureTests: XCTestCase {
 
         XCTAssertTrue(store.state.isFinished)
         XCTAssertEqual(store.state.firstTryCorrect, 1)
-        XCTAssertEqual(store.state.scoreRatio, 0.5)
         XCTAssertFalse(store.state.passed)     // 5級 needs 70%
         XCTAssertEqual(store.state.sectionTallies.map(\.correct), [0, 1])
     }
@@ -116,7 +117,6 @@ final class KankenExamFeatureTests: XCTestCase {
         state.activeSection = ExamType.kanken.sections(for: .k5).first
         let store = TestStore(initialState: state) { KankenExamFeature() } withDependencies: {
             $0.date.now = Date(timeIntervalSince1970: 1_000)
-            $0.wrongNoteStore.update = { transform in transform([]) }
         }
         store.exhaustivity = .off
 
@@ -128,27 +128,6 @@ final class KankenExamFeatureTests: XCTestCase {
         await store.send(.next)
         XCTAssertTrue(store.state.isFinished)
         XCTAssertEqual(store.state.firstTryCorrect, 0)       // it was missed first time
-    }
-
-    func testNotebookShowsOnlyTheCurrentLevel() async {
-        let notes = [
-            WrongNote(question: question("n3"), savedDay: 1, level: "N3"),
-            WrongNote(question: question("k2"), savedDay: 2, level: "2級"),
-            WrongNote(question: question("old"), savedDay: 0),   // saved before levels
-        ]
-        let store = TestStore(initialState: KankenExamFeature.State(level: .k2)) {
-            KankenExamFeature()
-        } withDependencies: {
-            $0.wrongNoteStore.load = { notes }
-            $0.date.now = Date(timeIntervalSince1970: 0)
-        }
-        store.exhaustivity = .off
-
-        await store.send(.onAppear(level: .k2, language: .ko))
-        await store.receive(\.wrongCountLoaded) { $0.wrongCount = 2 }
-        await store.send(.selectWrongNote)
-        await store.receive(\.loaded)
-        XCTAssertEqual(Set(store.state.queue.map(\.id)), ["k2", "old"])
     }
 
     func testLateLoadAfterLeavingIsIgnored() async {
@@ -164,50 +143,11 @@ final class KankenExamFeatureTests: XCTestCase {
     }
 }
 
-final class WrongNoteScheduleTests: XCTestCase {
-    private let note = WrongNote(
-        question: KankenQuestion(id: "q", type: .reading, kanjiID: 1, prompt: "p",
-                                 options: ["a", "b"], answer: "a"),
-        savedDay: 10)
-
-    func testClearsSpaceOutThenRetire() {
-        let first = note.reviewed(correct: true, today: 10)
-        XCTAssertEqual(first?.box, 1)
-        XCTAssertEqual(first?.due, 13)                 // 3 days
-        let second = first?.reviewed(correct: true, today: 13)
-        XCTAssertEqual(second?.due, 20)                // 7 days
-        XCTAssertNil(second?.reviewed(correct: true, today: 20))   // retired
-    }
-
-    func testAMissComesBackTomorrow() {
-        let missed = note.reviewed(correct: true, today: 10)?.reviewed(correct: false, today: 13)
-        XCTAssertEqual(missed?.box, 0)
-        XCTAssertEqual(missed?.due, 14)
-        XCTAssertTrue(note.isDue(on: 0))               // unscheduled = due now
-    }
-}
-
 @MainActor
-final class WeakSpotAndTimerTests: XCTestCase {
-    func testWeakSectionsAreLowestAccuracyThenUntried() {
-        var state = KankenExamFeature.State(level: .k5)
-        let sections = ExamType.kanken.sections(for: .k5)
-        let strong = sections[0], weak = sections[1], thin = sections[2]
-        state.stats = [
-            SectionStat.key(level: .k5, section: strong.id): SectionStat(attempts: 10, correct: 9),
-            SectionStat.key(level: .k5, section: weak.id): SectionStat(attempts: 10, correct: 3),
-            // Too few answers to judge — not "weak", but not untried either.
-            SectionStat.key(level: .k5, section: thin.id): SectionStat(attempts: 2, correct: 0),
-        ]
-        let picked = state.weakSections.map(\.id)
-        XCTAssertEqual(picked.first, weak.id)
-        XCTAssertEqual(picked.count, 3)
-        XCTAssertFalse(picked.contains(thin.id))
-    }
-
+final class ExamTimerTests: XCTestCase {
     func testTimeUpCountsTheRestAsUnanswered() async {
         var state = KankenExamFeature.State(level: .k5)
-        state.isMockExam = true
+        state.paper = KankenPaper.official(for: state.level)
         let store = TestStore(initialState: state) { KankenExamFeature() } withDependencies: {
             $0.date.now = Date(timeIntervalSince1970: 1_000)
         }
@@ -217,7 +157,7 @@ final class WeakSpotAndTimerTests: XCTestCase {
                            options: ["a", "b"], answer: "a", sectionID: "reading")
         }
         await store.send(.loaded(questions))
-        XCTAssertEqual(store.state.timeLimit, 3 * KankenExamFeature.secondsPerQuestion)
+        XCTAssertEqual(store.state.timeLimit, 60 * 60)
         await store.send(.timeUp)
         XCTAssertTrue(store.state.isFinished)
         XCTAssertEqual(store.state.firstTryCorrect, 0)
@@ -302,11 +242,9 @@ final class KankenPaperTests: XCTestCase {
 final class RealExamFeatureTests: XCTestCase {
     func testRealPaperScoresInPointsAndMarksOnlyAtTheEnd() async {
         var state = KankenExamFeature.State(level: .k2)
-        state.isMockExam = true
-        state.paper = KankenPaper.official(for: .k2)
+            state.paper = KankenPaper.official(for: .k2)
         let store = TestStore(initialState: state) { KankenExamFeature() } withDependencies: {
             $0.date.now = Date(timeIntervalSince1970: 1_000)
-            $0.wrongNoteStore.update = { transform in transform([]) }
         }
         store.exhaustivity = .off
         func item(_ id: String, points: Int, part: Int) -> KankenQuestion {
@@ -342,12 +280,10 @@ final class RealExamFeatureTests: XCTestCase {
         // auto-advanced — it stays revealed so the result/explanation show, and
         // the learner taps Next themselves.
         var state = KankenExamFeature.State(level: .k2)
-        state.isMockExam = true
-        state.paper = KankenPaper.official(for: .k2)
+            state.paper = KankenPaper.official(for: .k2)
         state.deferGrading = false
         let store = TestStore(initialState: state) { KankenExamFeature() } withDependencies: {
             $0.date.now = Date(timeIntervalSince1970: 1_000)
-            $0.wrongNoteStore.update = { transform in transform([]) }
         }
         store.exhaustivity = .off
         func item(_ id: String) -> KankenQuestion {
@@ -366,11 +302,9 @@ final class RealExamFeatureTests: XCTestCase {
 
     func testRealExamDefersWrittenAnswersUntilEndGrading() async {
         var state = KankenExamFeature.State(level: .k2)
-        state.isMockExam = true
-        state.paper = KankenPaper.official(for: .k2)
+            state.paper = KankenPaper.official(for: .k2)
         let store = TestStore(initialState: state) { KankenExamFeature() } withDependencies: {
             $0.date.now = Date(timeIntervalSince1970: 1_000)
-            $0.wrongNoteStore.update = { transform in transform([]) }
         }
         store.exhaustivity = .off
         func written(_ id: String) -> KankenQuestion {

@@ -83,16 +83,18 @@ private struct CardWidgetView: View {
     private func medium(_ card: StudyCard) -> some View {
         HStack(spacing: 14) {
             face(card, size: 122)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 HStack {
                     level
                     Spacer(minLength: 0)
                     nextButton
                 }
                 Spacer(minLength: 0)
-                meaning(card, size: 20)
-                readings(card, size: 14)
-                Group { if hasMemory(card) { memory(card) } else { example(card) } }.padding(.top, 5)
+                meaning(card, size: 19)
+                readings(card, size: 13)
+                // The story keeps its two lines; the Japanese font is the tallest.
+                Group { if hasMemory(card) { memory(card) } else { example(card) } }
+                    .padding(.top, 3).layoutPriority(1)
             }
         }
         .padding(16)
@@ -130,7 +132,8 @@ private struct CardWidgetView: View {
     private func tile(_ card: StudyCard, _ pop: Pop) -> some View {
         VStack(spacing: 4) {
             if hasPicture(card) { PictureView(card.glyph, size: 46, showsKanji: true) } else { PopGlyph(card.glyph, size: 44) }
-            Text(card.meaning)
+            // A tile this small has room for the first sense only.
+            Text(card.meaning.split(separator: "・").first.map(String.init) ?? card.meaning)
                 .font(.kawaii(12, weight: .bold, language: language)).foregroundStyle(ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -151,7 +154,7 @@ private struct CardWidgetView: View {
     /// would be a white blob: those keep the plain kanji.
     private var drawsPictures: Bool { renderingMode == .fullColor }
     private func hasPicture(_ card: StudyCard) -> Bool {
-        drawsPictures && PictureBook.shared.pictures[card.glyph] != nil
+        drawsPictures && PictureBook.shared.pictures.has(card.glyph)
     }
     private func hasMemory(_ card: StudyCard) -> Bool {
         hasPicture(card) || (drawsPictures && !PictureBook.shared.parts(of: card.glyph).isEmpty)
@@ -175,6 +178,7 @@ private struct CardWidgetView: View {
             Text(picture.story(language))
                 .font(.kawaii(14, weight: .bold, language: language)).foregroundStyle(ink)
                 .lineLimit(2).minimumScaleFactor(0.75)
+                .lineSpacing(language == .ja ? -3 : 0)
         } else if hasMemory(card) {
             let parts = PictureBook.shared.parts(of: card.glyph)
             HStack(spacing: 5) {

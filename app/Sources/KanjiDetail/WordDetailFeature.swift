@@ -16,9 +16,6 @@ public struct WordDetailFeature {
         public var index: Int
         public var sentences: [ExampleSentence] = []
         public var kanji: [Kanji] = []
-        /// KanjiVG stroke-order guides for the word's kanji (kanji id → path d's),
-        /// used by the word tracing grid.
-        public var strokesByID: [Int: [String]] = [:]
         /// Each contained kanji's glosses (kanji id → lang code → meaning), for
         /// the richer 한자 section (meaning + readings per kanji).
         public var glossesByID: [Int: [String: String]] = [:]
@@ -38,7 +35,7 @@ public struct WordDetailFeature {
 
     public enum Action: Equatable {
         case onAppear
-        case loaded([ExampleSentence], [Kanji], [Int: [String]], [Int: [String: String]])
+        case loaded([ExampleSentence], [Kanji], [Int: [String: String]])
         case showSibling(delta: Int)
         case kanjiTapped(Kanji)  // delegate → parent pushes the kanji detail
         case addToWordbook
@@ -67,18 +64,16 @@ public struct WordDetailFeature {
                 state.loaded = false
                 state.sentences = []
                 state.kanji = []
-                state.strokesByID = [:]
                 state.glossesByID = [:]
                 state.addedToWordbook = false
                 state.isLoading = true
                 return load(state.word.id)
 
-            case let .loaded(sentences, kanji, strokes, glosses):
+            case let .loaded(sentences, kanji, glosses):
                 state.isLoading = false
                 state.loaded = true
                 state.sentences = sentences
                 state.kanji = kanji
-                state.strokesByID = strokes
                 state.glossesByID = glosses
                 return .none
             case .kanjiTapped:
@@ -107,19 +102,17 @@ public struct WordDetailFeature {
         }
     }
 
-    /// Fetch a word's example sentences and its constituent kanji (+ strokes/glosses).
+    /// Fetch a word's example sentences and its constituent kanji (+ glosses).
     private func load(_ id: Int) -> Effect<Action> {
         .run { send in
             async let sentencesTask = dictionaryClient.sentencesForWord(id, 5)
             let kanji = (try? await dictionaryClient.kanjiForWord(id)) ?? []
-            var strokes: [Int: [String]] = [:]
             var glosses: [Int: [String: String]] = [:]
             for k in kanji {
-                strokes[k.id] = (try? await dictionaryClient.strokeOrder(k.id)) ?? []
                 glosses[k.id] = (try? await dictionaryClient.glosses(k.id)) ?? [:]
             }
             let sentences = (try? await sentencesTask) ?? []
-            await send(.loaded(sentences, kanji, strokes, glosses))
+            await send(.loaded(sentences, kanji, glosses))
         }
     }
 }

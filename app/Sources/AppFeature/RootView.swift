@@ -9,10 +9,9 @@ import SharedModels
 import SwiftUI
 import TestMode
 import Worksheet
-import WritingCanvas
 
 /// The app shell — Home at the root. Details (kanji /
-/// word / dictionary / writing) push onto a single navigation stack; study,
+/// word / dictionary) push onto a single navigation stack; study,
 /// review, and practice open as full-screen sessions; settings is a sheet.
 public struct RootView: View {
     @Bindable public var store: StoreOf<RootFeature>
@@ -145,15 +144,13 @@ private struct SessionCover: View {
         .background(Palette.background.ignoresSafeArea())
     }
 
-    /// The ✕ is context-aware for the 칸켄 hub: while playing a section it steps
-    /// back to the section list; otherwise (hub, other sessions) it closes.
     /// ✕ steps back one level rather than always leaving: out of a running
     /// section to the hub, out of a writing run to its range picker. The level
     /// and range you just set are right there, and the next run nearly always
     /// reuses them — dropping to Home would make you walk back in every time.
     private func closeTapped() {
         switch sessionStore.case {
-        case let .kanken(kanken) where kanken.isPlaying:
+        case let .kanken(kanken) where kanken.returnsToHub:
             kanken.send(.exitToHub)
         case let .practice(practice) where practice.phase != .setup:
             practice.send(.exitToSetup)
@@ -190,8 +187,6 @@ func pathDestination(_ store: StoreOf<RootFeature.Path>) -> some View {
         KanjiDetailView(store: s)
     case let .word(s):
         WordDetailView(store: s)
-    case let .writing(s):
-        KanjiWritingView(store: s)
     case let .dictionary(s):
         DictionaryPathView(store: s)
     case let .wordDictionary(s):
@@ -200,8 +195,6 @@ func pathDestination(_ store: StoreOf<RootFeature.Path>) -> some View {
         YojiDictionaryView(store: s)
     case let .yojiDetail(s):
         YojiDetailView(store: s)
-    case let .radicalDictionary(s):
-        RadicalReferenceView(store: s)
     }
 }
 
@@ -218,7 +211,7 @@ private struct KanjiListPathView: View {
         KanjiCardList(items: items, glosses: glosses, onSelect: onSelect)
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top) {
-                NavHeader(title: title, onBack: { dismiss() }) { GridToggleButton() }
+                NavHeader(title: title, onBack: { dismiss() })
                     .background(Palette.background)
             }
     }
@@ -286,7 +279,7 @@ private struct DictionaryPathView: View {
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top) {
             VStack(spacing: 10) {
-                NavHeader(title: L.kanjiDictionary[appLanguage], onBack: { dismiss() }) { GridToggleButton() }
+                NavHeader(title: L.kanjiDictionary[appLanguage], onBack: { dismiss() })
                 SearchField(text: searchBinding, placeholder: L.searchPrompt[appLanguage])
                     .padding(.horizontal, 16)
                     .readableWidth(sizeClass)
@@ -304,7 +297,6 @@ private struct DictionaryPathView: View {
 private struct WordDictionaryView: View {
     @Bindable var store: StoreOf<WordDictionaryFeature>
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
-    @AppStorage("dictGridMode") private var gridMode = false
     @AppStorage("examType") private var examType: ExamType = .kanken
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dismiss) private var dismiss
@@ -312,26 +304,18 @@ private struct WordDictionaryView: View {
     private var searchBinding: Binding<String> {
         Binding(get: { store.searchText }, set: { store.send(.searchChanged($0)) })
     }
-    private var gridColumns: [GridItem] {
-        [GridItem(.adaptive(minimum: sizeClass == .compact ? 120 : 150), spacing: 12)]
-    }
-
-    private var modeBinding: Binding<Bool> {
-        Binding(get: { store.expressions }, set: { store.send(.modeChanged($0)) })
-    }
-
     var body: some View {
         ZStack {
             Palette.background.ignoresSafeArea()
             if store.isSearching {
                 VStack(spacing: 0) {
                     if !store.kanjiResults.isEmpty { kanjiStrip }
-                    wordList(store.visibleResults)
+                    wordList(store.searchResults)
                 }
             } else {
                 VStack(spacing: 12) {
                     levelChips
-                    wordList(store.visibleWords)
+                    wordList(store.words)
                 }
             }
         }
@@ -339,19 +323,9 @@ private struct WordDictionaryView: View {
         .safeAreaInset(edge: .top) {
             VStack(spacing: 10) {
                 NavHeader(title: (store.startsSearching ? L.search : L.wordDictionary)[appLanguage],
-                          onBack: { dismiss() }) { GridToggleButton() }
-                // 단어 / 표현 split into one dictionary — the two draw from the same
-                // data, so this just filters (was two separate Home tiles).
-                Picker("", selection: modeBinding) {
-                    Text(L.words[appLanguage]).tag(false)
-                    Text(L.expressionsTab[appLanguage]).tag(true)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .readableWidth(sizeClass)
+                          onBack: { dismiss() })
                 SearchField(text: searchBinding,
-                            placeholder: (store.startsSearching ? L.searchEverything
-                                : store.expressions ? L.expressionSearchPrompt : L.wordSearchPrompt)[appLanguage],
+                            placeholder: (store.startsSearching ? L.searchEverything : L.wordSearchPrompt)[appLanguage],
                             startsFocused: store.startsSearching)
                     .padding(.horizontal, 16)
                     .readableWidth(sizeClass)
@@ -424,12 +398,6 @@ private struct WordDictionaryView: View {
             if words.isEmpty {
                 Text(L.noWordsFound[appLanguage])
                     .font(.kawaii(15)).foregroundStyle(Palette.inkSoft).padding(.top, 40)
-            } else if gridMode {
-                LazyVGrid(columns: gridColumns, spacing: 12) {
-                    ForEach(words) { word in wordGridCell(word) }
-                }
-                .padding(16)
-                .readableWidth(sizeClass)
             } else {
                 LazyVStack(spacing: 10) {
                     ForEach(words) { word in wordRow(word) }
@@ -461,31 +429,6 @@ private struct WordDictionaryView: View {
         .buttonStyle(.bouncy)
     }
 
-    /// A compact grid cell: reading (furigana) + word + meaning, each on a single
-    /// line that shrinks to fit the cell width so every card is the same height.
-    private func wordGridCell(_ word: WordEntry) -> some View {
-        Button { store.send(.wordSelected(word)) } label: {
-            VStack(spacing: 4) {
-                if !word.reading.isEmpty {
-                    Text(word.reading)
-                        .font(.kawaii(10, weight: .semibold)).foregroundStyle(Palette.inkSoft)
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                }
-                Text(word.surface)
-                    .font(.kawaiiJP(22, weight: .bold)).japaneseGlyphs().foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.4)
-                if let meaning = wordMeaningText(word, appLanguage), !meaning.isEmpty {
-                    Text(meaning)
-                        .font(.kawaii(12, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 82)
-            .padding(.vertical, 14).padding(.horizontal, 8)
-            .roundedCard()
-        }
-        .buttonStyle(.bouncy)
-    }
 }
 
 // MARK: - 사자성어(四字熟語) dictionary
@@ -619,6 +562,7 @@ private struct YojiDetailView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     headerCard
+                    if let example = store.yoji.example { exampleCard(example) }
                     if !store.kanji.isEmpty {
                         KanjiCardList(items: store.kanji, glosses: [:],
                                       onSelect: { store.send(.kanjiTapped($0)) })
@@ -664,6 +608,25 @@ private struct YojiDetailView: View {
         .frame(maxWidth: .infinity).padding(.vertical, 26).padding(.horizontal, 16)
         .roundedCard()
     }
+
+    private func exampleCard(_ example: ExampleSentence) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(L.examples[appLanguage], accent: Palette.butter)
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    RubyText(example.textJa, size: 18, highlight: store.yoji.yoji,
+                             highlightReading: store.yoji.reading)
+                    if appLanguage != .ja, let translation = example.translations[appLanguage.glossKey] {
+                        Text(translation).font(.kawaii(14, language: appLanguage))
+                            .foregroundStyle(Palette.inkSoft)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                SpeakButton(example.textJa)
+            }
+        }
+        .roundedCard()
+    }
 }
 
 // MARK: - Shared
@@ -695,13 +658,7 @@ struct KanjiCardList: View {
     var glosses: [Int: [String: String]] = [:]
     let onSelect: (Kanji) -> Void
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
-    // Shared with the dictionary header's grid/list toggle.
-    @AppStorage("dictGridMode") private var gridMode = false
     @Environment(\.horizontalSizeClass) private var sizeClass
-
-    private var gridColumns: [GridItem] {
-        [GridItem(.adaptive(minimum: sizeClass == .compact ? 112 : 138), spacing: 12)]
-    }
 
     var body: some View {
         ZStack {
@@ -710,15 +667,6 @@ struct KanjiCardList: View {
                 if items.isEmpty {
                     Text(L.noKanjiFound[appLanguage])
                         .font(.kawaii(15)).foregroundStyle(Palette.inkSoft).padding(.top, 40)
-                } else if gridMode {
-                    LazyVGrid(columns: gridColumns, spacing: 12) {
-                        ForEach(Array(items.enumerated()), id: \.element.id) { index, kanji in
-                            gridCell(kanji, tint: Palette.tint(index))
-                                .popInRow(index)
-                        }
-                    }
-                    .padding(16)
-                    .readableWidth(sizeClass)
                 } else {
                     LazyVStack(spacing: 10) {
                         ForEach(Array(items.enumerated()), id: \.element.id) { index, kanji in
@@ -734,60 +682,5 @@ struct KanjiCardList: View {
                 }
             }
         }
-    }
-
-    /// A compact grid cell: glyph tile + meaning + 음/훈 readings.
-    private func gridCell(_ kanji: Kanji, tint: (soft: Color, accent: Color)) -> some View {
-        Button { onSelect(kanji) } label: {
-            VStack(spacing: 6) {
-                PastelTile(kanji.literal, soft: tint.soft, accent: tint.accent, size: 54, fontSize: 30)
-                if let meaning = kanjiGloss(glosses[kanji.id] ?? [:], appLanguage), !meaning.isEmpty {
-                    Text(meaning)
-                        .font(.kawaii(12, weight: .bold, language: appLanguage))
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                }
-                VStack(spacing: 3) {
-                    if !kanji.onReadings.isEmpty {
-                        gridReading(L.onReading[appLanguage], kanji.onReadings, Palette.sky)
-                    }
-                    if !kanji.kunReadings.isEmpty {
-                        gridReading(L.kunReading[appLanguage], kanji.kunReadingsForDisplay, Palette.mint)
-                    }
-                }
-            }
-            // Uniform min height + top alignment so cards line up whether a kanji
-            // has one reading row or two.
-            .frame(maxWidth: .infinity, minHeight: 108, alignment: .top)
-            .padding(.vertical, 14).padding(.horizontal, 6)
-            .roundedCard()
-        }
-        .buttonStyle(.bouncy)
-    }
-
-    /// A tiny 음/훈 reading line for a grid cell (label chip + truncated reading).
-    private func gridReading(_ label: String, _ readings: [String], _ accent: Color) -> some View {
-        HStack(spacing: 4) {
-            Text(label)
-                .font(.kawaii(9, weight: .bold)).foregroundStyle(Palette.inkSoft)
-                .padding(.horizontal, 5).padding(.vertical, 1).background(Palette.surface).clipShape(Capsule())
-                .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
-            Text(readings.prefix(3).joined(separator: "、"))
-                .font(.kawaiiJP(11, weight: .semibold)).foregroundStyle(Palette.inkSoft)
-                .lineLimit(1).minimumScaleFactor(0.6)
-        }
-    }
-}
-
-/// The dictionary header's grid/list toggle — round button bound to the shared
-/// `dictGridMode` flag.
-struct GridToggleButton: View {
-    @AppStorage("dictGridMode") private var gridMode = false
-    @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
-    var body: some View {
-        CircleButton(gridMode ? "list.bullet" : "square.grid.2x2", size: 34) {
-            withAnimation(.easeInOut(duration: 0.2)) { gridMode.toggle() }
-        }
-        .accessibilityLabel(gridMode ? L.showAsList[appLanguage] : L.showAsGrid[appLanguage])
     }
 }

@@ -4,8 +4,8 @@ import SharedModels
 import SwiftUI
 import WritingCanvas
 
-/// The exam hub screen: the level's 大問 list, a mock paper and the 오답노트,
-/// and — once one is picked — the question player. Readings can be typed and
+/// The exam hub screen: the level's 大問 list and, once one is
+/// picked, the question player. Also the mock paper with its briefing. Readings can be typed and
 /// 書き取り written by hand, the way the real 漢検 is answered.
 public struct KankenExamView: View {
     @Bindable public var store: StoreOf<KankenExamFeature>
@@ -27,12 +27,10 @@ public struct KankenExamView: View {
         self.store = store
     }
 
-    private var answerMode: ExamAnswerMode { examType == .kanken ? kankenAnswerMode : jlptAnswerMode }
+    private var answerMode: ExamAnswerMode { store.writesByHand ? .write : examType == .kanken ? kankenAnswerMode : jlptAnswerMode }
     private var answerModeBinding: Binding<ExamAnswerMode> {
         examType == .kanken ? $kankenAnswerMode : $jlptAnswerMode
     }
-    /// Anything other than 選ぶ: the hint applies and answers aren't multiple choice.
-    private var writeMode: Bool { answerMode != .choose }
 
     public var body: some View {
         ZStack {
@@ -47,9 +45,9 @@ public struct KankenExamView: View {
         }
         .task { store.send(.onAppear(level: store.level, language: appLanguage)) }
         .sensoryFeedback(trigger: store.chosen) { _, new in
-            // The real-format paper is marked only at the end; a buzz per
+            // A paper marked at the end stays silent; a buzz per
             // answer would mark it as it goes.
-            guard new != nil, !(store.isRealExam && deferGrading) else { return nil }
+            guard new != nil, !store.gradesAtEnd else { return nil }
             return store.isCorrect ? .success : .error
         }
     }
@@ -61,11 +59,9 @@ public struct KankenExamView: View {
             VStack(spacing: 14) {
                 header
                 answerModeCard
-                weakMixCard
                 ForEach(Array(examType.sections(for: store.level).enumerated()), id: \.element.id) { i, section in
                     sectionCard(section, tint: Palette.tint(i))
                 }
-                wrongNoteCard
             }
             .frame(maxWidth: .infinity)
             .padding(16)
@@ -76,8 +72,8 @@ public struct KankenExamView: View {
 
     // MARK: - Real exam briefing
 
-    /// Shown before the official-format sitting starts (launched from Home): the
-    /// paper's layout, the grading-method choice, and Start.
+    /// Shown before the official-format sitting starts (launched from Home): its
+    /// points, pass mark and time, the grading-method choice, and Start.
     private func realExamIntro(_ paper: KankenPaper) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -105,61 +101,67 @@ public struct KankenExamView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                VStack(spacing: 4) {
-                    ForEach(paper.parts) { part in
-                        HStack(spacing: 8) {
-                            Text(paper.numeral(part.index))
-                                .font(.kawaiiJP(12, weight: .bold)).foregroundStyle(Palette.inkSoft)
-                                .frame(width: 26, alignment: .leading)
-                            Text(part.title)
-                                .font(.kawaiiJP(13, weight: .bold)).japaneseGlyphs().foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                            Spacer(minLength: 6)
-                            Text("\(part.points)×\(part.count) = \(part.maxPoints)")
-                                .font(.kawaii(12)).monospacedDigit().foregroundStyle(Palette.inkSoft)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity)
-                .background(Palette.background)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                // Grading choice, right where you start the sitting.
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(L.gradeMode[appLanguage])
-                            .font(.kawaii(13, weight: .bold, language: appLanguage))
-                            .foregroundStyle(Palette.inkSoft)
-                        Spacer()
-                        Picker(L.gradeMode[appLanguage], selection: $deferGrading) {
-                            Text(L.gradeModeInstant[appLanguage]).tag(false)
-                            Text(L.gradeModeEnd[appLanguage]).tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(maxWidth: 220)
-                    }
-                    Text(L.gradeModeHint[appLanguage])
-                        .font(.kawaii(12, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .roundedCard(padding: 14)
-
-                Button { store.send(.selectRealExam(deferGrading: deferGrading)) } label: {
-                    Text(L.realExamStart[appLanguage])
-                        .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(Palette.ink)
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.bouncy)
+                gradingChoice
+                startButton(L.realExamStart[appLanguage]) { store.send(.selectRealExam(deferGrading: deferGrading)) }
             }
             .frame(maxWidth: .infinity)
             .padding(16)
             .readableWidth(sizeClass)
         }
         .scrollIndicators(.hidden)
+    }
+
+    /// Check every answer straight away, or sit the paper through like the real one.
+    private var gradingChoice: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L.gradeMode[appLanguage])
+                .font(.kawaii(15, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
+            gradingOption(L.gradeModeInstant[appLanguage], L.gradeModeInstantSub[appLanguage],
+                          icon: "checkmark.bubble.fill", selected: !deferGrading) { deferGrading = false }
+            gradingOption(L.gradeModeEnd[appLanguage], L.gradeModeEndSub[appLanguage],
+                          icon: "timer", selected: deferGrading) { deferGrading = true }
+        }
+    }
+
+    private func gradingOption(_ title: String, _ detail: String, icon: String, selected: Bool,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.ink)
+                    .frame(width: 30).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
+                    Text(detail).font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(selected ? Palette.accent : Palette.inkSoft.opacity(0.5))
+                    .accessibilityHidden(true)
+            }
+            .padding(14)
+            .background(Palette.card)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(selected ? Palette.accent : Palette.line, lineWidth: selected ? 2 : 1))
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.bouncy)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func startButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(.white)
+                .frame(maxWidth: .infinity).padding(.vertical, 14)
+                .background(Palette.ink)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.bouncy)
     }
 
     /// JLPT has no pass mark for this part alone, so its line is only a target.
@@ -217,9 +219,6 @@ public struct KankenExamView: View {
                 .contentShape(Capsule())
             }
             .accessibilityLabel("\(L.examLevelPicker[appLanguage]): \(store.level.label)")
-            Text(L.kankenHubSubtitle[appLanguage])
-                .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 8).padding(.bottom, 4)
@@ -239,11 +238,6 @@ public struct KankenExamView: View {
                 }
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 220)
-            }
-            if writeMode {
-                Text(L.answerModeHint[appLanguage])
-                    .font(.kawaii(12, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .roundedCard(padding: 14)
@@ -272,110 +266,15 @@ public struct KankenExamView: View {
                             .foregroundStyle(Palette.inkSoft)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(section.instruction(appLanguage))
-                        .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 0)
-                accuracyBadge(store.state.stat(for: section))
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.inkSoft)
             }
             .roundedCard()
         }
         .buttonStyle(.bouncy)
-    }
-
-    /// First-try accuracy for a section, coloured against the pass line.
-    @ViewBuilder
-    private func accuracyBadge(_ stat: SectionStat?) -> some View {
-        if let stat, stat.attempts > 0 {
-            let percent = Int((stat.accuracy * 100).rounded())
-            let good = stat.accuracy >= examType.passRatio(for: store.level)
-            VStack(spacing: 1) {
-                Text("\(percent)%")
-                    .font(.kawaii(15, weight: .bold)).monospacedDigit()
-                    .foregroundStyle(good ? Palette.mintDeep : Palette.coralDeep)
-                Text(L.questionCount(stat.attempts, appLanguage))
-                    .font(.kawaii(10)).monospacedDigit().foregroundStyle(Palette.inkSoft)
-            }
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    /// 약점 집중 — a mixed drill over the lowest-scoring sections.
-    private var weakMixCard: some View {
-        let weak = store.state.weakSections
-        let tried = weak.contains { store.state.stat(for: $0) != nil }
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 14) {
-                Image(systemName: "scope").accessibilityHidden(true)
-                    .font(.system(size: 19, weight: .bold)).foregroundStyle(Palette.ink)
-                    .frame(width: 44, height: 44)
-                    .background(Palette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(L.weakMix[appLanguage])
-                        .font(.kawaii(17, weight: .bold)).foregroundStyle(Palette.ink)
-                    Text(tried ? L.weakMixSub[appLanguage] : L.weakMixEmpty[appLanguage])
-                        .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            if tried {
-                // Which sections the drill will mix, weakest first.
-                FlowChips(items: weak.map { section in
-                    let stat = store.state.stat(for: section)
-                    let score = stat.map { "\(Int(($0.accuracy * 100).rounded()))%" } ?? L.notTriedYet[appLanguage]
-                    return "\(section.jaTitle) \(score)"
-                })
-                Button { store.send(.selectWeakMix) } label: {
-                    Text(L.weakMixStart[appLanguage])
-                        .font(.kawaii(15, weight: .bold, language: appLanguage)).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .background(Palette.ink).clipShape(Capsule())
-                }
-                .buttonStyle(.bouncy)
-            }
-        }
-        .roundedCard()
-    }
-
-
-    private var wrongNoteCard: some View {
-        Button { store.send(.selectWrongNote) } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "exclamationmark.bubble.fill")
-                    .font(.system(size: 19, weight: .bold)).foregroundStyle(Palette.ink)
-                    .frame(width: 44, height: 44)
-                    .background(Palette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(L.wrongNote[appLanguage])
-                        .font(.kawaii(17, weight: .bold)).foregroundStyle(Palette.ink)
-                    Text(store.wrongCount == 0 ? L.wrongNoteDesc[appLanguage]
-                                               : store.wrongDue > 0
-                                                 ? "\(L.wrongDueToday[appLanguage]) \(store.wrongDue) · \(L.wrongNoteSpaced[appLanguage])"
-                                                 : L.wrongNoteSpaced[appLanguage])
-                        .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                if store.wrongCount > 0 {
-                    Text("\(store.wrongCount)")
-                        .font(.kawaii(14, weight: .bold)).monospacedDigit().foregroundStyle(.white)
-                        .padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(Palette.accent).clipShape(Capsule())
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.inkSoft)
-                }
-            }
-            .roundedCard()
-        }
-        .buttonStyle(.bouncy)
-        .disabled(store.wrongCount == 0)
     }
 
     // MARK: - Player
@@ -456,7 +355,7 @@ public struct KankenExamView: View {
                 .tint(Palette.accent)
         }
         .roundedCard()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     /// Remaining time on a mock paper; turns red in the last minute.
@@ -475,11 +374,11 @@ public struct KankenExamView: View {
             // The directive in Japanese, as the real paper prints it, with the
             // learner-language gloss beneath so it is still understood.
             VStack(spacing: 3) {
-                Text(ExamSection.japaneseDirective(for: item.sectionID, type: item.type))
+                Text(matchingKana(ExamSection.japaneseDirective(for: item.sectionID, type: item.type), focus: item.focus))
                     .font(.kawaiiJP(14, weight: .bold)).japaneseGlyphs().foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(item.label ?? item.type.instruction(appLanguage))
+                Text(matchingKana(item.label ?? item.type.instruction(appLanguage), focus: item.focus))
                     .font(.kawaii(12, language: appLanguage)).foregroundStyle(Palette.inkSoft)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -546,12 +445,12 @@ public struct KankenExamView: View {
         Group {
             if canType(item) {
                 TypedReadingAnswer(answer: item.answer, chosen: store.chosen, language: appLanguage,
-                                   submitTitle: (store.isRealExam && deferGrading) ? L.next[appLanguage] : nil) {
+                                   submitTitle: store.gradesAtEnd ? L.next[appLanguage] : nil) {
                     store.send(.chose($0))
                 }
             } else if canHandwrite(item) {
-                if store.isRealExam, deferGrading {
-                    // Real exam, "grade at the end": write it and move on; it's
+                if store.gradesAtEnd {
+                    // "Grade at the end": write it and move on; it's
                     // self-marked after the whole sitting.
                     HandwrittenAnswer(answer: item.answer, answered: false, language: appLanguage,
                                       deferred: true, submitTitle: L.next[appLanguage],
@@ -647,20 +546,14 @@ public struct KankenExamView: View {
     @ViewBuilder
     private var resultCard: some View {
         VStack(spacing: 16) {
-            if store.isWrongNote {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 48)).foregroundStyle(Palette.mint)
-                Text(L.wrongNoteCleared[appLanguage])
-                    .font(.kawaii(18, weight: .bold)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center)
-            } else if store.isMockExam {
+            if store.isRealExam {
                 if let limit = store.timeLimit, store.elapsedSeconds >= limit {
                     Label(L.timeUp[appLanguage], systemImage: "timer")
                         .font(.kawaii(13, weight: .bold, language: appLanguage))
                         .foregroundStyle(Palette.pinkDeep)
                         .multilineTextAlignment(.center)
                 }
-                mockResult
+                realResult
             } else {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 48)).foregroundStyle(Palette.mint)
@@ -670,11 +563,6 @@ public struct KankenExamView: View {
                         "\(Int((store.scoreRatio * 100).rounded()))%  (\(store.firstTryCorrect)/\(store.total))")
                 statRow(L.examElapsed[appLanguage], L.clock(store.elapsedSeconds))
             }
-            if !store.isWrongNote, store.firstTryCorrect < store.total {
-                Text(L.examMissedCount[appLanguage])
-                    .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                    .multilineTextAlignment(.center)
-            }
             HStack(spacing: 12) {
                 Button { store.send(.restart) } label: {
                     Text(L.quizAgain[appLanguage])
@@ -683,8 +571,8 @@ public struct KankenExamView: View {
                         .background(Palette.ink).clipShape(Capsule())
                 }
                 .buttonStyle(.bouncy)
-                Button { store.send(.exitToHub) } label: {
-                    Text(L.backToHub[appLanguage])
+                Button(action: leave) {
+                    Text((store.returnsToHub ? L.backToHub : L.close)[appLanguage])
                         .font(.kawaii(16, weight: .bold)).foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity).padding(.vertical, 13)
                         .background(Palette.card).clipShape(Capsule())
@@ -695,14 +583,6 @@ public struct KankenExamView: View {
         }
         .frame(maxWidth: .infinity).padding(.vertical, 28).padding(.horizontal, 4)
         .roundedCard().padding(16)
-    }
-
-    private var mockResult: some View {
-        let percent = Int((store.scoreRatio * 100).rounded())
-        let passPercent = Int((store.passRatio * 100).rounded())
-        return Group {
-            if store.isRealExam { realResult } else { shortMockResult(percent, passPercent) }
-        }
     }
 
     /// A real-format paper's result: points out of the paper's total against
@@ -806,53 +686,6 @@ public struct KankenExamView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    private func shortMockResult(_ percent: Int, _ passPercent: Int) -> some View {
-        VStack(spacing: 14) {
-            Text(L.examMockDone[appLanguage])
-                .font(.kawaii(16, weight: .bold, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-            ZStack {
-                Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 12)
-                Circle()
-                    .trim(from: 0, to: store.scoreRatio)
-                    .stroke(store.passed ? Palette.mint : Palette.coral,
-                            style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                VStack(spacing: 2) {
-                    Text("\(percent)%")
-                        .font(.kawaii(34, weight: .bold)).monospacedDigit().foregroundStyle(Palette.ink)
-                    Text("\(store.firstTryCorrect) / \(store.total)")
-                        .font(.kawaii(13, weight: .bold)).monospacedDigit().foregroundStyle(Palette.inkSoft)
-                }
-            }
-            .frame(width: 150, height: 150)
-            .accessibilityElement(children: .combine)
-
-            Text(store.passed ? L.examPassed[appLanguage]
-                              : L.belowPassLine(max(0, passPercent - percent), appLanguage))
-                .font(.kawaii(17, weight: .bold, language: appLanguage))
-                .foregroundStyle(store.passed ? Palette.mintDeep : Palette.coralDeep)
-                .multilineTextAlignment(.center)
-
-            VStack(spacing: 6) {
-                statRow(ExamType.current.hasOfficialPassLine ? L.examPassLine[appLanguage]
-                                                             : L.examGuideLine[appLanguage],
-                        "\(passPercent)%")
-                statRow(L.examElapsed[appLanguage], L.clock(store.elapsedSeconds))
-            }
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text(L.examBySection[appLanguage])
-                    .font(.kawaii(14, weight: .bold, language: appLanguage)).foregroundStyle(Palette.ink)
-                ForEach(store.sectionTallies) { tally in
-                    sectionBar(tally)
-                }
-            }
-            .padding(14)
-            .background(Palette.background)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-    }
-
     private func sectionBar(_ tally: KankenExamFeature.SectionTally) -> some View {
         let ratio = tally.total > 0 ? Double(tally.correct) / Double(tally.total) : 0
         return VStack(alignment: .leading, spacing: 4) {
@@ -861,14 +694,9 @@ public struct KankenExamView: View {
                     .font(.kawaiiJP(14, weight: .bold)).japaneseGlyphs().foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer()
-                if let earned = tally.earnedPoints, let worth = tally.maxPoints {
-                    Text("\(earned)/\(worth)\(L.points[appLanguage])")
-                        .font(.kawaii(13, weight: .bold, language: appLanguage)).monospacedDigit()
-                        .foregroundStyle(Palette.inkSoft)
-                } else {
-                    Text("\(tally.correct)/\(tally.total)")
-                        .font(.kawaii(13, weight: .bold)).monospacedDigit().foregroundStyle(Palette.inkSoft)
-                }
+                Text("\(tally.earnedPoints)/\(tally.maxPoints)\(L.points[appLanguage])")
+                    .font(.kawaii(13, weight: .bold, language: appLanguage)).monospacedDigit()
+                    .foregroundStyle(Palette.inkSoft)
             }
             ProgressView(value: ratio)
                 .tint(ratio >= store.passRatio ? Palette.mint : Palette.coral)
@@ -889,13 +717,13 @@ public struct KankenExamView: View {
 
     private var emptyCard: some View {
         VStack(spacing: 14) {
-            Image(systemName: store.isWrongNote ? "checkmark.seal.fill" : "tray")
-                .font(.system(size: 44)).foregroundStyle(store.isWrongNote ? Palette.mint : Palette.inkSoft)
-            Text(store.isWrongNote ? L.wrongNoteEmpty[appLanguage] : L.kankenSectionEmpty[appLanguage])
+            Image(systemName: "tray")
+                .font(.system(size: 44)).foregroundStyle(Palette.inkSoft)
+            Text(L.kankenSectionEmpty[appLanguage])
                 .font(.kawaii(16, language: appLanguage)).foregroundStyle(Palette.inkSoft)
                 .multilineTextAlignment(.center)
-            Button { store.send(.exitToHub) } label: {
-                Text(L.backToHub[appLanguage])
+            Button(action: leave) {
+                Text((store.returnsToHub ? L.backToHub : L.close)[appLanguage])
                     .font(.kawaii(15, weight: .bold)).foregroundStyle(Palette.ink)
                     .padding(.horizontal, 22).padding(.vertical, 12)
                     .background(Palette.card).clipShape(Capsule())
@@ -907,24 +735,7 @@ public struct KankenExamView: View {
         .roundedCard().padding(16)
     }
 
-}
-
-/// Small wrapping chips — the weak-spot sections.
-private struct FlowChips: View {
-    let items: [String]
-    var body: some View {
-        FlowLayout(spacing: 6) {
-            ForEach(items, id: \.self) { item in
-                Text(item)
-                    .font(.kawaiiJP(13, weight: .bold)).japaneseGlyphs()
-                    .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Palette.surface)
-                    .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
-                    .clipShape(Capsule())
-            }
-        }
-    }
+    private func leave() { store.send(store.returnsToHub ? .exitToHub : .closeTapped) }
 }
 
 /// A minimal left-to-right wrapping layout.

@@ -44,6 +44,13 @@ final class QuizItemUnderlineTests: XCTestCase {
     }
 }
 
+final class InstructionKanaTests: XCTestCase {
+    func testTheInstructionNamesTheKanaThatIsUnderlined() {
+        XCTAssertEqual(matchingKana("次の──線のカタカナを漢字に直せ。", focus: "ひと"), "次の──線のひらがなを漢字に直せ。")
+        XCTAssertEqual(matchingKana("次の──線のカタカナを漢字に直せ。", focus: "ヒト"), "次の──線のカタカナを漢字に直せ。")
+    }
+}
+
 final class AdvancedKankenSectionTests: XCTestCase {
     func testPreFirstSectionsMatchOfficialPaperOrder() {
         let sections = ExamType.kanken.sections(for: .kPre1)

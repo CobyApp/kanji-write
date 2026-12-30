@@ -4,14 +4,10 @@ import SharedModels
 import SwiftUI
 
 /// 오늘의 복습 — the daily spaced-repetition quiz. Same answering UI as the exam
-/// hub: labelled options, typed readings and handwritten 書き取り in 직접 쓰기
-/// mode, and misses filed into the 오답노트.
+/// hub: labelled options. Misses come back until they are cleared.
 public struct QuizView: View {
     @Bindable public var store: StoreOf<QuizFeature>
     @AppStorage("appLanguage") private var appLanguage: AppLanguage = .en
-    @AppStorage("examWriteMode") private var writeMode = false
-    // Stamped when a quiz finishes so Home knows today's quiz is done.
-    @AppStorage("lastQuizDay") private var lastQuizDay = -1
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -27,9 +23,6 @@ public struct QuizView: View {
         .navigationTitle(L.quiz[appLanguage])
         .navigationBarTitleDisplayMode(.inline)
         .task { store.send(.onAppear(language: appLanguage)) }
-        .onChange(of: store.isFinished) { _, finished in
-            if finished { lastQuizDay = store.today }
-        }
         .sensoryFeedback(trigger: store.chosen) { _, new in
             guard new != nil else { return nil }
             return store.isCorrect ? .success : .error
@@ -118,23 +111,10 @@ public struct QuizView: View {
         }
     }
 
-    @ViewBuilder
     private func answerArea(_ item: QuizItem) -> some View {
-        Group {
-            if writeMode, item.kind == "reading", ExamKana.isKanaOnly(item.answer) {
-                TypedReadingAnswer(answer: item.answer, chosen: store.chosen, language: appLanguage) {
-                    store.send(.chose($0))
-                }
-            } else if writeMode, item.kind == "orthography" {
-                HandwrittenAnswer(answer: item.answer, answered: store.answered, language: appLanguage) {
-                    store.send(.chose($0 ? item.answer : ExamKana.selfMarkedWrong))
-                }
-            } else {
-                ExamOptionList(options: item.options, answer: item.answer, chosen: store.chosen,
-                               isReading: item.kind == "reading", language: appLanguage) {
-                    store.send(.chose($0))
-                }
-            }
+        ExamOptionList(options: item.options, answer: item.answer, chosen: store.chosen,
+                       isReading: item.kind == "reading", language: appLanguage) {
+            store.send(.chose($0))
         }
         .id(store.attempt)
     }
@@ -152,11 +132,6 @@ public struct QuizView: View {
                 .foregroundStyle(ratio >= 0.7 ? Palette.mintDeep : Palette.coralDeep)
             Text("\(L.quizFirstTry[appLanguage]) · \(firstTry) / \(store.totalItems)")
                 .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-            if firstTry < store.totalItems, !store.isReplay {
-                Text(L.examMissedCount[appLanguage])
-                    .font(.kawaii(13, language: appLanguage)).foregroundStyle(Palette.inkSoft)
-                    .multilineTextAlignment(.center)
-            }
             ExamPrimaryButton(title: L.quizAgain[appLanguage], language: appLanguage) {
                 store.send(.restart)
             }

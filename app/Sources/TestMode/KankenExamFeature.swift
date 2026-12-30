@@ -4,38 +4,24 @@ import Foundation
 import SharedModels
 
 /// The exam-question hub: real-exam-shaped practice organized by the exam's 大問
-/// sections. From the hub the learner picks a section to drill, sits a mock
-/// paper, or opens the 오답노트 (wrong-answer notebook).
+/// sections. The learner picks a section to drill, or sits a mock paper.
 ///
 /// * A section drill is a mastery loop — wrong answers requeue until cleared.
 /// * A mock paper is sat once through, like the real thing, and scored against
 ///   the level's pass line, per 大問.
-/// * Every first miss is saved to the 오답노트 under the current level; clearing
-///   a note in 오답노트 mode removes it.
 @Reducer
 public struct KankenExamFeature {
     @ObservableState
     public struct State: Equatable {
         public var level: ExamLevel
         public var language: AppLanguage
-        /// Count of saved 오답노트 entries at this level (badge on the hub).
-        public var wrongCount = 0
-        /// Of those, how many are due for review today.
-        public var wrongDue = 0
-        public var today = 0
-        /// First-try accuracy per section, keyed by `SectionStat.key`.
-        public var stats: [String: SectionStat] = [:]
 
-        // Session state — nil `activeSection` and not `isWrongNote` means the hub.
+        // Session state — nil `activeSection` and nil `paper` means the hub.
         public var activeSection: ExamSection?
-        public var isWrongNote = false
-        /// A full paper: every playable 大問 of this level, in paper order.
-        public var isMockExam = false
-        /// A drill over the learner's weakest sections, mixed together.
-        public var isWeakMix = false
-        /// A real-format paper (漢検, or the JLPT 文字・語彙 part): every 大問 at its official size and
-        /// points, the official sitting time and pass mark. Set only while one
-        /// is being sat (it is also a mock paper, so `isMockExam` is true).
+        /// Kanji answers are written by hand whatever the answer setting says.
+        public var writesByHand = false
+        /// The mock paper being sat (漢検, or the JLPT 文字・語彙 part): every 大問 at its
+        /// official size and points, the official sitting time and pass mark.
         public var paper: KankenPaper?
         /// Real exam grading method: true = mark everything at the end (the real
         /// sitting), false = check each question as you go. Chosen in the
@@ -47,7 +33,6 @@ public struct KankenExamFeature {
         public var sessionItems: [KankenQuestion] = []
         public var total = 0
         public var mastered = 0
-        public var missed: Set<String> = []
         public var chosen: String?
         public var isLoading = false
         public var started = false
@@ -82,8 +67,11 @@ public struct KankenExamFeature {
             self.language = language
         }
 
-        /// True while a section / 오답노트 session is running (vs. the hub).
-        public var isPlaying: Bool { activeSection != nil || isWrongNote || isMockExam || isWeakMix }
+        /// True while a section or a paper is running (vs. the hub).
+        public var isPlaying: Bool { activeSection != nil || isRealExam }
+        /// Closing a section goes back to the section list; what Home opens directly
+        /// (a paper, sentence writing) goes back to Home.
+        public var returnsToHub: Bool { activeSection != nil && !writesByHand }
         public var current: KankenQuestion? { queue.first }
         public var isFinished: Bool { started && total > 0 && queue.isEmpty && !isGrading }
         /// The written answer being self-marked, and how far through grading.
@@ -93,48 +81,29 @@ public struct KankenExamFeature {
         public var isCorrect: Bool { chosen == current?.answer }
         /// Section title shown in the session header.
         public var sessionTitle: String {
-            if isWrongNote { return L.wrongNote[language] }
             if let paper {
                 guard let index = current?.partIndex, paper.parts.indices.contains(index)
                 else { return L.realExam[language] }
                 let part = paper.parts[index]
                 return "\(paper.numeral(index))　\(part.title)"
             }
-            if isMockExam { return L.mockExam[language] }
-            if isWeakMix { return L.weakMix[language] }
-            return activeSection.map { "\($0.numeral)　\($0.jaTitle)" } ?? ""
+            return activeSection.map { $0.numeral.isEmpty ? $0.jaTitle : "\($0.numeral)　\($0.jaTitle)" } ?? ""
         }
         /// The number shown against `total` in the header: questions answered on
         /// a mock paper (no retries there), questions cleared in a drill.
-        public var progressCount: Int { isMockExam ? total - queue.count : mastered }
+        public var progressCount: Int { isRealExam ? total - queue.count : mastered }
 
         public var firstTryCorrect: Int { firstTry.values.filter { $0 }.count }
 
-        public func stat(for section: ExamSection) -> SectionStat? {
-            stats[SectionStat.key(level: level, section: section.id)]
-        }
-
-        /// The sections to drill in a weak-spot session: the lowest first-try
-        /// accuracy among those tried at least five times, then any not yet
-        /// tried at all — up to three.
-        public var weakSections: [ExamSection] {
-            let playable = level.exam.sections(for: level).filter(\.available)
-            let tried = playable
-                .compactMap { section in stat(for: section).map { (section, $0) } }
-                .filter { $0.1.attempts >= 5 }
-                .sorted { $0.1.accuracy < $1.1.accuracy }
-                .map(\.0)
-            let untried = playable.filter { stat(for: $0) == nil }
-            return Array((tried + untried).prefix(3))
-        }
         public var scoreRatio: Double {
             total > 0 ? Double(firstTryCorrect) / Double(total) : 0
         }
         public var passRatio: Double { level.exam.passRatio(for: level) }
-        public var passed: Bool {
-            paper != nil ? earnedPoints >= passPoints : scoreRatio >= passRatio
-        }
+        public var passed: Bool { earnedPoints >= passPoints }
         public var isRealExam: Bool { paper != nil }
+        /// A mock paper marked only once it is over. Everything else shows the right
+        /// answer after each question.
+        public var gradesAtEnd: Bool { isRealExam && deferGrading }
 
         /// Points scored on a real-format paper: each 大問's points for every
         /// question right on the first (and only) try.
@@ -177,14 +146,9 @@ public struct KankenExamFeature {
             var earned: [String: Int] = [:]
             var worth: [String: Int] = [:]
             for item in sessionItems {
-                // A real-format paper is scored per 大問, and one section can
-                // answer several 大問 (10級 has three reading ones).
-                let key: String
-                if let part = item.partIndex {
-                    key = "p\(part)"
-                } else {
-                    key = item.sectionID ?? ""
-                }
+                // Scored per 大問: one section can answer several of them
+                // (10級 has three reading ones).
+                let key = "p\(item.partIndex ?? 0)"
                 if count[key] == nil { order.append(key) }
                 let points = item.points ?? 1
                 count[key, default: 0] += 1
@@ -194,17 +158,12 @@ public struct KankenExamFeature {
                     earned[key, default: 0] += points
                 }
             }
-            let real = isRealExam
-            var tallies: [SectionTally] = []
-            for key in order {
-                let earnedPoints: Int? = real ? earned[key, default: 0] : nil
-                let maxPoints: Int? = real ? worth[key, default: 0] : nil
-                tallies.append(SectionTally(
+            return order.map { key in
+                SectionTally(
                     id: key, title: sectionTitles[key] ?? key,
                     correct: right[key, default: 0], total: count[key, default: 0],
-                    earnedPoints: earnedPoints, maxPoints: maxPoints))
+                    earnedPoints: earned[key, default: 0], maxPoints: worth[key, default: 0])
             }
-            return tallies
         }
     }
 
@@ -213,24 +172,16 @@ public struct KankenExamFeature {
         public let title: String
         public let correct: Int
         public let total: Int
-        /// Real-format papers only: points scored and available in this 大問.
-        public var earnedPoints: Int?
-        public var maxPoints: Int?
+        /// Points scored and available in this 大問.
+        public let earnedPoints: Int
+        public let maxPoints: Int
     }
 
     public enum Action: Equatable {
         case onAppear(level: ExamLevel, language: AppLanguage)
         case levelChanged(ExamLevel)
-        case wrongCountLoaded(Int)
-        case wrongDueLoaded(Int)
-        case statsLoaded([String: SectionStat])
-        case selectWeakMix
         case timeUp
         case selectSection(ExamSection)
-        case selectWrongNote
-        case selectMockExam(perSection: Int)
-        /// Show the pre-exam briefing before the official-format sitting.
-        case showRealExamIntro
         /// Sit the level's paper in its official format. `deferGrading` carries
         /// the briefing's grading-method choice into the session.
         case selectRealExam(deferGrading: Bool)
@@ -248,14 +199,7 @@ public struct KankenExamFeature {
 
     enum CancelID { case load, timer }
 
-    /// Seconds per question on a mock paper — the real 漢検 pace (60 minutes
-    /// for a 2級 paper of about 130 answers is ~28s each).
-    static let secondsPerQuestion = 30
-
     @Dependency(\.dictionaryClient) var dictionaryClient
-    @Dependency(\.wrongNoteStore) var wrongNoteStore
-    @Dependency(\.sectionStatsStore) var sectionStatsStore
-    @Dependency(\.studyLogStore) var studyLogStore
     @Dependency(\.date) var date
 
     public init() {}
@@ -266,55 +210,15 @@ public struct KankenExamFeature {
             case let .onAppear(level, language):
                 state.level = level
                 state.language = language
-                state.today = Int(date.now.timeIntervalSince1970 / 86_400)
-                return .merge(refreshWrongCount(level: level, today: state.today), loadStats())
+                return .none
 
             case let .levelChanged(level):
-                guard level != state.level else { return .none }
                 state.level = level
-                return refreshWrongCount(level: level, today: state.today)
-
-            case let .wrongCountLoaded(count):
-                state.wrongCount = count
                 return .none
-
-            case let .wrongDueLoaded(count):
-                state.wrongDue = count
-                return .none
-
-            case let .statsLoaded(stats):
-                state.stats = stats
-                return .none
-
-            case .selectWeakMix:
-                let sections = state.weakSections
-                guard !sections.isEmpty else { return .none }
-                state.paper = nil
-                state.isWeakMix = true
-                state.isMockExam = false
-                state.activeSection = nil
-                state.isWrongNote = false
-                state.isLoading = true
-                state.started = false
-                state.sectionTitles = Dictionary(
-                    sections.map { ($0.id, "\($0.numeral)　\($0.jaTitle)") },
-                    uniquingKeysWith: { first, _ in first })
-                let level = state.level
-                let language = state.language
-                return .run { send in
-                    var all: [KankenQuestion] = []
-                    for section in sections {
-                        let built = try? await questions(
-                            for: section, level: level, language: language, perSection: 7)
-                        all.append(contentsOf: built ?? [])
-                    }
-                    await send(.loaded(all.shuffled()))
-                }
-                .cancellable(id: CancelID.load, cancelInFlight: true)
 
             case .timeUp:
                 // Time's up on a mock paper: whatever is left counts as unanswered.
-                guard state.isMockExam, !state.queue.isEmpty else { return .none }
+                guard state.isRealExam, !state.queue.isEmpty else { return .none }
                 for item in state.queue where state.firstTry[item.id] == nil {
                     state.firstTry[item.id] = false
                 }
@@ -325,53 +229,12 @@ public struct KankenExamFeature {
                 state.isGrading = !state.pending.isEmpty
                 return .none
 
-            case let .selectMockExam(perSection):
-                state.paper = nil
-                state.isMockExam = true
-                state.activeSection = nil
-                state.isWrongNote = false
-                state.isWeakMix = false
-                state.isLoading = true
-                state.started = false
-                let level = state.level
-                let language = state.language
-                // Paper order, not shuffled: a sitting works through its 大問 one
-                // after another, and keeping that makes the practice feel like
-                // the exam rather than a shuffled quiz.
-                let sections = level.exam.sections(for: level).filter(\.available)
-                state.sectionTitles = Dictionary(
-                    sections.map { ($0.id, "\($0.numeral)　\($0.jaTitle)") },
-                    uniquingKeysWith: { first, _ in first })
-                return .run { send in
-                    var all: [KankenQuestion] = []
-                    for section in sections {
-                        let built = try? await questions(
-                            for: section, level: level, language: language,
-                            perSection: perSection)
-                        all.append(contentsOf: built ?? [])
-                    }
-                    await send(.loaded(all))
-                }
-                .cancellable(id: CancelID.load, cancelInFlight: true)
-
-            case .showRealExamIntro:
-                state.isRealExamIntro = true
-                state.isMockExam = false
-                state.activeSection = nil
-                state.isWrongNote = false
-                state.isWeakMix = false
-                state.started = false
-                return .none
-
             case let .selectRealExam(deferGrading):
                 guard let paper = KankenPaper.official(for: state.level) else { return .none }
                 state.isRealExamIntro = false
                 state.deferGrading = deferGrading
                 state.paper = paper
-                state.isMockExam = true
                 state.activeSection = nil
-                state.isWrongNote = false
-                state.isWeakMix = false
                 state.isLoading = true
                 state.started = false
                 state.sectionTitles = Dictionary(
@@ -401,32 +264,8 @@ public struct KankenExamFeature {
             case let .selectSection(section):
                 state.paper = nil
                 state.activeSection = section
-                state.isWrongNote = false
-                state.isMockExam = false
-                state.isWeakMix = false
                 state.sectionTitles = [section.id: "\(section.numeral)　\(section.jaTitle)"]
                 return loadSection(state: &state, section: section)
-
-            case .selectWrongNote:
-                state.paper = nil
-                state.activeSection = nil
-                state.isWrongNote = true
-                state.isMockExam = false
-                state.isWeakMix = false
-                state.isLoading = true
-                state.started = false
-                let level = state.level
-                let today = state.today
-                return .run { send in
-                    let notes = await wrongNoteStore.load()
-                        .filter { $0.belongs(to: level) }
-                        .sorted { $0.savedDay > $1.savedDay }
-                    // Today's due notes; if nothing is due, the whole notebook
-                    // (reviewing ahead is still useful).
-                    let due = notes.filter { $0.isDue(on: today) }
-                    await send(.loaded((due.isEmpty ? notes : due).map(\.question)))
-                }
-                .cancellable(id: CancelID.load, cancelInFlight: true)
 
             case let .loaded(questions):
                 // A load that lands after the learner went back to the hub
@@ -442,10 +281,10 @@ public struct KankenExamFeature {
             case let .chose(option):
                 guard state.chosen == nil else { return .none }
                 state.chosen = option
-                // The real paper with "grade at the end" gives no marks until the
+                // A mock paper with "grade at the end" gives no marks until the
                 // end: answer and move straight on. With "check as you go" (or any
-                // non-real session) we stop so the result and explanation show.
-                return (state.isRealExam && state.deferGrading) ? .send(.next) : .none
+                // drill) we stop so the result and explanation show.
+                return state.gradesAtEnd ? .send(.next) : .none
 
             case .next:
                 guard let item = state.queue.first else { return .none }
@@ -453,14 +292,14 @@ public struct KankenExamFeature {
                 let chosen = state.chosen
                 state.queue.removeFirst()
                 state.chosen = nil
-                let effect = record(item, correct: correct, chosen: chosen, state: &state)
+                record(item, correct: correct, chosen: chosen, state: &state)
                 state.attempt += 1
                 if state.queue.isEmpty {
                     state.finishedAt = date.now
                     state.isGrading = !state.pending.isEmpty
-                    return .merge(effect, .cancel(id: CancelID.timer))
+                    return .cancel(id: CancelID.timer)
                 }
-                return effect
+                return .none
 
             case .deferAnswer:
                 // Real exam: a handwritten answer can't be auto-checked, so it is
@@ -482,20 +321,16 @@ public struct KankenExamFeature {
                 guard let item = state.pending.first else { return .none }
                 state.pending.removeFirst()
                 let chosen = correct ? item.answer : ExamKana.selfMarkedWrong
-                let effect = record(item, correct: correct, chosen: chosen, state: &state)
+                record(item, correct: correct, chosen: chosen, state: &state)
                 state.graded += 1
                 state.attempt += 1
                 if state.pending.isEmpty { state.isGrading = false }
-                return effect
+                return .none
 
             case .restart:
-                // The notebook may have shrunk since this run began; re-read it
-                // rather than replaying notes that were already cleared.
-                if state.isWrongNote { return .send(.selectWrongNote) }
                 // A fresh paper each sitting, as a real retake would be.
                 if state.isRealExam { return .send(.selectRealExam(deferGrading: state.deferGrading)) }
-                // A mock paper keeps paper order, as the real sitting does.
-                if !state.isMockExam { state.sessionItems.shuffle() }
+                state.sessionItems.shuffle()
                 state.queue = state.sessionItems
                 beginRun(&state)
                 return startTimer(&state)
@@ -503,16 +338,13 @@ public struct KankenExamFeature {
             case .exitToHub:
                 state.paper = nil
                 state.activeSection = nil
-                state.isWrongNote = false
-                state.isMockExam = false
-                state.isWeakMix = false
+                state.writesByHand = false
                 state.timeLimit = nil
                 state.isLoading = false
                 state.queue = []
                 state.sessionItems = []
                 state.total = 0
                 state.mastered = 0
-                state.missed = []
                 state.firstTry = [:]
                 state.pending = []
                 state.graded = 0
@@ -531,64 +363,19 @@ public struct KankenExamFeature {
         }
     }
 
-    /// Finalize one answered question: record the first-try result, move a
-    /// 오답노트 along its schedule or log a section stat, requeue a drill miss,
-    /// and save a first miss to the notebook. Shared by `.next` (answered as you
-    /// go) and `.grade` (self-marked after a real exam).
-    private func record(_ item: KankenQuestion, correct: Bool, chosen: String?,
-                        state: inout State) -> Effect<Action> {
-        let isFirstTry = state.firstTry[item.id] == nil
-        if isFirstTry {
+    /// Finalize one answered question: note the first-try result and bring a drill
+    /// miss back until it is cleared. A mock paper, like the real one, is sat once
+    /// through. Shared by `.next` and `.grade` (self-marked after a paper).
+    private func record(_ item: KankenQuestion, correct: Bool, chosen: String?, state: inout State) {
+        if state.firstTry[item.id] == nil {
             state.firstTry[item.id] = correct
             state.chosenAnswers[item.id] = chosen
         }
-        let level = state.level
-        let today = state.today
-        var effect: Effect<Action> = .none
-        if isFirstTry, state.isWrongNote {
-            // A review answer moves the note along its schedule: a clear pushes
-            // it out (1 → 3 → 7 days, then it retires), a miss brings it back.
-            let id = item.id
-            effect = .run { send in
-                let notes = await wrongNoteStore.update { notes in
-                    notes.compactMap { note in
-                        note.id == id ? note.reviewed(correct: correct, today: today) : note
-                    }
-                }
-                let mine = notes.filter { $0.belongs(to: level) }
-                await send(.wrongCountLoaded(mine.count))
-                await send(.wrongDueLoaded(mine.filter { $0.isDue(on: today) }.count))
-            }
-        } else if isFirstTry, let section = item.sectionID {
-            let key = SectionStat.key(level: level, section: section)
-            let delta = SectionStat(attempts: 1, correct: correct ? 1 : 0, lastDay: today)
-            effect = .run { send in
-                await send(.statsLoaded(await sectionStatsStore.record([key: delta])))
-            }
-        }
-        if isFirstTry {
-            effect = .merge(effect, .run { _ in await studyLogStore.record(today, correct) })
-        }
         if correct {
             state.mastered += 1
-        } else {
-            // A drill brings a miss back until it is cleared; a mock paper, like
-            // the real one, is sat once through.
-            if !state.isMockExam { state.queue.append(item) }
-            // A first miss is saved to the 오답노트 (once).
-            if !state.isWrongNote, state.missed.insert(item.id).inserted {
-                let note = WrongNote(question: item, savedDay: state.today, level: level.rawValue)
-                effect = .merge(effect, .run { send in
-                    let notes = await wrongNoteStore.update { notes in
-                        notes.filter { $0.id != note.id } + [note]
-                    }
-                    let mine = notes.filter { $0.belongs(to: level) }
-                    await send(.wrongCountLoaded(mine.count))
-                    await send(.wrongDueLoaded(mine.filter { $0.isDue(on: today) }.count))
-                })
-            }
+        } else if !state.isRealExam {
+            state.queue.append(item)
         }
-        return effect
     }
 
     private func beginRun(_ state: inout State) {
@@ -597,7 +384,6 @@ public struct KankenExamFeature {
         state.graded = 0
         state.isGrading = false
         state.mastered = 0
-        state.missed = []
         state.firstTry = [:]
         state.chosen = nil
         state.started = true
@@ -606,25 +392,13 @@ public struct KankenExamFeature {
         state.attempt += 1
     }
 
-    private func refreshWrongCount(level: ExamLevel, today: Int) -> Effect<Action> {
-        .run { send in
-            let mine = await wrongNoteStore.load().filter { $0.belongs(to: level) }
-            await send(.wrongCountLoaded(mine.count))
-            await send(.wrongDueLoaded(mine.filter { $0.isDue(on: today) }.count))
-        }
-    }
-
-    private func loadStats() -> Effect<Action> {
-        .run { send in await send(.statsLoaded(await sectionStatsStore.load())) }
-    }
-
-    /// A mock paper runs against the clock; anything else is untimed.
+    /// A mock paper marked at the end runs against the clock; anything else is untimed.
     private func startTimer(_ state: inout State) -> Effect<Action> {
-        guard state.isMockExam, state.total > 0 else {
+        guard state.gradesAtEnd, state.total > 0, let paper = state.paper else {
             state.timeLimit = nil
             return .cancel(id: CancelID.timer)
         }
-        let limit = state.paper.map { $0.minutes * 60 } ?? state.total * Self.secondsPerQuestion
+        let limit = paper.minutes * 60
         state.timeLimit = limit
         return .run { send in
             try await Task.sleep(for: .seconds(limit))
@@ -803,7 +577,7 @@ extension KankenQuestion {
     /// Builds 筆順 questions: the glyph is drawn with one stroke marked, and the
     /// answer is where that stroke falls in writing order — an ordinal ("3画目"),
     /// as the real paper asks it, not a stroke count. The strokes travel on the
-    /// question so a 오답노트 entry still renders without another query.
+    /// question so it renders without another query.
     ///
     /// The marked stroke is never the first or the last: those are guessable from
     /// the shape alone, which tests recognition rather than stroke order.
@@ -849,14 +623,16 @@ extension KankenQuestion {
             let chars = Array(item.yoji)
             let askBlank = index % 2 == 0 && chars.count == 4
             if askBlank {
-                let position = Int.random(in: 0..<4, using: &rng)
+                let positions = (0..<4).filter { chars[$0] != "々" }
+                guard let position = positions.randomElement(using: &rng) else { continue }
                 let answer = String(chars[position])
                 var candidates = Set<String>()
                 for other in items where other.id != item.id {
                     let otherChars = Array(other.yoji)
                     guard otherChars.count == 4 else { continue }
                     let candidate = String(otherChars[position])
-                    guard candidate != answer, !chars.contains(Character(candidate)) else { continue }
+                    guard candidate != answer, candidate != "々",
+                          !chars.contains(Character(candidate)) else { continue }
                     var respelled = chars
                     respelled[position] = Character(candidate)
                     guard !known.contains(String(respelled)) else { continue }

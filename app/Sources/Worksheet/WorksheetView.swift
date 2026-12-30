@@ -1,6 +1,5 @@
 import ComposableArchitecture
 import DesignSystem
-import PencilKit
 import Review
 import SharedModels
 import SwiftUI
@@ -35,9 +34,7 @@ private func localizedGloss(_ glosses: [String: String], _ language: AppLanguage
     return glosses.values.first(where: { !$0.isEmpty })
 }
 
-/// A guided study-sheet (학습) for today's NEW kanji. For each kanji: write it
-/// once over the stroke-order guide, read one word that uses it, and one example
-/// sentence. Finishing schedules them all for review (initial FSRS record).
+/// The study session (학습): one card at a time for each of today's new kanji.
 public struct WorksheetView: View {
     @Bindable public var store: StoreOf<WorksheetFeature>
     @AppStorage("newPerDay") private var newPerDay = 7
@@ -48,46 +45,21 @@ public struct WorksheetView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// Which card of the current kanji is showing (0…`lastCard`).
     @State private var card = 0
-    /// The learner's tracing on the write card (iPad only). Cleared per kanji.
-    @State private var writeDrawing = PKDrawing()
     /// Holds keyboard focus on the deck so ←/→ arrow keys drive prev/next.
     @FocusState private var deckFocused: Bool
 
-    /// The hands-on tracing card is off: stroke writing is a de-emphasized feature,
-    /// so the study deck stays focused on meaning / readings / words / examples.
-    private var showWrite: Bool { false }
-
     /// The kinds of study card, in deck order. `quiz(i)` is the i-th recall quiz
     /// for the current kanji.
-    private enum Step: Equatable { case meaning, stroke, write, onWords, kunWords, otherWords, verbs, example, quiz(Int) }
+    private enum Step: Equatable { case meaning, words, example, quiz(Int) }
 
-    /// Example words split by the reading they use, so each becomes its own card.
-    private func wordGroups(_ kanji: Kanji) -> (on: [WordEntry], kun: [WordEntry], other: [WordEntry]) {
-        let g = Dictionary(grouping: store.words) { classifyReading(word: $0, kanji: kanji) }
-        return (g[.on] ?? [], g[.kun] ?? [], g[nil] ?? [])
-    }
-
-    /// The deck for the current kanji: meaning → stroke → (iPad) write → 음독/훈독/
-    /// 그외 word cards (each only if it has words) → (if any) verbs → example.
+    /// The deck for the current kanji. Quick checks close it, so meaning, readings
+    /// and vocabulary stick.
     private var steps: [Step] {
-        // Stroke order is a de-emphasized feature — it stays as reference on the
-        // kanji detail, but the study deck leads with meaning, words and examples.
-        var s: [Step] = [.meaning]
-        if showWrite { s.append(.write) }
-        if let k = store.current {
-            let g = wordGroups(k)
-            if !g.on.isEmpty { s.append(.onWords) }
-            if !g.kun.isEmpty { s.append(.kunWords) }
-            if !g.other.isEmpty { s.append(.otherWords) }
-        }
-        if !store.verbs.isEmpty { s.append(.verbs) }
-        s.append(.example)
-        // Close each kanji with quick recall quizzes (one about the kanji itself,
-        // one about a related word) so meaning / readings / vocabulary stick.
-        if let k = store.current {
-            for i in studyQuizzes(k).indices { s.append(.quiz(i)) }
-        }
-        return s
+        var steps: [Step] = [.meaning]
+        if !store.words.isEmpty { steps.append(.words) }
+        if !store.sentences.isEmpty { steps.append(.example) }
+        if let kanji = store.current { steps += studyQuizzes(kanji).indices.map(Step.quiz) }
+        return steps
     }
 
     // MARK: Mixed-in recall quizzes
@@ -138,7 +110,7 @@ public struct WorksheetView: View {
             }
         }
         // Picture → kanji.
-        if PictureBook.shared.pictures[kanji.literal] != nil {
+        if PictureBook.shared.pictures.has(kanji.literal) {
             let options = quizOptions(answer: kanji.literal, pool: kanjiPool(store.queue), rng: &rng)
             if options.count >= 2 {
                 candidates.append(StudyQuizSpec(
@@ -204,13 +176,13 @@ public struct WorksheetView: View {
         UInt64(bitPattern: Int64(kanji.id)) &* 0x9E3779B1 &+ salt
     }
 
-    /// Kanji to choose between. A short session tops up with other drawn ones, so
+    /// Kanji to choose between. A short session tops up with basic ones, so
     /// there are always four options.
     private func kanjiPool(_ kanji: [Kanji]) -> [String] {
         let own = kanji.map(\.literal)
         guard own.count < 4 else { return own }
         let queued = Set(store.queue.map(\.literal))
-        return own + PictureBook.shared.pictures.keys.filter { !queued.contains($0) }
+        return own + PictureBook.shared.basics.filter { !queued.contains($0) }
     }
 
     /// The answer plus up to 3 distinct distractors from `pool`, shuffled with a
@@ -261,8 +233,7 @@ public struct WorksheetView: View {
         } else if let kanji = store.current {
             VStack(spacing: 12) {
                 deckHeader
-                // One card at a time (prev·next / arrow keys drive it — no swipe,
-                // which also frees the write canvas from a page-swipe conflict).
+                // One card at a time (prev·next / arrow keys drive it — no swipe).
                 // Cards cross-fade + pop instead of sliding.
                 //
                 // The ZStack takes all the leftover height so the header stays
@@ -277,12 +248,10 @@ public struct WorksheetView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(.spring(response: 0.34, dampingFraction: 0.82), value: card)
-                // Reset to the first card on a new kanji WITHOUT animating, and
-                // clear the previous tracing.
+                // Reset to the first card on a new kanji without animating.
                 .onChange(of: store.index) { _, _ in
                     var t = Transaction(); t.disablesAnimations = true
                     withTransaction(t) { card = 0 }
-                    writeDrawing = PKDrawing()
                 }
                 navButtons
             }
@@ -412,22 +381,12 @@ public struct WorksheetView: View {
     private func currentCard(_ kanji: Kanji) -> some View {
         switch steps[min(card, lastCard)] {
         case .meaning: meaningCard(kanji)
-        case .stroke: strokeCard(kanji)
-        case .write: writeCard(kanji)
-        case .onWords:
-            wordGroupCard(L.worksheetOnWords[appLanguage], Palette.sky, wordGroups(kanji).on)
-        case .kunWords:
-            wordGroupCard(L.worksheetKunWords[appLanguage], Palette.mint, wordGroups(kanji).kun)
-        case .otherWords:
-            wordGroupCard(L.worksheetOtherWords[appLanguage], Palette.lavender, wordGroups(kanji).other)
-        case .verbs: verbsCard
+        case .words: wordsCard
         case .example: exampleCard
         case let .quiz(i):
             let quizzes = studyQuizzes(kanji)
             if quizzes.indices.contains(i) {
-                StudyQuizCard(spec: quizzes[i], language: appLanguage) {
-                    store.send(.quizAnswered(correct: $0))
-                }
+                StudyQuizCard(spec: quizzes[i], language: appLanguage) { _ in }
             }
         }
     }
@@ -470,7 +429,7 @@ public struct WorksheetView: View {
         .softCard(cornerRadius: 20)
     }
 
-    // MARK: Card 1 — meaning + readings (뜻·읽기)
+    // MARK: Meaning + readings
 
     private func meaningCard(_ kanji: Kanji) -> some View {
         let glyphSize: CGFloat = sizeClass == .compact ? 150 : 172
@@ -513,77 +472,6 @@ public struct WorksheetView: View {
         }
     }
 
-    // MARK: Card 2 — stroke order (획순)
-
-    private func strokeCard(_ kanji: Kanji) -> some View {
-        let glyphSize: CGFloat = sizeClass == .compact ? 230 : 210
-        return studyCard(L.strokeOrder[appLanguage], "scribble.variable", Palette.mint) {
-            VStack(spacing: 14) {
-                if !kanji.hasVerifiedStrokeOrder {
-                    PastelTile(kanji.literal, soft: Palette.butterSoft, accent: Palette.butter,
-                               size: glyphSize, fontSize: glyphSize * 0.62)
-                    Text(L.strokeOrderUnavailable[appLanguage])
-                        .font(.kawaii(15, weight: .bold, language: appLanguage))
-                        .foregroundStyle(Palette.inkSoft)
-                } else if store.strokePaths.isEmpty {
-                    PastelTile(kanji.literal, soft: Palette.butterSoft, accent: Palette.butter,
-                               size: glyphSize, fontSize: glyphSize * 0.62)
-                } else {
-                    // Auto-plays when this (the 2nd) card becomes the visible page.
-                    StrokeOrderPlayer(paths: store.strokePaths, size: glyphSize, isActive: card == 1)
-                }
-            }
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    // MARK: Card 3 — write it yourself (iPad only, 써보기)
-
-    /// A tracing canvas over the faint stroke guide, so the learner writes the
-    /// kanji themselves during study. iPad only (Apple Pencil / finger).
-    private func writeCard(_ kanji: Kanji) -> some View {
-        let side: CGFloat = sizeClass == .compact ? 260 : 320
-        return studyCard(L.worksheetWrite[appLanguage], "hand.draw", Palette.butter) {
-            VStack(spacing: 14) {
-                if kanji.hasVerifiedStrokeOrder {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(Palette.background)
-                        // Trace a faint glyph in the selected Japanese font, so what
-                        // you trace matches the kanji shown everywhere else.
-                        Text(kanji.literal)
-                            .font(.kawaiiJP(side * 0.66, weight: .bold))
-                            .japaneseGlyphs()
-                            .foregroundStyle(Palette.ink.opacity(0.14))
-                        PencilCanvasView(drawing: $writeDrawing).padding(8)
-                    }
-                    .frame(width: side, height: side)
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(Palette.line, lineWidth: 1))
-                    Button { writeDrawing = PKDrawing() } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "arrow.counterclockwise")
-                                .font(.system(size: 13, weight: .bold))
-                            Text(L.clear[appLanguage]).font(.kawaii(14, weight: .bold))
-                        }
-                        .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, 16).padding(.vertical, 8)
-                        .background(Palette.surface).clipShape(Capsule())
-                        .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
-                    }
-                    .buttonStyle(.bouncy)
-                } else {
-                    PastelTile(kanji.literal, soft: Palette.butterSoft, accent: Palette.butter,
-                               size: side, fontSize: side * 0.62)
-                    Text(L.strokeOrderUnavailable[appLanguage])
-                        .font(.kawaii(15, weight: .bold, language: appLanguage))
-                        .foregroundStyle(Palette.inkSoft)
-                }
-            }
-            .frame(maxWidth: .infinity)
-        }
-    }
-
     /// A centered 音/訓 reading row with a colored label chip.
     private func readingRow(_ label: String, _ readings: [String], _ accent: Color) -> some View {
         HStack(spacing: 8) {
@@ -597,19 +485,17 @@ public struct WorksheetView: View {
         }
     }
 
-    // MARK: 2) Example words — one card per reading (음독 / 훈독 / 그외)
+    // MARK: Words
 
-    /// A card of example words that all use the kanji with the same reading kind.
-    /// Capped so it fits without scrolling.
-    private func wordGroupCard(_ title: String, _ accent: Color, _ words: [WordEntry]) -> some View {
-        studyCard(title, "character.book.closed", accent) {
+    private var wordsCard: some View {
+        studyCard(L.words[appLanguage], "character.book.closed", Palette.sky) {
             VStack(spacing: 12) {
-                ForEach(words.prefix(5)) { word in wordRow(word, accent) }
+                ForEach(store.words) { wordRow($0) }
             }
         }
     }
 
-    private func wordRow(_ word: WordEntry, _ accent: Color) -> some View {
+    private func wordRow(_ word: WordEntry) -> some View {
         Button { store.send(.wordTapped(word)) } label: {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -634,48 +520,29 @@ public struct WorksheetView: View {
         .buttonStyle(.bouncy)
     }
 
-    // MARK: Conjugation — verbs formed with the kanji (활용)
+    // MARK: Example sentences
 
-    /// The verbs built from this kanji (e.g. 開く 열리다 / 開ける 열다), so the
-    /// learner sees how the same kanji inflects across different verbs. Shown
-    /// only when the kanji actually forms verbs (see `steps`).
-    @ViewBuilder
-    private var verbsCard: some View {
-        studyCard(L.worksheetVerbs[appLanguage], "arrow.triangle.branch", Palette.butter) {
-            VStack(spacing: 12) {
-                ForEach(store.verbs.prefix(5)) { verb in wordRow(verb, Palette.butter) }
-            }
-        }
-    }
-
-    // MARK: Card 4 — example sentences (예문)
-
-    @ViewBuilder
     private var exampleCard: some View {
         studyCard(L.worksheetExample[appLanguage], "text.quote", Palette.sky) {
-            if store.sentences.isEmpty {
-                Text("…").font(.kawaii(16)).foregroundStyle(Palette.inkSoft)
-            } else {
-                VStack(spacing: 12) {
-                    ForEach(store.sentences) { sentence in
-                        HStack(alignment: .top, spacing: 8) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                RubyText(sentence.textJa, size: 20, highlight: store.current?.literal)
-                                if let translation = localizedTranslation(sentence.translations, appLanguage),
-                                   !translation.isEmpty {
-                                    Text(translation)
-                                        .font(.kawaii(14, language: appLanguage))
-                                        .foregroundStyle(Palette.inkSoft)
-                                }
+            VStack(spacing: 12) {
+                ForEach(store.sentences) { sentence in
+                    HStack(alignment: .top, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            RubyText(sentence.textJa, size: 20, highlight: store.current?.literal)
+                            if let translation = localizedTranslation(sentence.translations, appLanguage),
+                               !translation.isEmpty {
+                                Text(translation)
+                                    .font(.kawaii(14, language: appLanguage))
+                                    .foregroundStyle(Palette.inkSoft)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            SpeakButton(sentence.textJa)
                         }
-                        .padding(14)
-                        .background(Palette.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        SpeakButton(sentence.textJa)
                     }
+                    .padding(14)
+                    .background(Palette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
                 }
             }
         }

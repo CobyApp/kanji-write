@@ -97,3 +97,12 @@ extension KankenQuestionType {
         }
     }
 }
+
+/// 漢検 underlines katakana to be written in kanji, JLPT hiragana. The wording is
+/// 漢検's, so for a hiragana question it is changed to say what is really there.
+func matchingKana(_ instruction: String, focus: String?) -> String {
+    guard let focus, !focus.isEmpty,
+          focus.unicodeScalars.allSatisfy({ (0x3041...0x309F).contains($0.value) || $0.value == 0x30FC }) else { return instruction }
+    return [("カタカナ", "ひらがな"), ("가타카나", "히라가나"), ("片假名", "平假名"), ("katakana", "hiragana")]
+        .reduce(instruction) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
+}

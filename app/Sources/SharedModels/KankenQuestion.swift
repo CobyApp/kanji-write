@@ -67,10 +67,14 @@ public struct Yojijukugo: Equatable, Identifiable, Sendable {
     public let meaningEn: String?
     /// Stored as the raw 級 label (DB mirror), like `Kanji.kankenLevel`.
     public let level: String
+    /// The idiom used in a sentence, with its translations.
+    public let example: ExampleSentence?
 
     public init(id: Int, yoji: String, reading: String,
                 meaningJa: String?, meaningKo: String?,
-                meaningZh: String? = nil, meaningEn: String? = nil, level: String) {
+                meaningZh: String? = nil, meaningEn: String? = nil, level: String,
+                example: ExampleSentence? = nil) {
+        self.example = example
         self.id = id
         self.yoji = yoji
         self.reading = reading
@@ -272,8 +276,7 @@ extension ExamType {
 }
 
 /// A ready-to-show exam multiple-choice question. Adapted from the pre-authored
-/// `JLPTQuestion` bank or generated from kanji data (部首, 画数, 筆順 …). Codable
-/// so a missed one can be stored in the 오답노트 and re-served without a re-query.
+/// `JLPTQuestion` bank or generated from kanji data (部首, 画数, 筆順 …).
 public struct KankenQuestion: Equatable, Identifiable, Sendable, Codable {
     public let id: String            // stable: "<type>:<kanjiID>:<sourceID>"
     public let type: KankenQuestionType
@@ -285,8 +288,8 @@ public struct KankenQuestion: Equatable, Identifiable, Sendable, Codable {
     public let explanation: String?
     public let label: String?        // overrides the type's prompt label (e.g. 読み/意味)
     /// 筆順 only: the glyph's strokes in order, and which one the question marks.
-    /// Carried on the question rather than re-fetched so a 오답노트 entry still
-    /// renders offline, which is the whole point of storing the question.
+    /// Carried on the question rather than re-fetched so it renders
+    /// without another query.
     public let strokePaths: [String]?
     public let markedStroke: Int?
     /// The 大問 this question was drawn for, so a mock paper can be scored per
@@ -349,89 +352,5 @@ public struct RadicalItem: Equatable, Sendable {
         self.literal = literal
         self.radical = radical
         self.parts = parts
-    }
-}
-
-/// A missed exam question saved to the 오답노트, with the day it was saved so the
-/// notebook can show newest-first. The whole question is stored so it re-serves
-/// offline without touching the DB.
-public struct WrongNote: Equatable, Identifiable, Sendable, Codable {
-    public var id: String { question.id }
-    public let question: KankenQuestion
-    public let savedDay: Int
-    /// The level (級 / N) it was missed at. The notebook shows one level at a
-    /// time, so a JLPT N3 miss doesn't turn up in a 漢検 2級 review. nil for
-    /// notes saved before levels were recorded; those show everywhere.
-    public var level: String?
-    /// Spaced review: how many times in a row it has been cleared, and the
-    /// day it comes back. A note leaves the notebook after its third clear
-    /// (1 → 3 → 7 days), instead of the first lucky guess. nil = due now.
-    public var box: Int?
-    public var due: Int?
-
-    public init(question: KankenQuestion, savedDay: Int, level: String? = nil,
-                box: Int? = nil, due: Int? = nil) {
-        self.question = question
-        self.savedDay = savedDay
-        self.level = level
-        self.box = box
-        self.due = due
-    }
-
-    /// `level` stays a stored `String?` so existing 오답노트 entries keep decoding;
-    /// the comparison is typed through the level's rawValue.
-    public func belongs(to level: ExamLevel) -> Bool {
-        self.level == nil || self.level == level.rawValue
-    }
-
-    public func isDue(on today: Int) -> Bool { (due ?? 0) <= today }
-
-    /// Days until the next review after `clears` consecutive clears.
-    public static let intervals = [1, 3, 7]
-
-    /// The note after being answered in review: advanced a box when right
-    /// (nil once it has been cleared enough to retire), back to box 0 when not.
-    public func reviewed(correct: Bool, today: Int) -> WrongNote? {
-        var next = self
-        if correct {
-            let box = (self.box ?? 0) + 1
-            guard box < Self.intervals.count else { return nil }
-            next.box = box
-            next.due = today + Self.intervals[box]
-        } else {
-            next.box = 0
-            next.due = today + Self.intervals[0]
-        }
-        return next
-    }
-}
-
-/// Running first-try accuracy for one 大問 at one level — what the hub shows on
-/// each section and uses to pick the weakest ones.
-public struct SectionStat: Equatable, Sendable, Codable {
-    public var attempts: Int
-    public var correct: Int
-    public var lastDay: Int
-
-    public init(attempts: Int = 0, correct: Int = 0, lastDay: Int = 0) {
-        self.attempts = attempts
-        self.correct = correct
-        self.lastDay = lastDay
-    }
-
-    public var accuracy: Double { attempts > 0 ? Double(correct) / Double(attempts) : 0 }
-
-    public static func key(level: ExamLevel, section: String) -> String { "\(level.rawValue)|\(section)" }
-}
-
-/// One day's answering activity across the exam hub and the daily quiz — the
-/// raw material for the 학습 기록 charts.
-public struct DayLog: Equatable, Sendable, Codable {
-    public var answered: Int
-    public var correct: Int
-
-    public init(answered: Int = 0, correct: Int = 0) {
-        self.answered = answered
-        self.correct = correct
     }
 }
